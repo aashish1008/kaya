@@ -1,0 +1,21 @@
+.placeholder {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.placeholder__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+
+.placeholder__body {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
