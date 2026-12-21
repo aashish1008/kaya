@@ -1,0 +1,11 @@
+dist
+dev-dist
+coverage
+playwright-report
+test-results
+package-lock.json
+design
+docs
+data
+.claude
+*.md
