@@ -97,7 +97,53 @@ Version lives in `package.json` (shown in Settings). To release (after the work 
 1. `git switch release/<x.y.z> && git pull --ff-only`
 2. Bump `package.json` version (`npm version <x.y.z> --no-git-tag-version`) and add a `## <x.y.z> (DD/MM/YYYY)` section at the top of `CHANGELOG.md` (move items from `## Unreleased`).
 3. Commit `chore(release): v<x.y.z>`, push, open a pull request from `release/<x.y.z>` to `main`.
-4. After merging, tag `main`: `git tag -a v<x.y.z> -m "kaya v<x.y.z>"` and push the tag.
+4. After merging, check the deploy is green, then tag the merge commit on `main` with an annotated tag carrying a full message (below) and push it:
+   ```bash
+   git switch main && git pull --ff-only
+   git tag -a v<x.y.z> -F tag-message.txt   # message file kept outside the repo
+   git push origin v<x.y.z>
+   ```
+5. Publish a GitHub release from that tag with release notes (below), marked latest:
+   ```bash
+   gh release create v<x.y.z> --verify-tag --latest \
+     --title "Kaya v<x.y.z> — <headline>" --notes-file release-notes.md
+   ```
+
+### Tag messages and release notes
+Write both like a real product release: for the user first, accurate, no filler, no emoji, no AI attribution. Only list what actually shipped (check `CHANGELOG.md` and the merged pull requests); never claim something was tested on a device unless it was. `v0.1.0` is the reference example (`git show v0.1.0`, GitHub release page).
+
+**Tag message** (plain text, wrapped at ~72 chars):
+```text
+kaya v<x.y.z> — <Headline>
+
+<One or two sentences: what this release delivers and why it matters.>
+
+Highlights
+- <user-visible change, plain language>
+
+Fixes                      (omit if none)
+- <bug fixed>
+
+Privacy                    (only if data handling changed)
+- <what stays on the phone / what changed>
+
+Engineering
+- <stack, tests, CI, data or schema changes worth knowing>
+
+Breaking changes           (omit if none; mirror BREAKING CHANGE commits)
+- <what changed, what the user must do, e.g. backups converted on import>
+
+Live: https://aashish1008.github.io/kaya/
+```
+
+**Release notes** (Markdown, for the GitHub release page):
+- Title `Kaya v<x.y.z> — <Headline>` (same headline as the tag).
+- Intro paragraph: what's new in one or two sentences, then a **Try it** / **Update** line (installed app: open Kaya → "New version ready — Reload").
+- `## Highlights` grouped under `###` feature headings (e.g. Workouts, Food, Progress), bullets in plain language with **bold** for screen and button names.
+- `## Fixes`, `## Privacy`, `## Breaking changes` only when they apply. Breaking changes say exactly what the user must do (e.g. "Back up before updating").
+- `## Under the hood`: stack, tests, CI, data model changes.
+- `## Coming next`: the next phase from `docs/BUILD_PLAN.md`, one line.
+- End with `---` and the disclaimer: "Kaya is for personal tracking and is not medical advice. If you have a health condition, check calorie and training targets with a doctor."
 
 ### Documentation goes with the change
 - `CHANGELOG.md`: one bullet per user-visible change under `## Unreleased`.
