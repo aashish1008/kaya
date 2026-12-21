@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (21/12/2026)
+
 - Real calendar: one injectable clock, local dates in the phone's time zone, DD/MM/YYYY display, midnight rollover
 - Program schedule from the real start date: odd weeks full body (A-B-A / B-A-B), even weeks split, Sunday rest; moved sessions; check-in day and data window
 - Calorie and macro targets: BMR/TDEE starting estimate, deficit capped at 500 kcal, never below BMR or 1,500 kcal, protein-first macros
