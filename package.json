@@ -1,7 +1,7 @@
 {
   "name": "kaya",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -25,6 +25,7 @@
     "date-fns-tz": "^3.2.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -47,6 +48,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",

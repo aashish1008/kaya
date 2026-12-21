@@ -83,5 +83,6 @@ export default tseslint.config(
   {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     languageOptions: { globals: { ...globals.vitest } },
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' },
   },
 );

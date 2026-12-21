@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.3.0 (21/12/2026)
+
+- On-device database (IndexedDB) with every table from the data model; each tap is saved immediately in its own transaction
+- Every saved value is checked (e.g. weight 30–250 kg, reps 0–100, food 1–3,000 g); bad values are refused with a clear reason
+- Deleted sets, foods, measurements, weigh-ins and photos can be undone for 5 seconds and are removed for good after 30 days
+- An unfinished workout survives closing the app: resume within 12 hours, or finish or discard it later
+- Exercises, programs and foods load automatically on first launch, and refresh when the data files change, keeping your favourites
+- Database upgrades save a snapshot first (last 3 kept); a failed upgrade leaves your data untouched
+- Backups: everything as `kaya-YYYY-MM-DD.json`, CSVs for weight, measurements, sets and food, and photos as a zip, shared through the iPhone share sheet (Save to Files)
+- Import checks the whole backup first and then restores everything at once, or nothing
+- A local error log (last 200 entries) for troubleshooting, never sent anywhere
+
 ## 0.2.0 (21/12/2026)
 
 - Real calendar: one injectable clock, local dates in the phone's time zone, DD/MM/YYYY display, midnight rollover
