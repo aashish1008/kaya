@@ -24,6 +24,63 @@ export default tseslint.config(
     },
   },
   {
+    // RELIABILITY.md §1: one clock. Only src/lib/clock.ts may read the current time.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/clock.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: 'Read the time from src/lib/clock.ts (now(), today()), not new Date().',
+        },
+        {
+          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message: 'Read the time from src/lib/clock.ts (nowMs()), not Date.now().',
+        },
+        {
+          selector: "CallExpression[callee.name='Date']",
+          message: 'Date() returns the current time; use src/lib/clock.ts.',
+        },
+      ],
+    },
+  },
+  {
+    // src/domain is pure maths, reused by a future native app: no browser, React or storage.
+    files: ['src/domain/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...[
+          'window',
+          'document',
+          'navigator',
+          'localStorage',
+          'sessionStorage',
+          'indexedDB',
+          'fetch',
+          'location',
+          'Intl',
+        ].map((name) => ({ name, message: 'src/domain must stay free of web APIs (CLAUDE.md).' })),
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            'react',
+            'react-*',
+            'dexie',
+            'dexie-*',
+            'zustand',
+            '../lib/*',
+            '../features/*',
+            '../db/*',
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     languageOptions: { globals: { ...globals.vitest } },
   },
