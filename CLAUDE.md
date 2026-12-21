@@ -37,20 +37,28 @@ Personal app for one user (me): follow a beginner → intermediate → advanced 
 
 ## Workflow
 1. Before each phase: re-read it in `docs/BUILD_PLAN.md`, list the files you'll touch, then build.
-2. Work on a branch (see Git workflow), never on `main`.
+2. Cut the phase's `release/<x.y.z>` from `main`, then the work branch from it (see Git workflow). Never work on `main`.
 3. After each phase: run `/check` (typecheck, lint, unit tests, build). Fix everything before saying it's done.
 4. Use the `fitness-domain-reviewer` agent on any change to `src/domain/` or `data/`; `ui-reviewer` after each screen.
-5. Update `CHANGELOG.md` (and docs, if behaviour changed) in the same branch, then open a pull request to `main`.
+5. Update `CHANGELOG.md` (and docs, if behaviour changed) in the same branch, then open a pull request to the phase's `release/<x.y.z>` branch. After it merges, bump the version on the release branch and open its pull request to `main`.
 6. If a requirement is ambiguous, ask me; don't guess on formulas or data.
 
 ## Git workflow (same rules as my orbit repo)
 
 ### Branches
-- `main` is always releasable and deploys to GitHub Pages on every merge. Never commit to it directly; merge through a pull request.
-- Work branches: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`, `chore/<short-name>`.
+- `main` is always releasable and deploys to GitHub Pages on every merge. Never commit to it directly; only `release/<x.y.z>` branches merge into it, through a pull request.
+- **Release branch first.** Each phase starts by cutting `release/<x.y.z>` from an up-to-date `main` (version from the phase table in `docs/BUILD_PLAN.md`), then the work branch from that release branch:
+  ```bash
+  git switch main && git pull --ff-only
+  git switch -c release/0.2.0
+  git push -u origin release/0.2.0
+  git switch -c feat/clock-domain-logic
+  ```
+- Work branches: `feat/<short-name>`, `fix/<short-name>`, `docs/<short-name>`, `chore/<short-name>`. Their pull requests target the release branch, not `main`.
 - `<short-name>` is **always exactly three words**, lowercase, joined with hyphens: `feat/app-shell-deploy`, `fix/rest-timer-drift`, `docs/install-iphone-steps`. Not `feat/shell` or `feat/workout-logging-with-rest-timer`.
-- `release/<x.y.z>` to prepare a release (version bump, changelog), merged to `main` with a pull request.
-- One phase = one branch = one pull request. Suggested branch per phase is in `docs/BUILD_PLAN.md`.
+- Flow per phase: work branch → PR into `release/<x.y.z>` → version bump + changelog on the release branch → PR `release/<x.y.z>` → `main` → tag.
+- One phase = one release branch + one work branch, two pull requests. Suggested branches per phase are in `docs/BUILD_PLAN.md`.
+- CI (`.github/workflows/deploy.yml`) runs the check `Typecheck, lint, test, build` on pull requests to `main` and `release/**`; deploys only on pushes to `main`.
 
 ### Commit messages: Conventional Commits
 ```
@@ -85,10 +93,10 @@ BREAKING CHANGE: older backups are converted on import.
 | MINOR (0.**5**.0) | each finished build phase or new feature |
 | MAJOR (**1**.0.0) | v1.0.0 when Phase 9 ships; after that, breaking changes to storage or backup format |
 
-Version lives in `package.json` (shown in Settings). To release:
-1. `git switch -c release/<x.y.z>`
-2. Bump `package.json` version and add a `## <x.y.z> (DD/MM/YYYY)` section at the top of `CHANGELOG.md` (move items from `## Unreleased`).
-3. Commit `chore(release): v<x.y.z>`, push, open a pull request to `main`.
+Version lives in `package.json` (shown in Settings). To release (after the work branch's pull request has merged into the release branch):
+1. `git switch release/<x.y.z> && git pull --ff-only`
+2. Bump `package.json` version (`npm version <x.y.z> --no-git-tag-version`) and add a `## <x.y.z> (DD/MM/YYYY)` section at the top of `CHANGELOG.md` (move items from `## Unreleased`).
+3. Commit `chore(release): v<x.y.z>`, push, open a pull request from `release/<x.y.z>` to `main`.
 4. After merging, tag `main`: `git tag -a v<x.y.z> -m "kaya v<x.y.z>"` and push the tag.
 
 ### Documentation goes with the change
