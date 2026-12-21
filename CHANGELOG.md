@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 (21/12/2026)
+
 - On-device database (IndexedDB) with every table from the data model; each tap is saved immediately in its own transaction
 - Every saved value is checked (e.g. weight 30–250 kg, reps 0–100, food 1–3,000 g); bad values are refused with a clear reason
 - Deleted sets, foods, measurements, weigh-ins and photos can be undone for 5 seconds and are removed for good after 30 days
