@@ -1,0 +1,28 @@
+/* Mockup: 84 px bar = 64 px of tabs + 20 px home-indicator area.
+   On device the bottom area is the real safe-area inset. */
+.tab-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--tab-bar-height) + var(--safe-bottom));
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--tab-bar);
+  border-top: 1px solid var(--border);
+}
+
+.tab-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: var(--touch-min);
+  font-size: var(--fs-tab-label);
+  color: var(--text-muted);
+}
+
+.tab-bar__item.active {
+  color: var(--accent);
+}

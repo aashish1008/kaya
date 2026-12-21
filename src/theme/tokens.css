@@ -1,0 +1,58 @@
+/* Design tokens from docs/DESIGN.md. Keep in sync with src/theme/colors.ts. */
+:root {
+  /* colour */
+  --bg: #0e0f11;
+  --surface: #17191d;
+  --surface2: #1a1d22;
+  --field: #22262c;
+  --track: #2a2e35;
+  --border: #23262b;
+  --tab-bar: #131518;
+  --text: #f4f5f6;
+  --text-muted: #a3a9b0;
+  --accent: #c8f65a;
+  --on-accent: #0e0f11;
+  --accent-soft: #1e2a12;
+  --accent-soft-text: #dcefc0;
+  --protein: #5aa9ff;
+  --carbs: #ffa94d;
+  --fat: #f27bbf;
+  --fibre: #7ee2a8;
+  --warn: #ffa94d;
+
+  /* type */
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --fs-screen-title: 30px;
+  --fs-card-title: 26px;
+  --fs-big-number: 24px;
+  --fs-section: 17px;
+  --fs-body: 15px;
+  --fs-caption: 13px;
+  --fs-tab-label: 11px;
+
+  /* spacing & shape */
+  --screen-pad: 20px;
+  --card-pad: 18px;
+  --gap-xs: 8px;
+  --gap-sm: 10px;
+  --gap-md: 12px;
+  --gap-lg: 14px;
+  --gap-xl: 16px;
+  --radius-card: 24px;
+  --radius-card-sm: 20px;
+  --radius-control: 14px;
+  --radius-control-sm: 12px;
+  --radius-pill: 999px;
+  --button-height: 48px;
+  --touch-min: 44px;
+
+  /* layout */
+  --tab-bar-height: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  color-scheme: dark;
+}

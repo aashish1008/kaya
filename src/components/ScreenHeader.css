@@ -1,0 +1,19 @@
+.screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--gap-md);
+}
+
+.screen-header__eyebrow {
+  margin: 0 0 4px;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.screen-header__title {
+  font-size: var(--fs-screen-title);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+}
