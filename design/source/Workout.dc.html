@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout in progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#C8F65A;text-decoration:none}a:hover{color:#E2FFA0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F11; color: #F4F5F6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 56px 20px 0; display: flex; justify-content: space-between; align-items: center">
+    <a href="Main.dc.html" aria-label="Back to Today" style="width: 44px; height: 44px; border-radius: 12px; background: #1A1D22; display: flex; align-items: center; justify-content: center; color: #F4F5F6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="text-align: center">
+      <p style="margin: 0; font-size: 12px; color: #A3A9B0">Chest + Triceps · 2 of 5</p>
+      <p style="margin: 2px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">18:42</p>
+    </div>
+    <a href="Summary.dc.html" style="height: 44px; padding: 0 14px; border-radius: 12px; background: #1A1D22; color: #C8F65A; font-weight: 600; font-size: 14px; display: flex; align-items: center">Finish</a>
+  </div>
+
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #C8F65A">Upper chest · Triceps</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">Incline dumbbell press</h1>
+      <p style="margin: 0; font-size: 14px; color: #A3A9B0">3 sets × 8–12 reps · leave 2 reps in reserve · rest 2 min</p>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <a href="SwapSheet.dc.html" style="font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #1A1D22; color: #A3A9B0">Easier: Incline machine</a>
+      <a href="SwapSheet.dc.html" style="font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #1A1D22; color: #A3A9B0">Harder: Incline barbell</a>
+    </div>
+
+    <div style="background: #17191D; border-radius: 20px; padding: 6px 14px">
+      <div style="display: grid; grid-template-columns: 36px 1fr 1fr 1fr 48px; gap: 8px; padding: 10px 0; font-size: 11px; color: #A3A9B0; text-transform: uppercase; letter-spacing: 0.5px">
+        <span>Set</span><span>Last time</span><span>kg</span><span>Reps</span><span style="text-align: center">Done</span>
+      </div>
+      <sc-for list="{{sets}}" as="s" hint-placeholder-count="3">
+        <div style="display: grid; grid-template-columns: 36px 1fr 1fr 1fr 48px; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid #23262B">
+          <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600">{{s.n}}</span>
+          <span style="font-size: 13px; color: #A3A9B0">{{s.last}}</span>
+          <span style="height: 40px; border-radius: 10px; background: #22262C; display: flex; align-items: center; justify-content: center; font-weight: 600">{{s.kg}}</span>
+          <span style="height: 40px; border-radius: 10px; background: #22262C; display: flex; align-items: center; justify-content: center; font-weight: 600">{{s.reps}}</span>
+          <button type="button" onClick="{{s.toggle}}" aria-label="Mark set {{s.n}} done" style="width: 44px; height: 44px; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{s.bg}}; color: {{s.fg}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="background: #1E2A12; border-radius: 16px; padding: 14px; display: flex; gap: 10px; align-items: flex-start">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8F65A" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #DCEFC0">Last time you hit 12 reps on every set. Go up to 14 kg today and work back up to 12.</p>
+    </div>
+
+    <div style="background: #17191D; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between">
+      <div>
+        <p style="margin: 0; font-size: 12px; color: #A3A9B0">Rest timer</p>
+        <p style="margin: 2px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">1:24</p>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #22262C; color: #F4F5F6; font-weight: 600">−15s</button>
+        <button type="button" style="height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #22262C; color: #F4F5F6; font-weight: 600">+15s</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 12px; color: #A3A9B0">Up next</span>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Pec-deck</span><span style="color: #A3A9B0">3 × 12–15</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Rope pushdown</span><span style="color: #A3A9B0">3 × 10–15</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { done: [true, false, false] }; }
+  renderVals() {
+    const base = [
+      { n: 1, last: '12 kg × 12', kg: '14', reps: '10' },
+      { n: 2, last: '12 kg × 12', kg: '14', reps: '—' },
+      { n: 3, last: '12 kg × 12', kg: '14', reps: '—' }
+    ];
+    return {
+      sets: base.map((s, i) => {
+        const d = this.state.done[i];
+        return { ...s, bg: d ? '#C8F65A' : '#22262C', fg: d ? '#0E0F11' : '#6B7178',
+          toggle: () => { const done = this.state.done.slice(); done[i] = !done[i]; this.setState({ done }); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

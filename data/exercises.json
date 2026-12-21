@@ -1,0 +1,871 @@
+{
+ "version": 1,
+ "exercises": [
+  {
+   "id": "knee_pushup",
+   "name": "Knee push-up",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": "bodyweight",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "pushup",
+   "is_time_based": false
+  },
+  {
+   "id": "pushup",
+   "name": "Push-up",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": "bodyweight",
+   "mechanic": "compound",
+   "easier_id": "knee_pushup",
+   "harder_id": "machine_chest_press",
+   "is_time_based": false
+  },
+  {
+   "id": "machine_chest_press",
+   "name": "Machine chest press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": "pushup",
+   "harder_id": "db_bench_press",
+   "is_time_based": false
+  },
+  {
+   "id": "db_bench_press",
+   "name": "Dumbbell bench press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": "machine_chest_press",
+   "harder_id": "bb_bench_press",
+   "is_time_based": false
+  },
+  {
+   "id": "bb_bench_press",
+   "name": "Barbell bench press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "db_bench_press",
+   "harder_id": "paused_bench_press",
+   "is_time_based": false
+  },
+  {
+   "id": "paused_bench_press",
+   "name": "Paused bench press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps",
+    "front_delts"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "bb_bench_press",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "incline_machine_press",
+   "name": "Incline machine press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "incline_db_press",
+   "is_time_based": false
+  },
+  {
+   "id": "incline_db_press",
+   "name": "Incline dumbbell press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": "incline_machine_press",
+   "harder_id": "incline_bb_press",
+   "is_time_based": false
+  },
+  {
+   "id": "incline_bb_press",
+   "name": "Incline barbell press",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "front_delts",
+    "triceps"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "incline_db_press",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "pec_deck",
+   "name": "Pec-deck",
+   "primary_muscle": "chest",
+   "secondary_muscles": [],
+   "equipment": "machine",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "cable_fly",
+   "is_time_based": false
+  },
+  {
+   "id": "cable_fly",
+   "name": "Cable fly",
+   "primary_muscle": "chest",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": "pec_deck",
+   "harder_id": "db_fly",
+   "is_time_based": false
+  },
+  {
+   "id": "db_fly",
+   "name": "Dumbbell fly",
+   "primary_muscle": "chest",
+   "secondary_muscles": [],
+   "equipment": "dumbbell",
+   "mechanic": "isolation",
+   "easier_id": "cable_fly",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "assisted_dip",
+   "name": "Assisted dip",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "dip",
+   "is_time_based": false
+  },
+  {
+   "id": "dip",
+   "name": "Dip",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps"
+   ],
+   "equipment": "bodyweight",
+   "mechanic": "compound",
+   "easier_id": "assisted_dip",
+   "harder_id": "weighted_dip",
+   "is_time_based": false
+  },
+  {
+   "id": "weighted_dip",
+   "name": "Weighted dip",
+   "primary_muscle": "chest",
+   "secondary_muscles": [
+    "triceps"
+   ],
+   "equipment": "bodyweight",
+   "mechanic": "compound",
+   "easier_id": "dip",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "lat_pulldown",
+   "name": "Lat pulldown",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps"
+   ],
+   "equipment": "cable",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "assisted_pullup",
+   "is_time_based": false
+  },
+  {
+   "id": "assisted_pullup",
+   "name": "Assisted pull-up",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": "lat_pulldown",
+   "harder_id": "pullup",
+   "is_time_based": false
+  },
+  {
+   "id": "pullup",
+   "name": "Pull-up / chin-up",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps"
+   ],
+   "equipment": "bodyweight",
+   "mechanic": "compound",
+   "easier_id": "assisted_pullup",
+   "harder_id": "weighted_pullup",
+   "is_time_based": false
+  },
+  {
+   "id": "weighted_pullup",
+   "name": "Weighted pull-up",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps"
+   ],
+   "equipment": "bodyweight",
+   "mechanic": "compound",
+   "easier_id": "pullup",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "seated_cable_row",
+   "name": "Seated cable row",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps",
+    "rear_delts"
+   ],
+   "equipment": "cable",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "chest_supported_row",
+   "is_time_based": false
+  },
+  {
+   "id": "chest_supported_row",
+   "name": "Chest-supported row",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps",
+    "rear_delts"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": "seated_cable_row",
+   "harder_id": "one_arm_db_row",
+   "is_time_based": false
+  },
+  {
+   "id": "one_arm_db_row",
+   "name": "One-arm dumbbell row",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps",
+    "rear_delts"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": "chest_supported_row",
+   "harder_id": "bb_row",
+   "is_time_based": false
+  },
+  {
+   "id": "bb_row",
+   "name": "Barbell row",
+   "primary_muscle": "back",
+   "secondary_muscles": [
+    "biceps",
+    "rear_delts"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "one_arm_db_row",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "face_pull",
+   "name": "Face pull",
+   "primary_muscle": "rear_delts",
+   "secondary_muscles": [
+    "back"
+   ],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "reverse_pec_deck",
+   "name": "Reverse pec-deck",
+   "primary_muscle": "rear_delts",
+   "secondary_muscles": [
+    "back"
+   ],
+   "equipment": "machine",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "machine_shoulder_press",
+   "name": "Machine shoulder press",
+   "primary_muscle": "front_delts",
+   "secondary_muscles": [
+    "triceps",
+    "side_delts"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "seated_db_ohp",
+   "is_time_based": false
+  },
+  {
+   "id": "seated_db_ohp",
+   "name": "Seated dumbbell shoulder press",
+   "primary_muscle": "front_delts",
+   "secondary_muscles": [
+    "triceps",
+    "side_delts"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": "machine_shoulder_press",
+   "harder_id": "bb_ohp",
+   "is_time_based": false
+  },
+  {
+   "id": "bb_ohp",
+   "name": "Standing barbell overhead press",
+   "primary_muscle": "front_delts",
+   "secondary_muscles": [
+    "triceps",
+    "side_delts"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "seated_db_ohp",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "db_lateral_raise",
+   "name": "Dumbbell lateral raise",
+   "primary_muscle": "side_delts",
+   "secondary_muscles": [],
+   "equipment": "dumbbell",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "cable_lateral_raise",
+   "is_time_based": false
+  },
+  {
+   "id": "cable_lateral_raise",
+   "name": "Cable lateral raise",
+   "primary_muscle": "side_delts",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": "db_lateral_raise",
+   "harder_id": "leanaway_lateral_raise",
+   "is_time_based": false
+  },
+  {
+   "id": "leanaway_lateral_raise",
+   "name": "Lean-away cable lateral raise",
+   "primary_muscle": "side_delts",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": "cable_lateral_raise",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "cable_curl",
+   "name": "Cable curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "db_curl",
+   "is_time_based": false
+  },
+  {
+   "id": "db_curl",
+   "name": "Dumbbell curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [],
+   "equipment": "dumbbell",
+   "mechanic": "isolation",
+   "easier_id": "cable_curl",
+   "harder_id": "ez_curl",
+   "is_time_based": false
+  },
+  {
+   "id": "ez_curl",
+   "name": "EZ-bar curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [],
+   "equipment": "barbell",
+   "mechanic": "isolation",
+   "easier_id": "db_curl",
+   "harder_id": "bb_curl",
+   "is_time_based": false
+  },
+  {
+   "id": "bb_curl",
+   "name": "Barbell curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [],
+   "equipment": "barbell",
+   "mechanic": "isolation",
+   "easier_id": "ez_curl",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "incline_db_curl",
+   "name": "Incline dumbbell curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [],
+   "equipment": "dumbbell",
+   "mechanic": "isolation",
+   "easier_id": "db_curl",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "bayesian_cable_curl",
+   "name": "Bayesian cable curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": "cable_curl",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "hammer_curl",
+   "name": "Hammer curl",
+   "primary_muscle": "biceps",
+   "secondary_muscles": [
+    "forearms"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "rope_pushdown",
+   "name": "Rope pushdown",
+   "primary_muscle": "triceps",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "overhead_cable_ext",
+   "is_time_based": false
+  },
+  {
+   "id": "overhead_cable_ext",
+   "name": "Overhead cable triceps extension",
+   "primary_muscle": "triceps",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": "rope_pushdown",
+   "harder_id": "skull_crusher",
+   "is_time_based": false
+  },
+  {
+   "id": "skull_crusher",
+   "name": "EZ-bar skull crusher",
+   "primary_muscle": "triceps",
+   "secondary_muscles": [],
+   "equipment": "barbell",
+   "mechanic": "isolation",
+   "easier_id": "overhead_cable_ext",
+   "harder_id": "close_grip_bench",
+   "is_time_based": false
+  },
+  {
+   "id": "close_grip_bench",
+   "name": "Close-grip bench press",
+   "primary_muscle": "triceps",
+   "secondary_muscles": [
+    "chest"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "skull_crusher",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "leg_press",
+   "name": "Leg press",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "smith_squat",
+   "is_time_based": false
+  },
+  {
+   "id": "goblet_squat",
+   "name": "Goblet squat",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "back_squat",
+   "is_time_based": false
+  },
+  {
+   "id": "smith_squat",
+   "name": "Smith machine squat",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "machine",
+   "mechanic": "compound",
+   "easier_id": "leg_press",
+   "harder_id": "back_squat",
+   "is_time_based": false
+  },
+  {
+   "id": "back_squat",
+   "name": "Barbell back squat",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "smith_squat",
+   "harder_id": "front_squat",
+   "is_time_based": false
+  },
+  {
+   "id": "front_squat",
+   "name": "Front squat",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "back_squat",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "db_rdl",
+   "name": "Dumbbell Romanian deadlift",
+   "primary_muscle": "hamstrings",
+   "secondary_muscles": [
+    "glutes",
+    "back"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "bb_rdl",
+   "is_time_based": false
+  },
+  {
+   "id": "bb_rdl",
+   "name": "Barbell Romanian deadlift",
+   "primary_muscle": "hamstrings",
+   "secondary_muscles": [
+    "glutes",
+    "back"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "db_rdl",
+   "harder_id": "deadlift",
+   "is_time_based": false
+  },
+  {
+   "id": "deadlift",
+   "name": "Deadlift",
+   "primary_muscle": "hamstrings",
+   "secondary_muscles": [
+    "glutes",
+    "back",
+    "quads"
+   ],
+   "equipment": "barbell",
+   "mechanic": "compound",
+   "easier_id": "bb_rdl",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "split_squat",
+   "name": "Split squat",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": null,
+   "harder_id": "walking_lunge",
+   "is_time_based": false
+  },
+  {
+   "id": "walking_lunge",
+   "name": "Walking lunge",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": "split_squat",
+   "harder_id": "bulgarian_split_squat",
+   "is_time_based": false
+  },
+  {
+   "id": "bulgarian_split_squat",
+   "name": "Bulgarian split squat",
+   "primary_muscle": "quads",
+   "secondary_muscles": [
+    "glutes"
+   ],
+   "equipment": "dumbbell",
+   "mechanic": "compound",
+   "easier_id": "walking_lunge",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "leg_extension",
+   "name": "Leg extension",
+   "primary_muscle": "quads",
+   "secondary_muscles": [],
+   "equipment": "machine",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "leg_curl",
+   "name": "Seated / lying leg curl",
+   "primary_muscle": "hamstrings",
+   "secondary_muscles": [],
+   "equipment": "machine",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "calf_raise",
+   "name": "Standing calf raise",
+   "primary_muscle": "calves",
+   "secondary_muscles": [],
+   "equipment": "machine",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "dead_bug",
+   "name": "Dead bug",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "plank",
+   "is_time_based": false
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "dead_bug",
+   "harder_id": "side_plank",
+   "is_time_based": true
+  },
+  {
+   "id": "side_plank",
+   "name": "Side plank",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "plank",
+   "harder_id": "long_lever_plank",
+   "is_time_based": true
+  },
+  {
+   "id": "long_lever_plank",
+   "name": "Long-lever plank",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "side_plank",
+   "harder_id": null,
+   "is_time_based": true
+  },
+  {
+   "id": "crunch",
+   "name": "Crunch",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "reverse_crunch",
+   "is_time_based": false
+  },
+  {
+   "id": "reverse_crunch",
+   "name": "Reverse crunch",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "crunch",
+   "harder_id": "cable_crunch",
+   "is_time_based": false
+  },
+  {
+   "id": "cable_crunch",
+   "name": "Cable crunch",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": "reverse_crunch",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "captains_chair_knee_raise",
+   "name": "Captain's-chair knee raise",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "machine",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "hanging_knee_raise",
+   "is_time_based": false
+  },
+  {
+   "id": "hanging_knee_raise",
+   "name": "Hanging knee raise",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "captains_chair_knee_raise",
+   "harder_id": "hanging_leg_raise",
+   "is_time_based": false
+  },
+  {
+   "id": "hanging_leg_raise",
+   "name": "Hanging leg raise",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "hanging_knee_raise",
+   "harder_id": "toes_to_bar",
+   "is_time_based": false
+  },
+  {
+   "id": "toes_to_bar",
+   "name": "Toes-to-bar",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "bodyweight",
+   "mechanic": "isolation",
+   "easier_id": "hanging_leg_raise",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "ab_wheel_knees",
+   "name": "Ab wheel (from knees)",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "other",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": "ab_wheel_full",
+   "is_time_based": false
+  },
+  {
+   "id": "ab_wheel_full",
+   "name": "Ab wheel (full)",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "other",
+   "mechanic": "isolation",
+   "easier_id": "ab_wheel_knees",
+   "harder_id": null,
+   "is_time_based": false
+  },
+  {
+   "id": "pallof_press",
+   "name": "Pallof press",
+   "primary_muscle": "abs",
+   "secondary_muscles": [],
+   "equipment": "cable",
+   "mechanic": "isolation",
+   "easier_id": null,
+   "harder_id": null,
+   "is_time_based": false
+  }
+ ]
+}

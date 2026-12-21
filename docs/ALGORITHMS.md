@@ -1,0 +1,109 @@
+# Algorithms — implement in `src/domain/` as pure functions with unit tests
+
+Evidence and caveats: `docs/RESEARCH.md` (section "App rules and defaults"). Constants marked † are conventional, not verified against primary papers — keep them in `src/domain/constants.ts` so they're easy to change.
+
+## 1. Energy
+```ts
+bmrMifflinMale(kg, cm, age) = 10*kg + 6.25*cm - 5*age + 5            // †
+bmrKatch(lbmKg) = 370 + 21.6*lbmKg                                     // † used only if user enters DXA body fat
+ACTIVITY = [1.2, 1.375, 1.55, 1.725, 1.9]                              // † default index 1 (desk job + 3 sessions)
+tdeeInitial = bmr * ACTIVITY[level]
+```
+Test: 80 kg, 175 cm, 30 y → BMR 1,749; TDEE 2,405 (1.375).
+
+UI label: "Starting estimate. Indian adults often run lower; the app corrects this from your logs after 2–3 weeks."
+
+## 2. Calorie target
+```ts
+deficit = clamp(round(tdee * pct), 300, 500)   // pct = 0.20 if estBF > 25%, 0.15 if estBF < 15%, else 0.18
+kcalTarget = round10(tdee - deficit)           // HARD CAP: deficit never > 500
+```
+
+## 3. Macros
+```ts
+proteinG = round5(2.0 * weightKg)           // user range 1.6–2.2; if BMI ≥ 30 use goal weight
+fatG     = max(round5(0.25 * kcal / 9), round5(0.6 * weightKg))   // floor 0.6 g/kg †
+carbsG   = round5((kcal - 4*proteinG - 9*fatG) / 4)
+fibreG   = 30                                // † unverified target, show as "aim"
+perMealProteinMin = 20                       // flag meals below
+```
+Test: 2,000 kcal, 80 kg → P 160, F 55, C 215.
+
+## 4. Trend weight (EWMA)
+```ts
+trend[0] = first weight
+for each day d: if logged: trend[d] = trend[d-1] + 0.1*(w[d] - trend[d-1]); else trend[d] = trend[d-1]
+weeklyRatePct = (trend[today] - trend[today-7]) / trend[today-7] * 100
+```
+
+## 5. Adaptive TDEE (weekly check-in, needs ≥ 14 logged days; best 21–28)
+```ts
+tdeeBack = mean(loggedKcal over window) - (deltaTrendKg * 7700) / days      // 7700 †
+tdeeUsed = 0.5*tdeePrev + 0.5*tdeeBack
+skip update if: supplement_event creatine_start within 14 days, or < 80% days logged
+```
+
+## 6. Weekly recommendation (in order)
+1. If days logged < 80% (≥ 6/7) → "log more first", no change.
+2. If loss > 1%/week for 2 consecutive weeks (ignore first 2 weeks) → +150 kcal.
+3. If loss < 0.25%/week for 2 weeks:
+   - if waist down ≥ 0.5 cm over last 2 measurements AND any main lift e1RM up → "recomposition — no change".
+   - else if current deficit + 150 ≤ 500 → −150 kcal (take from carbs/fat proportionally).
+   - else → keep kcal, add +1,000 steps/day target or one extra 30-min LISS.
+4. Else → keep.
+Target rate default 0.5–0.75 %/week; ≤ 0.5 once estimated BF < 15 %.
+
+## 7. Plateau flag
+`trendSlope(21d) ≈ 0 (|rate| < 0.1%/wk)` AND logging ≥ 80 % AND waist unchanged over ≥ 2 measurements AND no confounder event in 14 days.
+
+## 8. Body fat (US Navy, male, cm)
+```ts
+bfNavy = 495 / (1.0324 - 0.19077*log10(waist - neck) + 0.15456*log10(height)) - 450
+```
+Test: 175 cm, waist 92, neck 38 → ≈ 22 %. Always show "± 3–4 %, likely reads low for South Asians".
+Also: `whtr = waist/height` (target < 0.5), waist alert ≥ 90 cm, BMI Asian cut-off ≥ 23 = overweight.
+
+## 9. Goal ETAs
+```ts
+fatToLoseKg = kg * (bf - targetBf) / (1 - targetBf)
+weeks = fatToLoseKg / (kg * ratePct/100) * 1.25          // 25% buffer for breaks/lapses
+weightGoalWeeks = (trend - target) / (trend * ratePct/100) * 1.1
+```
+Show ranges (rate 0.5 % and 0.75 %), never a single exact date.
+
+## 10. Progression engine (per exercise, after each session)
+Inputs: prescription `[sets, repMin, repMax, targetRir, mode]`, completed work sets, increment for the exercise's equipment.
+```
+LINEAR (beginner compounds, until 2 stalls). Fixed rep target = repMin + 2:
+  if all sets reached the rep target with RIR ≥ 1 → next weight = weight + increment
+  else stall++ ; if stall ≥ 2 → switch mode to DOUBLE (keep weight)
+DOUBLE:
+  if all sets reach repMax at RIR ≤ targetRir+1 → weight += increment; target reps = repMin
+  else if reps on any set < repMin in 2 consecutive sessions → weight = roundToIncrement(weight * 0.92)
+  else → same weight, aim +1 rep on the lowest set
+```
+Pre-fill next session's set rows from `exercise_state`. Hint text examples: "Add 2.5 kg today", "Same weight — beat 10 reps on set 3", "Drop to 12.5 kg and rebuild".
+Estimated 1RM (Epley): `w * (1 + reps/30)` for reps ≤ 12; PR = new best e1RM or best reps at a weight.
+
+## 11. Weekly volume (fractional sets)
+Each completed work set counts 1 for `primary_muscle`, 0.5 for each `secondary_muscles`. Compare against band for the user's level:
+- Beginner 6–10 (abs 3–6) · Intermediate 10–16 (priority chest/biceps/triceps/abs 12–16) · Advanced priority 14–20, others 8–12. Warn < 4, flag > 25.
+
+## 12. Effort, reps, rest defaults
+RIR: weeks 1–4 = 3–4; weeks 5–12 = 1–3; intermediate compounds 1–2, isolation 0–1; advanced block RIR 3 → 0.
+Rest: compound 120–180 s, isolation 60–90 s. Reps: compounds 5–10, accessories 8–15, arms 10–20, abs 8–20 or 20–60 s.
+Warm-up for first compound: 50 % × 8, 70 % × 5, 85 % × 2–3.
+
+## 13. Deload
+- Beginner: reactive only → suggest when e1RM falls on the same lift in 2 consecutive sessions, or user flags joint pain / poor sleep.
+- Intermediate every 5–6 weeks; advanced every 4–6 weeks.
+- Deload week: same exercises, 50 % of sets (round up), load same or −10 %, RIR 3–4.
+
+## 14. Level-up gate (heuristic — user can override)
+All of: weeks at level ≥ 12 (beginner) / ≥ 40 (intermediate); ≥ 2 main lifts with ≥ 2 consecutive stalls in DOUBLE mode; attendance ≥ 85 % over last 6 weeks; form self-check ticked.
+
+## 15. Streaks & habits
+Weekly streak = weeks where planned sessions done ≥ planned − 1 and ≥ 5 days logged. One freeze per 4 weeks. A missed day never resets the count. Habit progress ring out of 66 days.
+
+## 16. Steps & cardio
+Step target ramps from baseline (first 7-day average) +1,000–2,000 per week until 8,000–10,000. LISS 2 × 30–45 min. Optional bike HIIT 6–10 × 30 s/90 s from intermediate.

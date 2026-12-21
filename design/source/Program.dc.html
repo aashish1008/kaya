@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workout program</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#C8F65A;text-decoration:none}a:hover{color:#E2FFA0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F11; color: #F4F5F6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 56px 20px 0; display: flex; flex-direction: column; gap: 12px; flex-grow: 1; min-height: 0">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Plan.dc.html" aria-label="Back to plan" style="width: 44px; height: 44px; border-radius: 12px; background: #1A1D22; display: flex; align-items: center; justify-content: center; color: #F4F5F6; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div>
+        <p style="margin: 0; font-size: 13px; color: #A3A9B0">{{programName}}</p>
+        <h1 style="margin: 2px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">Workouts</h1>
+      </div>
+    </div>
+
+    <div role="tablist" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #17191D; border-radius: 14px; padding: 4px">
+      <sc-for list="{{levels}}" as="l" hint-placeholder-count="4">
+        <button type="button" role="tab" onClick="{{l.pick}}" style="height: 40px; border: 0; border-radius: 10px; font-size: 12px; font-weight: 600; background: {{l.bg}}; color: {{l.fg}}">{{l.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 6px; flex-wrap: wrap">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="2">
+        <button type="button" onClick="{{d.pick}}" style="height: 36px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{d.bg}}; color: {{d.fg}}; border: 1px solid {{d.border}}">{{d.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="background: #1E2A12; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: #DCEFC0">{{explain}}</div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{exercises}}" as="e" hint-placeholder-count="7">
+        <a href="ExerciseDetail.dc.html" style="display: flex; align-items: center; gap: 10px; background: #17191D; border-radius: 14px; padding: 8px 12px; min-height: 48px; box-sizing: border-box; color: #F4F5F6">
+          <span style="width: 22px; height: 22px; border-radius: 6px; background: #22262C; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #A3A9B0; flex-shrink: 0">{{e.n}}</span>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.name}}</span>
+            <span style="font-size: 12px; color: #A3A9B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.sub}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0">
+            <span style="font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #C8F65A">{{e.sets}}</span>
+            <span style="font-size: 11px; color: #A3A9B0">rest {{e.rest}}</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="height: 84px; flex-shrink: 0; background: #131518; border-top: 1px solid #23262B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 20px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today</a>
+    <a href="Plan.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #C8F65A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Plan</a>
+    <a href="Food.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10"/></svg>Food</a>
+    <a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a href="Goals.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { level: 0, day: 0 }; }
+  renderVals() {
+    const P = [
+      { name: 'Full body', program: 'Beginner · full-body week (weeks 1, 3, 5…)', days: [
+        { name: 'Full Body A', explain: 'Each workout trains your whole body. Full-body weeks: A Mon, B Wed, A Fri — next full-body week B, A, B. Tue/Thu cardio + core, Sat light arms.', ex: [
+          ['Machine chest press','Chest · easier: push-up · harder: DB bench','3 × 8–12','2:00'],
+          ['Lat pulldown','Back, biceps · harder: assisted pull-up','3 × 8–12','2:00'],
+          ['Leg press','Legs · or goblet squat','3 × 8–12','2:30'],
+          ['Seated DB shoulder press','Shoulders, triceps','2 × 8–12','1:30'],
+          ['Cable curl','Biceps · harder: dumbbell curl','2 × 10–15','1:15'],
+          ['Rope pushdown','Triceps · harder: overhead extension','2 × 10–15','1:15'],
+          ['Plank','Abs · harder: side plank','3 × 20–40 s','1:00'] ] },
+        { name: 'Full Body B', explain: 'Same muscles as A, different exercises: angles change so chest, arms and abs get a fresh stimulus each session.', ex: [
+          ['Incline dumbbell press','Upper chest · easier: incline machine','3 × 8–12','2:00'],
+          ['Seated cable row','Back, biceps · harder: chest-supported row','3 × 8–12','2:00'],
+          ['Dumbbell Romanian deadlift','Hamstrings, glutes','3 × 8–12','2:30'],
+          ['Pec-deck','Chest · harder: cable fly','2 × 12–15','1:15'],
+          ['Incline dumbbell curl','Biceps (long head)','2 × 10–15','1:15'],
+          ['Overhead cable extension','Triceps (long head)','2 × 10–15','1:15'],
+          ["Captain's-chair knee raise",'Abs · harder: hanging knee raise','3 × 8–15','1:00'] ] },
+        { name: 'Cardio + core', explain: 'Tuesday and Thursday of full-body weeks. Easy pace: you can still talk.', ex: [
+          ['Incline treadmill walk or bike','Cardio · easy pace','30–40 min','—'],
+          ['Dead bug','Abs · harder: plank','3 × 8–12','0:45'],
+          ['Side plank','Obliques','3 × 20–40 s','0:45'] ] },
+        { name: 'Arms + abs', explain: 'Saturday of full-body weeks. Light pump: stop 3 reps before failure so Monday stays fresh.', ex: [
+          ['Cable curl','Biceps','3 × 12–15','1:00'],
+          ['Rope pushdown','Triceps','3 × 12–15','1:00'],
+          ['Hammer curl','Biceps, forearms','2 × 10–15','1:00'],
+          ['Cable crunch','Abs','3 × 10–15','1:00'] ] } ] },
+      { name: 'Split', program: 'Beginner · two-body-part week (weeks 2, 4, 6…)', days: [
+        { name: 'Chest + Tri', explain: 'Monday. 3 chest variants, then 2 triceps variants. Presses already work triceps, so triceps needs fewer sets.', ex: [
+          ['Machine chest press','Chest','3 × 8–12','2:00'],
+          ['Incline dumbbell press','Upper chest','3 × 8–12','2:00'],
+          ['Pec-deck','Chest (stretch)','3 × 12–15','1:15'],
+          ['Rope pushdown','Triceps','3 × 10–15','1:15'],
+          ['Overhead cable extension','Triceps (long head)','2 × 10–15','1:15'] ] },
+        { name: 'Back + Bi', explain: 'Tuesday. 3 back variants, then 2 biceps variants.', ex: [
+          ['Lat pulldown','Back (width)','3 × 8–12','2:00'],
+          ['Seated cable row','Back (thickness)','3 × 8–12','2:00'],
+          ['One-arm dumbbell row','Back','2 × 10–12','1:30'],
+          ['Cable curl','Biceps','3 × 10–15','1:15'],
+          ['Hammer curl','Biceps, forearms','2 × 10–15','1:15'] ] },
+        { name: 'Legs + Abs', explain: 'Wednesday. Legs get trained once this week, but three times in the full-body week.', ex: [
+          ['Leg press','Quads, glutes','3 × 8–12','2:30'],
+          ['Dumbbell Romanian deadlift','Hamstrings, glutes','3 × 8–12','2:30'],
+          ['Leg extension','Quads','2 × 12–15','1:15'],
+          ['Leg curl','Hamstrings','2 × 12–15','1:15'],
+          ['Standing calf raise','Calves','3 × 10–15','1:00'],
+          ["Captain's-chair knee raise",'Abs','3 × 8–15','1:00'] ] },
+        { name: 'Shoulders + Abs', explain: 'Thursday. Shoulders from three angles, then abs.', ex: [
+          ['Seated DB shoulder press','Front delts','3 × 8–12','2:00'],
+          ['Dumbbell lateral raise','Side delts','3 × 12–20','1:00'],
+          ['Face pull','Rear delts','3 × 15–20','1:00'],
+          ['Cable crunch','Abs','3 × 10–15','1:00'],
+          ['Plank','Abs','3 × 20–40 s','1:00'] ] },
+        { name: 'Chest + Tri 2', explain: 'Friday. Same muscles as Monday, different variants.', ex: [
+          ['Dumbbell bench press','Chest','3 × 8–12','2:00'],
+          ['Incline machine press','Upper chest','3 × 8–12','2:00'],
+          ['Cable fly','Chest','3 × 12–15','1:15'],
+          ['Assisted dip','Chest, triceps','2 × 8–12','1:30'],
+          ['Overhead cable extension','Triceps','2 × 10–15','1:15'] ] },
+        { name: 'Back + Bi 2', explain: 'Saturday. Same muscles as Tuesday, different variants.', ex: [
+          ['Assisted pull-up','Back, biceps','3 × 6–10','2:00'],
+          ['Chest-supported row','Back','3 × 8–12','2:00'],
+          ['Reverse pec-deck','Rear delts, upper back','2 × 15–20','1:00'],
+          ['Incline dumbbell curl','Biceps (long head)','3 × 10–15','1:15'],
+          ['EZ-bar curl','Biceps','2 × 8–12','1:15'] ] } ] },
+      { name: 'Upper/Lower', program: 'Intermediate · Upper / Lower · 4–5 days a week', days: [
+        { name: 'Upper S', explain: 'Upper body, heavier weight and fewer reps. Monday.', ex: [
+          ['Barbell bench press','Chest, triceps','4 × 5–8','3:00'],['Chest-supported row','Back','4 × 6–10','2:30'],['Seated DB shoulder press','Shoulders','3 × 6–10','2:00'],['Pull-up','Back, biceps · or assisted','3 × 6–10','2:30'],['EZ-bar curl','Biceps','3 × 8–12','1:30'],['Close-grip bench press','Triceps','3 × 6–10','2:00'] ] },
+        { name: 'Lower S', explain: 'Legs and abs, heavier. Tuesday.', ex: [
+          ['Barbell back squat','Quads, glutes','4 × 5–8','3:00'],['Barbell RDL','Hamstrings','3 × 6–10','2:30'],['Leg curl','Hamstrings','3 × 10–15','1:30'],['Standing calf raise','Calves','3 × 10–15','1:15'],['Cable crunch','Abs','3 × 10–15','1:15'] ] },
+        { name: 'Upper V', explain: 'Upper body, lighter weight and more reps for chest and arms. Thursday.', ex: [
+          ['Incline dumbbell press','Upper chest','3 × 8–12','2:00'],['Cable fly','Chest','3 × 12–15','1:15'],['Lat pulldown','Back','3 × 10–12','2:00'],['One-arm dumbbell row','Back','3 × 10–12','1:30'],['Cable lateral raise','Side delts','3 × 12–20','1:00'],['Incline dumbbell curl','Biceps','3 × 10–15','1:15'],['Overhead cable extension','Triceps','3 × 10–15','1:15'] ] },
+        { name: 'Lower V', explain: 'Legs and abs, more reps. Friday.', ex: [
+          ['Leg press','Quads','3 × 10–15','2:30'],['Bulgarian split squat','Quads, glutes','3 × 8–12','2:00'],['Leg extension','Quads','3 × 12–15','1:15'],['Seated leg curl','Hamstrings','3 × 12–15','1:15'],['Hanging leg raise','Abs','3 × 8–15','1:15'] ] },
+        { name: 'Arms + Abs', explain: 'Optional Saturday session for extra arm and ab volume.', ex: [
+          ['Dip','Chest, triceps','3 × 8–12','2:00'],['Bayesian cable curl','Biceps','3 × 12–15','1:15'],['Rope pushdown','Triceps','3 × 12–15','1:15'],['Hammer curl','Biceps, forearms','2 × 10–15','1:15'],['Ab wheel (knees)','Abs','3 × 8–12','1:15'] ] } ] },
+      { name: 'PPL', program: 'Advanced · Push / Pull / Legs · 6 days a week', days: [
+        { name: 'Push A', explain: 'Chest, shoulders, triceps — heavy pressing first.', ex: [['Barbell bench press','Chest','4 × 5–8','3:00'],['Incline dumbbell press','Upper chest','3 × 8–12','2:00'],['Pec-deck','Chest','3 × 12–15','1:15'],['Cable lateral raise','Side delts','4 × 12–20','1:00'],['Overhead cable extension','Triceps','3 × 10–15','1:15']] },
+        { name: 'Pull A', explain: 'Back and biceps — heavy pulling first.', ex: [['Deadlift','Back, hamstrings','3 × 4–6','3:00'],['Weighted pull-up','Back, biceps','3 × 6–10','2:30'],['Chest-supported row','Back','3 × 8–12','2:00'],['Face pull','Rear delts','3 × 15–20','1:00'],['Barbell curl','Biceps','3 × 8–12','1:30']] },
+        { name: 'Legs A', explain: 'Legs and abs — squat focus.', ex: [['Barbell back squat','Quads, glutes','4 × 5–8','3:00'],['Barbell RDL','Hamstrings','3 × 8–10','2:30'],['Leg extension','Quads','3 × 12–15','1:15'],['Standing calf raise','Calves','4 × 10–15','1:15'],['Ab wheel (full)','Abs','3 × 8–12','1:15']] },
+        { name: 'Push B', explain: 'Chest, shoulders, triceps — shoulder press focus.', ex: [['Seated DB shoulder press','Shoulders','4 × 6–10','2:30'],['Dumbbell bench press','Chest','3 × 8–12','2:00'],['Weighted dip','Chest, triceps','3 × 8–12','2:00'],['Lean-away lateral raise','Side delts','3 × 12–20','1:00'],['Rope pushdown','Triceps','3 × 12–15','1:15']] },
+        { name: 'Pull B', explain: 'Back and biceps — more reps.', ex: [['Lat pulldown','Back','4 × 10–12','2:00'],['One-arm dumbbell row','Back','3 × 10–12','1:30'],['Reverse pec-deck','Rear delts','3 × 15–20','1:00'],['Incline dumbbell curl','Biceps','3 × 10–15','1:15'],['Hammer curl','Biceps, forearms','3 × 10–15','1:15']] },
+        { name: 'Legs B', explain: 'Legs and abs — leg press focus.', ex: [['Leg press','Quads','4 × 10–15','2:30'],['Bulgarian split squat','Quads, glutes','3 × 8–12','2:00'],['Lying leg curl','Hamstrings','3 × 10–15','1:15'],['Hanging leg raise','Abs','3 × 8–15','1:15'],['Cable crunch','Abs','3 × 10–15','1:15']] } ] }
+    ];
+    const lv = P[this.state.level];
+    const day = lv.days[Math.min(this.state.day, lv.days.length - 1)];
+    return {
+      programName: lv.program,
+      explain: day.explain,
+      levels: P.map((l, i) => ({ name: l.name, bg: i === this.state.level ? '#C8F65A' : 'transparent', fg: i === this.state.level ? '#0E0F11' : '#A3A9B0', pick: () => this.setState({ level: i, day: 0 }) })),
+      days: lv.days.map((d, i) => { const on = d === day; return { name: d.name, bg: on ? '#F4F5F6' : '#17191D', fg: on ? '#0E0F11' : '#A3A9B0', border: on ? '#F4F5F6' : '#23262B', pick: () => this.setState({ day: i }) }; }),
+      exercises: day.ex.map(([name, sub, sets, rest], i) => ({ n: i + 1, name, sub, sets, rest }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#C8F65A;text-decoration:none}a:hover{color:#E2FFA0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E0F11; color: #F4F5F6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 56px 20px 0; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div>
+      <p style="margin: 0; font-size: 13px; color: #A3A9B0">Beginner · Week 2 of 12 · 21–27/12/2026</p>
+      <h1 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">Your plan</h1>
+    </div>
+
+    <div role="tablist" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #17191D; border-radius: 14px; padding: 4px">
+      <sc-for list="{{levels}}" as="l" hint-placeholder-count="2">
+        <button type="button" role="tab" onClick="{{l.pick}}" style="height: 40px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 600; background: {{l.bg}}; color: {{l.fg}}">{{l.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="background: #17191D; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 600">{{split}}</span>
+      <span style="font-size: 13px; color: #A3A9B0; line-height: 1.4">{{why}}</span>
+      <a href="Program.dc.html" style="font-size: 13px; font-weight: 600; color: #C8F65A; padding-top: 4px">See every exercise, set and rep ›</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <a href="DayDetail.dc.html" style="display: flex; align-items: center; gap: 12px; background: {{d.bg}}; border-radius: 14px; padding: 10px 12px; min-height: 44px; box-sizing: border-box; color: #F4F5F6">
+          <span style="width: 34px; font-size: 12px; font-weight: 700; color: #A3A9B0; text-transform: uppercase">{{d.day}}</span>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600; color: {{d.fg}}">{{d.title}}</span>
+            <span style="font-size: 12px; color: #A3A9B0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.sub}}</span>
+          </div>
+          <span style="font-size: 12px; font-weight: 600; color: {{d.tagColor}}">{{d.tag}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="height: 84px; background: #131518; border-top: 1px solid #23262B; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 20px; box-sizing: border-box">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today</a>
+    <a href="Plan.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #C8F65A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Plan</a>
+    <a href="Food.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 4 0V3M9 11v10M17 3c-2 2-2 6 0 8v10"/></svg>Food</a>
+    <a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/></svg>Progress</a>
+    <a href="Goals.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; color: #A3A9B0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { level: 1 }; }
+  renderVals() {
+    const L = [
+      { name: 'Wk 1 · Full body', split: 'Full-body week · 14–20/12/2026', why: '3 full-body workouts, with cardio + core and a light arms day in between. Next full-body week starts with B.',
+        days: [['Mon','Full Body A','Chest press · Pulldown · Leg press · Curl · Pushdown','Done'],['Tue','Cardio + core','Incline walk 30–40 min · Dead bug · Side plank','Done'],['Wed','Full Body B','Incline DB · Row · RDL · Pec-deck · Arms','Done'],['Thu','Cardio + core','Incline walk 30–40 min · Plank · Knee raise','Done'],['Fri','Full Body A','Add a rep or 2.5 kg','Done'],['Sat','Arms + abs (light)','Cable curl · Pushdown · Hammer curl · Crunch','Done'],['Sun','Rest','Weigh-in and measurements','Done']] },
+      { name: 'Wk 2 · Split', split: 'Split week · 21–27/12/2026', why: '3–4 variants per muscle. Chest + triceps and back + biceps twice; legs and shoulders once.',
+        days: [['Mon','Chest + Triceps','Chest press · Incline DB · Pec-deck · Pushdown · OH ext','Today'],['Tue','Back + Biceps','Pulldown · Cable row · DB row · Cable curl · Hammer',''],['Wed','Legs + Abs','Leg press · RDL · Leg ext · Leg curl · Calf · Knee raise',''],['Thu','Shoulders + Abs','DB press · Lateral raise · Face pull · Cable crunch',''],['Fri','Chest + Triceps (2)','Christmas · move to Sun if the gym is shut',''],['Sat','Back + Biceps (2)','Assisted pull-up · Chest-supported row · Incline curl',''],['Sun','Rest','Weigh-in and measurements','']] }
+    ];
+    const cur = L[this.state.level];
+    return {
+      levels: L.map((l, i) => ({ name: l.name, bg: i === this.state.level ? '#C8F65A' : 'transparent', fg: i === this.state.level ? '#0E0F11' : '#A3A9B0', pick: () => this.setState({ level: i }) })),
+      split: cur.split, why: cur.why,
+      days: cur.days.map(([day, title, sub, tag]) => ({ day, title, sub, tag,
+        bg: tag === 'Today' ? '#1E2A12' : '#17191D', fg: title === 'Rest' ? '#A3A9B0' : '#F4F5F6',
+        tagColor: tag === 'Today' ? '#C8F65A' : '#7EE2A8' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
