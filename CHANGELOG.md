@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.2.0 (21/12/2026)
+
+- Real calendar: one injectable clock, local dates in the phone's time zone, DD/MM/YYYY display, midnight rollover
+- Program schedule from the real start date: odd weeks full body (A-B-A / B-A-B), even weeks split, Sunday rest; moved sessions; check-in day and data window
+- Calorie and macro targets: BMR/TDEE starting estimate, deficit capped at 500 kcal, never below BMR or 1,500 kcal, protein-first macros
+- Weekly check-in maths: trend weight, adaptive TDEE from your logs, keep / ±150 kcal / recomposition / add steps / log more first, plateau flag
+- Body measures: US Navy body-fat estimate (labelled ±3–4 %, likely low for South Asians), waist-to-height, Asian BMI cut-offs
+- Goal ETAs shown as ranges, never a single date
+- Progression engine: linear then double progression, −8 % reset after two misses, warm-up sets, estimated 1RM and PRs
+- Weekly volume per muscle, deload suggestions, level-up checklist, lenient weekly streak with an automatic freeze, 66-day habit ring, step target ramp
+
 ## 0.1.0 (21/12/2026)
 
 - Build kit: spec, design (27 screens + flow map), data, research, Claude Code setup
