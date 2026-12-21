@@ -80,3 +80,32 @@ weekly_checkin(id PK, week_start date, trend_start real, trend_end real, pct_cha
 
 ## Export format
 `kaya-export-YYYYMMDD.json` = `{version, exported_at, tables: {<table>: rows[]}}`; plus CSVs for weight, measurements, sets, food_log.
+
+## PWA edition (Dexie) — changes and additions (Phase 2, 21/12/2026)
+The PWA implements every table above in `src/db/` with the same names and fields, plus the following.
+
+**Added fields**
+- `program.week_pattern` (json, null): copied from `programs.json` so onboarding can create the `schedule` row (which needs the start date).
+- `program_day.cardio` (json, null): e.g. `{kind: 'liss', minutes: [30, 40], modes: [...]}` for "Cardio + core" days.
+- `program_exercise.is_time_based` is copied from the exercise (`exercise.is_time_based` in `exercises.json`). Ids: `program_exercise.id = <program_day_id>:<order_idx>`.
+- `food.check_note` (text, null): the seed file's note on what to verify (e.g. "4P+4C+9F=37 vs kcal 30").
+- `food.is_seed` (int): 1 for rows from `foods.json`. Seed foods have stable ids `food_<slug of name>`, and `aliases` is an empty string.
+- `exercise.is_time_based` (int): from `exercises.json`.
+- `deleted_at` (epoch ms, null) on `set_log`, `food_log`, `measurement`, `weight_log` and `photo`: soft delete with 5 s undo, purged after 30 days.
+- `tz` (IANA zone) on `workout_session`, `food_log`, `weight_log` and `measurement`: the zone the moment was recorded in, so history is never re-dated.
+- `photo`: no `file_uri`. Instead `mime` (text), `bytes` (ArrayBuffer, compressed JPEG, long edge 1080 px), `width` and `height`. ArrayBuffers are used rather than Blobs because older iOS Safari fails to store Blobs in IndexedDB.
+
+**Added tables**
+```
+meta(key PK, value json)                                     -- seed_version, last_backup_at, persisted, …
+diagnostics(id PK, at, level 'error'|'warn', message, stack, context json)   -- last 200 kept
+backup_snapshots(id PK, created_at, from_version int, to_version int, data json)  -- pre-upgrade copy; last 3 kept
+```
+
+**Indexes (Dexie)**: as above, plus `workout_session(started_at, date)`, `targets(effective_from)`, `program_day(program_id)`, `program_exercise(program_day_id)`, `food(name, is_favourite)`, `meal_template_item(template_id)`, `photo(date)`, `steps_log(&date)`, `supplement_event(date)`, `weekly_checkin(week_start)`, `diagnostics(at)`, `backup_snapshots(created_at)`. `weight_log.date` is unique (`&date`).
+
+**Export (PWA_EDITION.md wins over the line above)**
+- JSON: `kaya-YYYY-MM-DD.json` = `{app: 'kaya', version: <schema version>, exported_at, tables}`. It holds every table except `backup_snapshots`, and `photo` rows without their bytes.
+- Photos: `kaya-photos-YYYY-MM-DD.zip` with one JPEG per photo plus `photos.json` (the photo rows).
+- CSV: `kaya-weight-…`, `kaya-measurements-…`, `kaya-sets-…` and `kaya-food-…`, each with dates as YYYY-MM-DD.
+- Import checks the app name, schema version and every row (zod) before it touches the database, then replaces all user tables in one transaction. Seed rows come back from the file too.
