@@ -107,3 +107,33 @@ Weekly streak = weeks where planned sessions done ≥ planned − 1 and ≥ 5 da
 
 ## 16. Steps & cardio
 Step target ramps from baseline (first 7-day average) +1,000–2,000 per week until 8,000–10,000. LISS 2 × 30–45 min. Optional bike HIIT 6–10 × 30 s/90 s from intermediate.
+
+## Implementation decisions (Phase 1, 21/12/2026)
+Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.
+
+- **§2 floors.** Target = `max(round10(tdee − deficit), ceil10(BMR), 1,500)`, and never more than 500 kcal below TDEE after rounding. 1,500 kcal is the bottom of the NHLBI low-calorie range for men. If a floor wins, the real deficit can drop below 300, and the target can sit at or above TDEE if TDEE is very low.
+- **§3 protein.** A custom g/kg value is clamped to 1.6–2.2.
+- **§5 window.** The check-in reviews the week it closes and the one before: Sun 03/01/2027 reviews weeks 2–3 (`checkinReview`). The adaptive-TDEE window (`tdeeWindow`) uses complete days only:
+  - Intake runs from up to 28 days before the check-in to the day before it, because the check-in day's food log is still in progress.
+  - The weight change runs from the trend on the morning the window starts to the trend on the check-in morning.
+  - Program week 1 is skipped (water and glycogen shifts), and the window needs ≥ 14 days. With a Mon 14/12/2026 start, the first update is Sun 10/01/2027 (20 days).
+  - `days` comes from the window, not from how many log rows exist.
+- **§5 creatine.** The update is paused if creatine started inside the window or in the 14 days before it (RESEARCH: pause TDEE updates for 2 weeks). In a 28-day window the water gain would otherwise still be in the trend.
+- **§6 consecutive weeks.** "2 weeks" means two consecutive program weeks.
+- **§6 ±150 kcal.** Protein stays the same. The change is split between carbs and fat by their current kcal share, and fat never goes below 0.6 g/kg. `applyCheckin` always re-applies the §2 floors and the 500 kcal cap. A −150 that a floor would cancel becomes "+1,000 steps" instead.
+- **§7 waist unchanged.** The last two measurements are within 0.5 cm.
+- **§10 linear.** "2 stalls" means 2 in a row; a successful session resets the count. Doing fewer sets than prescribed counts as a stall. An unlogged RIR counts as meeting the RIR condition.
+- **§10 double.** `exercise_state.current_rep_target` is the rep count the lowest set must reach.
+  - If it isn't reached, the session is a stall. These are the stalls the §14 gate counts.
+  - Reaching repMax on every set adds load even if RIR was above target + 1, because reps cannot go above repMax.
+  - Increases add exactly one increment, with no rounding.
+- **§10 −8 % reset.** The new load is rounded to the increment but kept within a 5–10 % cut (RESEARCH). If no load fits (for example 10 kg with 2.5 kg steps), the weight stays and reps rebuild from repMin.
+- **§10 skipped exercise.** An exercise with no sets logged leaves the progression state unchanged.
+- **§11 very low volume.** The "very low" warning applies under 4 sets, or under the band if the band starts lower (beginner abs 3–6).
+- **§12 warm-up.** 50 % × 8, 70 % × 5, 85 % × 2, rounded to the increment. Duplicate sets, and sets at or above the working weight, are dropped.
+- **§15 streak.**
+  - The current, unfinished week is never counted.
+  - A failed week is covered by an automatic freeze if none was used in the previous 3 weeks (at most one per 4 weeks). Otherwise the streak restarts at 0.
+  - Frozen weeks keep the streak alive but don't add to it.
+  - The habit ring counts total days done out of 66, not days in a row (Lally et al. 2010: one miss doesn't affect habit formation).
+- **§16 steps.** The baseline is the average of the first 7 days with steps (≥ 3 days needed), rounded to 100. The target is baseline + 1,000 a week, capped at 8,000 by default (user can raise it to 10,000), and never below the baseline.
