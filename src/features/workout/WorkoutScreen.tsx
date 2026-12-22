@@ -199,26 +199,30 @@ export function WorkoutScreen() {
           </p>
         </div>
 
-        {easier || harder ? (
-          <div className="chip-row">
-            {easier ? (
-              <button type="button" className="pill" onClick={() => setSwapOpen(easier.id)}>
-                Easier: {easier.name}
-              </button>
-            ) : null}
-            {harder ? (
-              <button type="button" className="pill" onClick={() => setSwapOpen(harder.id)}>
-                Harder: {harder.name}
-              </button>
-            ) : null}
-          </div>
-        ) : (
-          <div className="chip-row">
+        <div className="chip-row">
+          <button
+            type="button"
+            className="pill pill--accent"
+            onClick={() => navigate(`/exercise/${item.exercise.id}`)}
+          >
+            How to do it
+          </button>
+          {easier ? (
+            <button type="button" className="pill" onClick={() => setSwapOpen(easier.id)}>
+              Easier: {easier.name}
+            </button>
+          ) : null}
+          {harder ? (
+            <button type="button" className="pill" onClick={() => setSwapOpen(harder.id)}>
+              Harder: {harder.name}
+            </button>
+          ) : null}
+          {!easier && !harder ? (
             <button type="button" className="pill" onClick={() => setSwapOpen(true)}>
               Swap exercise
             </button>
-          </div>
-        )}
+          ) : null}
+        </div>
 
         {item.needsStartingWeight ? (
           <StartingWeightCard
