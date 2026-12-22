@@ -18,6 +18,9 @@ const flag = z.union([z.literal(0), z.literal(1)]);
 const deletedAt = epoch.nullable();
 const json = z.unknown();
 
+/** set_log.set_idx ranges: work sets, warm-ups added in the session, starting-weight tries. */
+export const SET_IDX = { work: 0, warmup: 50, startingTry: 100, max: 149 } as const;
+
 export const LIMITS = {
   weightKg: [30, 250],
   heightCm: [120, 230],
@@ -121,6 +124,7 @@ export const exerciseSchema = z.object({
   cues: z.string().max(2000),
   is_custom: flag,
   is_time_based: flag,
+  load: z.enum(['external', 'bodyweight', 'added', 'assisted', 'time']),
 });
 
 export const programSchema = z.object({
@@ -173,6 +177,7 @@ export const workoutSessionSchema = z.object({
   name: z.string().min(1).max(120),
   notes: z.string().max(2000),
   is_deload: flag,
+  feel: z.enum(['easy', 'right', 'hard']).nullable(),
   bodyweight_kg: range(LIMITS.weightKg).nullable(),
 });
 
@@ -180,7 +185,8 @@ export const setLogSchema = z.object({
   id,
   session_id: id,
   exercise_id: id,
-  set_idx: z.number().int().min(0).max(50),
+  // 0–49 work sets, 50–99 warm-ups, 100–149 starting-weight tries (see SET_IDX).
+  set_idx: z.number().int().min(0).max(149),
   is_warmup: flag,
   weight_kg: range(LIMITS.setWeightKg),
   reps: z.number().int().min(LIMITS.reps[0]).max(LIMITS.reps[1]).nullable(),
@@ -307,6 +313,32 @@ export const supplementEventSchema = z.object({
   note: z.string().max(500),
 });
 
+export const scheduleOverrideSchema = z
+  .object({
+    id,
+    date,
+    kind: z.enum(['moved', 'skipped']),
+    program_day_id: id,
+    to_date: date.nullable(),
+    created_at: epoch,
+  })
+  .refine(
+    (r) => (r.kind === 'moved') === (r.to_date != null),
+    'moved needs to_date; skipped has none',
+  );
+
+export const programExerciseOverrideSchema = z.object({
+  program_exercise_id: id,
+  exercise_id: id,
+  created_at: epoch,
+});
+
+export const exerciseSettingSchema = z.object({
+  exercise_id: id,
+  lightest_kg: range(LIMITS.setWeightKg),
+  updated_at: epoch,
+});
+
 // ---- Check-ins -----------------------------------------------------------------
 
 export const weeklyCheckinSchema = z.object({
@@ -372,6 +404,9 @@ export const TABLES = {
   meta: metaSchema,
   diagnostics: diagnosticSchema,
   backup_snapshots: backupSnapshotSchema,
+  schedule_override: scheduleOverrideSchema,
+  program_exercise_override: programExerciseOverrideSchema,
+  exercise_setting: exerciseSettingSchema,
 } as const;
 
 export type TableName = keyof typeof TABLES;
@@ -401,6 +436,9 @@ export type WeeklyCheckin = Row<'weekly_checkin'>;
 export type Meta = Row<'meta'>;
 export type Diagnostic = Row<'diagnostics'>;
 export type BackupSnapshot = Row<'backup_snapshots'>;
+export type ScheduleOverride = Row<'schedule_override'>;
+export type ProgramExerciseOverride = Row<'program_exercise_override'>;
+export type ExerciseSetting = Row<'exercise_setting'>;
 
 /** Tables that never leave the phone through export (snapshots are internal). */
 export const NOT_EXPORTED: readonly TableName[] = ['backup_snapshots'];

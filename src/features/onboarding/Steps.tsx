@@ -1,6 +1,7 @@
 import type { Ref } from 'react';
 import { Check } from 'lucide-react';
 import { ChoiceChips } from '../../components/ChoiceChips';
+import { MeasureField } from '../../components/MeasureField';
 import { NumberField } from '../../components/NumberField';
 import { BODY_FAT_LABEL } from '../../domain/bodyfat';
 import { PROTEIN_G_PER_KG, PROTEIN_G_PER_KG_RANGE } from '../../domain/constants';
@@ -203,35 +204,33 @@ export function BodyStep(p: StepProps) {
   return (
     <>
       <div className="onb__grid2">
-        <NumberField
+        <MeasureField
+          kind="length"
           label="Height"
-          unit="cm"
+          decimals={0}
           value={draft.heightCm}
           onChange={(v) => update({ heightCm: v })}
           error={errorFor(p, 'heightCm')}
         />
-        <NumberField
+        <MeasureField
+          kind="weight"
           label="Weight"
-          unit="kg"
-          decimals={1}
           value={draft.weightKg}
           onChange={(v) => update({ weightKg: v })}
           error={errorFor(p, 'weightKg')}
         />
       </div>
-      <NumberField
+      <MeasureField
+        kind="length"
         label="Waist at belly button"
-        unit="cm"
-        decimals={1}
         value={draft.waistCm}
         onChange={(v) => update({ waistCm: v })}
         hint="Relaxed, tape flat on skin, after breathing out"
         error={errorFor(p, 'waistCm')}
       />
-      <NumberField
+      <MeasureField
+        kind="length"
         label="Neck"
-        unit="cm"
-        decimals={1}
         value={draft.neckCm}
         onChange={(v) => update({ neckCm: v })}
         hint="Just below the Adam's apple"
@@ -338,10 +337,9 @@ export function GoalsStep(p: StepProps & { lifts: Exercise[] }) {
   return (
     <>
       <p className="onb__lead">All optional. You can change them any time on the Me tab.</p>
-      <NumberField
+      <MeasureField
+        kind="weight"
         label="Target weight"
-        unit="kg"
-        decimals={1}
         value={draft.targetWeightKg}
         onChange={(v) => update({ targetWeightKg: v })}
         error={errorFor(p, 'targetWeightKg')}
@@ -351,10 +349,9 @@ export function GoalsStep(p: StepProps & { lifts: Exercise[] }) {
             : undefined
         }
       />
-      <NumberField
+      <MeasureField
+        kind="length"
         label="Target waist at belly button"
-        unit="cm"
-        decimals={1}
         value={draft.targetWaistCm}
         onChange={(v) => update({ targetWaistCm: v })}
         error={errorFor(p, 'targetWaistCm')}

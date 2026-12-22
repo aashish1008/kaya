@@ -75,6 +75,7 @@ export function parseImport(text: string): Result<ParsedImport> {
   }
   if (typeof file.tables !== 'object' || file.tables == null)
     return fail('The backup has no tables.');
+  upgradeOldRows(file);
 
   const issues: string[] = [];
   const rows: ParsedImport['rows'] = {};
@@ -133,4 +134,17 @@ export async function importAll(db: KayaDB, parsed: ParsedImport): Promise<void>
       }
     },
   );
+}
+
+/** Bring rows from older backup versions up to the current schema before validation. */
+function upgradeOldRows(file: ExportFile): void {
+  if (file.version < 2) {
+    // v2 added workout_session.feel.
+    const sessions = file.tables.workout_session;
+    if (Array.isArray(sessions)) {
+      file.tables.workout_session = sessions.map((s) =>
+        typeof s === 'object' && s != null && !('feel' in s) ? { ...s, feel: null } : s,
+      );
+    }
+  }
 }

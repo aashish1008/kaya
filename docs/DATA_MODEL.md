@@ -96,6 +96,22 @@ The PWA implements every table above in `src/db/` with the same names and fields
 - `tz` (IANA zone) on `workout_session`, `food_log`, `weight_log` and `measurement`: the zone the moment was recorded in, so history is never re-dated.
 - `photo`: no `file_uri`. Instead `mime` (text), `bytes` (ArrayBuffer, compressed JPEG, long edge 1080 px), `width` and `height`. ArrayBuffers are used rather than Blobs because older iOS Safari fails to store Blobs in IndexedDB.
 
+**Added in Phase 4 (schema version 2, 22/12/2026)**
+- `workout_session.feel` ('easy'|'right'|'hard', null): the "How did it feel?" answer on the workout summary.
+- `exercise.cues` is filled from `exercises.json` (`cues`: short how-to steps, newline-separated).
+- `exercise.load` ('external'|'bodyweight'|'added'|'assisted'|'time'): how the exercise is loaded, explicit in `exercises.json` rather than guessed from `equipment`. `external` = a weight you choose (starting-weight flow); `bodyweight` = reps only (captain's chair and ab wheel included); `added` = weight added to bodyweight, starting at 0 kg (weighted dip and pull-up); `assisted` = machine help, where progress means less help and the starting flow begins at the most help; `time` = holds in seconds.
+- `exercise_setting.lightest_kg` is the starting setting: the lightest weight for `external` exercises, the **most help** for `assisted` ones.
+```
+schedule_override(id PK, date date, kind 'moved'|'skipped', program_day_id FK, to_date date null, created_at)
+    -- a session moved to Sunday of the same week (to_date) or skipped; one row per original date
+program_exercise_override(program_exercise_id PK, exercise_id FK, created_at)
+    -- "Always use this in the plan" swaps; the plan shows exercise_id instead of the original
+exercise_setting(exercise_id PK, lightest_kg real, updated_at)
+    -- the lightest setting on the machine / smallest dumbbell, asked once per exercise
+```
+`meta.units` = `{length: 'cm'|'in', weight: 'kg'|'lb'}` (entry only; storage and display stay metric).
+`meta.rest_timer` = `{session_id, exercise_id, ends_at, total_sec}` so the rest timer survives the app closing.
+
 **Added tables**
 ```
 meta(key PK, value json)                                     -- seed_version, last_backup_at, persisted, …

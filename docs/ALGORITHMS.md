@@ -139,3 +139,11 @@ Where the rules above were silent or ambiguous, `src/domain` does the following.
   - Frozen weeks keep the streak alive but don't add to it.
   - The habit ring counts total days done out of 66, not days in a row (Lally et al. 2010: one miss doesn't affect habit formation).
 - **§16 steps.** The baseline is the average of the first 7 days with steps (≥ 3 days needed), rounded to 100. The target is baseline + 1,000 a week, capped at 8,000 by default (user can raise it to 10,000), and never below the baseline.
+- **§10 starting weight (Phase 4, 22/12/2026).** The first time on an exercise with `load` `external` or `assisted` (data field; see DATA_MODEL), the session asks for the starting setting once per exercise and stores it in `exercise_setting`.
+  - **External loads:** the lightest setting, then one increment at a time until the target reps leave the week's reserve (§12: 3–4 in weeks 1–4, then 1–3).
+  - **Assisted machines:** the ramp starts at the **most help** and goes down one increment at a time, because less help is harder.
+  - The lighter (or more-assisted) tries are logged as warm-ups. The chosen weight is that session's working weight, and progression starts from it.
+  - `added` loads (weighted dip and pull-up) skip the flow and start at 0 kg added, stepping up by the dumbbell increment. `bodyweight` and `time` never use a load.
+- **§10 lifted weight.** Progression starts from the weight actually lifted today: the lightest work set, or the most help on assisted machines. It does not start from the stored target, so a session done lighter than planned is never counted as a hit.
+- **§12 RIR shown.** The session shows the week's RIR from `targetRir` (level, week, compound or isolation), not the fixed `program_exercise.target_rir`.
+

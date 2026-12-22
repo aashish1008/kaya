@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 3,
  "exercises": [
   {
    "id": "knee_pushup",
@@ -13,7 +13,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "pushup",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hands just wider than shoulders, knees down, body straight from knees to head.",
+    "Lower your chest to a fist's height above the floor, elbows about 45° from your sides.",
+    "Push the floor away until your arms are straight."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "pushup",
@@ -27,7 +33,13 @@
    "mechanic": "compound",
    "easier_id": "knee_pushup",
    "harder_id": "machine_chest_press",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hands just wider than shoulders, body in one straight line, glutes and abs tight.",
+    "Lower your chest close to the floor, elbows about 45° from your sides.",
+    "Push the floor away until your arms are straight; don't let the hips sag."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "machine_chest_press",
@@ -41,7 +53,13 @@
    "mechanic": "compound",
    "easier_id": "pushup",
    "harder_id": "db_bench_press",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set the seat so the handles are level with mid-chest.",
+    "Shoulder blades back and down, feet flat; press out without locking your elbows hard.",
+    "Return slowly until you feel a stretch in the chest; stop with the reps in reserve your plan shows."
+   ],
+   "load": "external"
   },
   {
    "id": "db_bench_press",
@@ -55,7 +73,13 @@
    "mechanic": "compound",
    "easier_id": "machine_chest_press",
    "harder_id": "bb_bench_press",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Lie on the bench, dumbbells over your chest, shoulder blades back and down, feet flat.",
+    "Lower for 2 s until the dumbbells are beside your chest, elbows about 45° from your body.",
+    "Press up and slightly in; stop with the reps in reserve your plan shows."
+   ],
+   "load": "external"
   },
   {
    "id": "bb_bench_press",
@@ -69,7 +93,13 @@
    "mechanic": "compound",
    "easier_id": "db_bench_press",
    "harder_id": "paused_bench_press",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Eyes under the bar, shoulder blades pinched, feet flat; set the safety pins or use a spotter.",
+    "Lower the bar to your lower chest with elbows about 45° from your body.",
+    "Press up and slightly back over your shoulders; never go to failure without pins or a spotter."
+   ],
+   "load": "external"
   },
   {
    "id": "paused_bench_press",
@@ -83,7 +113,13 @@
    "mechanic": "compound",
    "easier_id": "bb_bench_press",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set up as for the bench press, with safety pins or a spotter.",
+    "Lower to your chest and hold still for 1–2 s without bouncing or relaxing.",
+    "Press up hard; use a lighter weight than your normal bench."
+   ],
+   "load": "external"
   },
   {
    "id": "incline_machine_press",
@@ -97,7 +133,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "incline_db_press",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set the seat so the handles start at upper-chest height.",
+    "Shoulder blades back and down; press up and out without locking out hard.",
+    "Return slowly to a stretch in the upper chest."
+   ],
+   "load": "external"
   },
   {
    "id": "incline_db_press",
@@ -111,7 +153,13 @@
    "mechanic": "compound",
    "easier_id": "incline_machine_press",
    "harder_id": "incline_bb_press",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bench at 30–45°. Shoulder blades back and down, feet flat.",
+    "Lower for 2 s until you feel a stretch in the upper chest.",
+    "Press up and slightly in; stop with the reps in reserve your plan shows."
+   ],
+   "load": "external"
   },
   {
    "id": "incline_bb_press",
@@ -125,7 +173,13 @@
    "mechanic": "compound",
    "easier_id": "incline_db_press",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bench at 30–45°, safety pins set or a spotter ready.",
+    "Lower the bar to your upper chest, elbows about 45° from your body.",
+    "Press up over your shoulders; keep your lower back in contact with the bench."
+   ],
+   "load": "external"
   },
   {
    "id": "pec_deck",
@@ -136,7 +190,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "cable_fly",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set the seat so the handles are at chest height; elbows slightly bent.",
+    "Bring the handles together in an arc, squeezing your chest.",
+    "Open slowly until you feel a stretch; don't let the weight stack slam."
+   ],
+   "load": "external"
   },
   {
    "id": "cable_fly",
@@ -147,7 +207,13 @@
    "mechanic": "isolation",
    "easier_id": "pec_deck",
    "harder_id": "db_fly",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Pulleys at shoulder height or a little higher; step forward, slight bend in the elbows.",
+    "Hug the handles together in a wide arc in front of your chest.",
+    "Return slowly to a stretch without letting your elbows drop behind your body."
+   ],
+   "load": "external"
   },
   {
    "id": "db_fly",
@@ -158,7 +224,13 @@
    "mechanic": "isolation",
    "easier_id": "cable_fly",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Lie on a flat bench, dumbbells over your chest, elbows slightly bent.",
+    "Open your arms in a wide arc until you feel a stretch, elbows no lower than the bench.",
+    "Bring them back together over your chest, keeping the same elbow bend."
+   ],
+   "load": "external"
   },
   {
    "id": "assisted_dip",
@@ -171,7 +243,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "dip",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set the assistance (more weight = more help). Grip the bars, arms straight.",
+    "Lean slightly forward and lower until your upper arms are about level with the floor; stop if your shoulders hurt.",
+    "Push back up; reduce the help as you get stronger."
+   ],
+   "load": "assisted"
   },
   {
    "id": "dip",
@@ -184,7 +262,13 @@
    "mechanic": "compound",
    "easier_id": "assisted_dip",
    "harder_id": "weighted_dip",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Support yourself on the bars with straight arms, shoulders down.",
+    "Lean slightly forward and lower until your upper arms are about level with the floor.",
+    "Push back up without shrugging; stop if your shoulders hurt."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "weighted_dip",
@@ -197,7 +281,13 @@
    "mechanic": "compound",
    "easier_id": "dip",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Add weight with a belt or a dumbbell between your feet.",
+    "Lower under control until your upper arms are about level with the floor.",
+    "Push up without shrugging; add weight only when all reps feel solid."
+   ],
+   "load": "added"
   },
   {
    "id": "lat_pulldown",
@@ -210,7 +300,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "assisted_pullup",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Thighs under the pad, grip a little wider than your shoulders.",
+    "Pull the bar to your upper chest, driving your elbows down and back.",
+    "Let the bar rise slowly until your arms are straight; don't swing your body."
+   ],
+   "load": "external"
   },
   {
    "id": "assisted_pullup",
@@ -223,7 +319,13 @@
    "mechanic": "compound",
    "easier_id": "lat_pulldown",
    "harder_id": "pullup",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set the assistance (more weight = more help). Grip a little wider than shoulders.",
+    "Pull until your chin is over the bar, elbows driving down.",
+    "Lower slowly to straight arms; reduce the help as you get stronger."
+   ],
+   "load": "assisted"
   },
   {
    "id": "pullup",
@@ -236,7 +338,13 @@
    "mechanic": "compound",
    "easier_id": "assisted_pullup",
    "harder_id": "weighted_pullup",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hang with straight arms; palms away (pull-up) or towards you (chin-up).",
+    "Pull your chest towards the bar until your chin is over it.",
+    "Lower under control to straight arms; no kipping."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "weighted_pullup",
@@ -249,7 +357,13 @@
    "mechanic": "compound",
    "easier_id": "pullup",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Add weight with a belt or a dumbbell between your feet.",
+    "Pull until your chin is over the bar, then lower to straight arms.",
+    "Keep every rep strict; add weight only when all reps are clean."
+   ],
+   "load": "added"
   },
   {
    "id": "seated_cable_row",
@@ -263,7 +377,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "chest_supported_row",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Sit tall, knees slightly bent, chest up.",
+    "Pull the handle to your lower ribs, squeezing your shoulder blades together.",
+    "Let your arms extend slowly without rounding your lower back."
+   ],
+   "load": "external"
   },
   {
    "id": "chest_supported_row",
@@ -277,7 +397,13 @@
    "mechanic": "compound",
    "easier_id": "seated_cable_row",
    "harder_id": "one_arm_db_row",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Chest against the pad, feet planted.",
+    "Row the handles towards your ribs, elbows close to your body.",
+    "Lower slowly to a full stretch; keep your chest on the pad."
+   ],
+   "load": "external"
   },
   {
    "id": "one_arm_db_row",
@@ -291,7 +417,13 @@
    "mechanic": "compound",
    "easier_id": "chest_supported_row",
    "harder_id": "bb_row",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "One knee and hand on the bench, back flat, dumbbell hanging from a straight arm.",
+    "Row the dumbbell towards your hip, elbow close to your body.",
+    "Lower slowly to a stretch without twisting your torso."
+   ],
+   "load": "external"
   },
   {
    "id": "bb_row",
@@ -305,7 +437,13 @@
    "mechanic": "compound",
    "easier_id": "one_arm_db_row",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hinge at the hips with a flat back, bar hanging at arm's length.",
+    "Pull the bar to your lower ribs, squeezing your shoulder blades.",
+    "Lower under control; keep your back angle the same throughout."
+   ],
+   "load": "external"
   },
   {
    "id": "face_pull",
@@ -318,7 +456,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Rope at upper-chest to face height; grip with thumbs towards you.",
+    "Pull the rope towards your face, hands moving apart, elbows high.",
+    "Squeeze your upper back, then return slowly."
+   ],
+   "load": "external"
   },
   {
    "id": "reverse_pec_deck",
@@ -331,7 +475,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Face the pad, handles at shoulder height, arms nearly straight.",
+    "Open your arms out to the sides, squeezing the back of your shoulders.",
+    "Return slowly; don't shrug."
+   ],
+   "load": "external"
   },
   {
    "id": "machine_shoulder_press",
@@ -345,7 +495,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "seated_db_ohp",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Set the seat so the handles start at shoulder height; back against the pad.",
+    "Press up without locking your elbows hard.",
+    "Lower slowly to shoulder height."
+   ],
+   "load": "external"
   },
   {
    "id": "seated_db_ohp",
@@ -359,7 +515,13 @@
    "mechanic": "compound",
    "easier_id": "machine_shoulder_press",
    "harder_id": "bb_ohp",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bench upright, back supported, dumbbells at shoulder height.",
+    "Press up until your arms are nearly straight, dumbbells slightly in.",
+    "Lower slowly to shoulder height; don't arch your lower back."
+   ],
+   "load": "external"
   },
   {
    "id": "bb_ohp",
@@ -373,7 +535,13 @@
    "mechanic": "compound",
    "easier_id": "seated_db_ohp",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bar on the front of your shoulders, grip just outside them, glutes and abs tight.",
+    "Press straight up, moving your head back slightly so the bar passes your face.",
+    "Finish with the bar over your mid-foot; lower under control."
+   ],
+   "load": "external"
   },
   {
    "id": "db_lateral_raise",
@@ -384,7 +552,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "cable_lateral_raise",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Stand tall, dumbbells by your sides, slight bend in the elbows.",
+    "Raise your arms out to the sides to shoulder height, leading with the elbows.",
+    "Lower slowly; don't swing or shrug."
+   ],
+   "load": "external"
   },
   {
    "id": "cable_lateral_raise",
@@ -395,7 +569,13 @@
    "mechanic": "isolation",
    "easier_id": "db_lateral_raise",
    "harder_id": "leanaway_lateral_raise",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Low pulley, handle in the hand furthest from the machine.",
+    "Raise your arm out to the side to shoulder height.",
+    "Lower slowly against the cable; keep your torso still."
+   ],
+   "load": "external"
   },
   {
    "id": "leanaway_lateral_raise",
@@ -406,7 +586,13 @@
    "mechanic": "isolation",
    "easier_id": "cable_lateral_raise",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hold the machine with one hand and lean away, cable from the low pulley.",
+    "Raise your working arm out to the side to shoulder height.",
+    "Lower slowly; the lean keeps tension at the bottom."
+   ],
+   "load": "external"
   },
   {
    "id": "cable_curl",
@@ -417,7 +603,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "db_curl",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Low pulley, stand tall, elbows by your sides.",
+    "Curl the handle up without moving your elbows forward.",
+    "Lower slowly to straight arms."
+   ],
+   "load": "external"
   },
   {
    "id": "db_curl",
@@ -428,7 +620,13 @@
    "mechanic": "isolation",
    "easier_id": "cable_curl",
    "harder_id": "ez_curl",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Stand tall, dumbbells at your sides, palms forward.",
+    "Curl up, keeping your elbows by your sides.",
+    "Lower slowly to straight arms; don't swing."
+   ],
+   "load": "external"
   },
   {
    "id": "ez_curl",
@@ -439,7 +637,13 @@
    "mechanic": "isolation",
    "easier_id": "db_curl",
    "harder_id": "bb_curl",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hold the EZ bar on the angled grips, elbows by your sides.",
+    "Curl up without leaning back.",
+    "Lower slowly to straight arms."
+   ],
+   "load": "external"
   },
   {
    "id": "bb_curl",
@@ -450,7 +654,13 @@
    "mechanic": "isolation",
    "easier_id": "ez_curl",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Shoulder-width grip, palms up, elbows by your sides.",
+    "Curl the bar up without swinging your body.",
+    "Lower under control to straight arms."
+   ],
+   "load": "external"
   },
   {
    "id": "incline_db_curl",
@@ -461,7 +671,13 @@
    "mechanic": "isolation",
    "easier_id": "db_curl",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bench at about 45°, arms hanging straight down behind your body.",
+    "Curl up while keeping your upper arms still.",
+    "Lower slowly to a full stretch."
+   ],
+   "load": "external"
   },
   {
    "id": "bayesian_cable_curl",
@@ -472,7 +688,13 @@
    "mechanic": "isolation",
    "easier_id": "cable_curl",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Low pulley behind you; step forward so your arm is pulled back.",
+    "Curl up, keeping your elbow behind your body.",
+    "Lower slowly to a full stretch in the biceps."
+   ],
+   "load": "external"
   },
   {
    "id": "hammer_curl",
@@ -485,7 +707,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Dumbbells at your sides, palms facing each other.",
+    "Curl up with your thumbs leading, elbows by your sides.",
+    "Lower slowly; don't swing."
+   ],
+   "load": "external"
   },
   {
    "id": "rope_pushdown",
@@ -496,7 +724,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "overhead_cable_ext",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "High pulley, rope attachment, elbows pinned by your sides.",
+    "Push down until your arms are straight, spreading the rope at the bottom.",
+    "Let it rise slowly to about 90° at the elbow."
+   ],
+   "load": "external"
   },
   {
    "id": "overhead_cable_ext",
@@ -507,7 +741,13 @@
    "mechanic": "isolation",
    "easier_id": "rope_pushdown",
    "harder_id": "skull_crusher",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Face away from the pulley, rope behind your head, elbows pointing forward.",
+    "Extend your arms forward and up until straight.",
+    "Return slowly to a deep stretch; keep your elbows from flaring."
+   ],
+   "load": "external"
   },
   {
    "id": "skull_crusher",
@@ -518,7 +758,13 @@
    "mechanic": "isolation",
    "easier_id": "overhead_cable_ext",
    "harder_id": "close_grip_bench",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Lie on a bench, EZ bar over your shoulders with arms straight.",
+    "Bend at the elbows to lower the bar towards your forehead or just behind it.",
+    "Extend back up; keep your upper arms still."
+   ],
+   "load": "external"
   },
   {
    "id": "close_grip_bench",
@@ -531,7 +777,13 @@
    "mechanic": "compound",
    "easier_id": "skull_crusher",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Grip about shoulder width, safety pins set or a spotter ready.",
+    "Lower the bar to your lower chest, elbows close to your body.",
+    "Press up using your triceps; don't let the elbows flare."
+   ],
+   "load": "external"
   },
   {
    "id": "leg_press",
@@ -544,7 +796,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "smith_squat",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Feet shoulder-width on the platform, lower back against the pad.",
+    "Lower until your knees are around 90° without your hips lifting off the seat.",
+    "Press through your whole foot; don't lock your knees hard."
+   ],
+   "load": "external"
   },
   {
    "id": "goblet_squat",
@@ -557,7 +815,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "back_squat",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hold a dumbbell at your chest, feet a little wider than shoulders.",
+    "Sit down between your heels, chest up, knees following your toes.",
+    "Stand up through your whole foot."
+   ],
+   "load": "external"
   },
   {
    "id": "smith_squat",
@@ -570,7 +834,13 @@
    "mechanic": "compound",
    "easier_id": "leg_press",
    "harder_id": "back_squat",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bar on your upper back, feet slightly in front of you, safety stops set.",
+    "Squat down until your thighs are about parallel, knees following your toes.",
+    "Stand up through your whole foot."
+   ],
+   "load": "external"
   },
   {
    "id": "back_squat",
@@ -583,7 +853,13 @@
    "mechanic": "compound",
    "easier_id": "smith_squat",
    "harder_id": "front_squat",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bar on your upper back, feet shoulder-width; set the safety pins.",
+    "Brace, then squat down until your thighs are at least parallel, knees in line with your toes.",
+    "Drive up through your whole foot, chest up; never grind to failure without pins."
+   ],
+   "load": "external"
   },
   {
    "id": "front_squat",
@@ -596,7 +872,13 @@
    "mechanic": "compound",
    "easier_id": "back_squat",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bar on the front of your shoulders, elbows high; set the safety pins.",
+    "Brace and squat down with an upright torso until your thighs are about parallel.",
+    "Drive up keeping your elbows high."
+   ],
+   "load": "external"
   },
   {
    "id": "db_rdl",
@@ -610,7 +892,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "bb_rdl",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Stand with dumbbells in front of your thighs, knees slightly bent.",
+    "Push your hips back, sliding the dumbbells down your legs with a flat back until you feel a hamstring stretch.",
+    "Squeeze your glutes to stand up."
+   ],
+   "load": "external"
   },
   {
    "id": "bb_rdl",
@@ -624,7 +912,13 @@
    "mechanic": "compound",
    "easier_id": "db_rdl",
    "harder_id": "deadlift",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hold the bar at hip height, knees slightly bent.",
+    "Push your hips back, bar close to your legs, back flat, until your hamstrings stretch.",
+    "Drive your hips forward to stand; don't round your back."
+   ],
+   "load": "external"
   },
   {
    "id": "deadlift",
@@ -639,7 +933,13 @@
    "mechanic": "compound",
    "easier_id": "bb_rdl",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Bar over mid-foot; grip just outside your legs, hips down, back flat.",
+    "Brace and push the floor away, keeping the bar close to your legs.",
+    "Lock out with your glutes, then lower under control."
+   ],
+   "load": "external"
   },
   {
    "id": "split_squat",
@@ -652,7 +952,13 @@
    "mechanic": "compound",
    "easier_id": null,
    "harder_id": "walking_lunge",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Long stance, back heel up, dumbbells at your sides.",
+    "Lower your back knee towards the floor, torso upright.",
+    "Push up through your front foot."
+   ],
+   "load": "external"
   },
   {
    "id": "walking_lunge",
@@ -665,7 +971,13 @@
    "mechanic": "compound",
    "easier_id": "split_squat",
    "harder_id": "bulgarian_split_squat",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hold dumbbells at your sides and step forward into a long stride.",
+    "Lower your back knee close to the floor.",
+    "Push through your front foot and step through to the next lunge."
+   ],
+   "load": "external"
   },
   {
    "id": "bulgarian_split_squat",
@@ -678,7 +990,13 @@
    "mechanic": "compound",
    "easier_id": "walking_lunge",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Back foot on a bench, front foot far enough forward to keep your knee comfortable.",
+    "Lower straight down until your front thigh is about parallel.",
+    "Push up through your front foot."
+   ],
+   "load": "external"
   },
   {
    "id": "leg_extension",
@@ -689,7 +1007,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Line your knees up with the machine's pivot; pad above your ankles.",
+    "Straighten your legs and squeeze your quads at the top.",
+    "Lower slowly; don't let the stack slam."
+   ],
+   "load": "external"
   },
   {
    "id": "leg_curl",
@@ -700,7 +1024,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Line your knees up with the pivot; pad just above your heels.",
+    "Curl your heels towards your glutes.",
+    "Return slowly to straight legs."
+   ],
+   "load": "external"
   },
   {
    "id": "calf_raise",
@@ -711,7 +1041,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Balls of your feet on the edge, heels hanging, legs straight.",
+    "Rise as high as you can and pause for a moment.",
+    "Lower slowly to a full stretch."
+   ],
+   "load": "external"
   },
   {
    "id": "dead_bug",
@@ -722,7 +1058,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "plank",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Lie on your back, arms up, knees bent at 90° over your hips.",
+    "Press your lower back into the floor and extend the opposite arm and leg.",
+    "Return and switch sides; keep your lower back down."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "plank",
@@ -733,7 +1075,13 @@
    "mechanic": "isolation",
    "easier_id": "dead_bug",
    "harder_id": "side_plank",
-   "is_time_based": true
+   "is_time_based": true,
+   "cues": [
+    "Forearms under your shoulders, body in one straight line.",
+    "Squeeze your glutes and brace your abs; don't let your hips sag.",
+    "Breathe steadily and hold for the target time."
+   ],
+   "load": "time"
   },
   {
    "id": "side_plank",
@@ -744,7 +1092,13 @@
    "mechanic": "isolation",
    "easier_id": "plank",
    "harder_id": "long_lever_plank",
-   "is_time_based": true
+   "is_time_based": true,
+   "cues": [
+    "On one forearm, elbow under your shoulder, feet stacked.",
+    "Lift your hips so your body forms a straight line.",
+    "Hold, then switch sides."
+   ],
+   "load": "time"
   },
   {
    "id": "long_lever_plank",
@@ -755,7 +1109,13 @@
    "mechanic": "isolation",
    "easier_id": "side_plank",
    "harder_id": null,
-   "is_time_based": true
+   "is_time_based": true,
+   "cues": [
+    "Plank with your elbows further forward than your shoulders.",
+    "Squeeze your glutes and brace hard; keep your hips level.",
+    "Hold for the target time; it's harder than a normal plank."
+   ],
+   "load": "time"
   },
   {
    "id": "crunch",
@@ -766,7 +1126,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "reverse_crunch",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Lie on your back, knees bent, hands at your temples.",
+    "Curl your shoulders off the floor, ribs towards your hips.",
+    "Lower slowly; don't pull on your neck."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "reverse_crunch",
@@ -777,7 +1143,13 @@
    "mechanic": "isolation",
    "easier_id": "crunch",
    "harder_id": "cable_crunch",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Lie on your back, knees bent over your hips.",
+    "Curl your hips off the floor towards your chest.",
+    "Lower slowly without swinging."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "cable_crunch",
@@ -788,7 +1160,13 @@
    "mechanic": "isolation",
    "easier_id": "reverse_crunch",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Kneel facing the high pulley, rope beside your head.",
+    "Crunch down, bringing your ribs towards your hips.",
+    "Return slowly; move from your spine, not your hips."
+   ],
+   "load": "external"
   },
   {
    "id": "captains_chair_knee_raise",
@@ -799,7 +1177,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "hanging_knee_raise",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Back against the pad, forearms on the rests, legs hanging.",
+    "Raise your knees towards your chest, curling your hips up.",
+    "Lower slowly without swinging."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "hanging_knee_raise",
@@ -810,7 +1194,13 @@
    "mechanic": "isolation",
    "easier_id": "captains_chair_knee_raise",
    "harder_id": "hanging_leg_raise",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hang from a bar with straight arms.",
+    "Raise your knees towards your chest, curling your hips.",
+    "Lower under control; stop the swing between reps."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "hanging_leg_raise",
@@ -821,7 +1211,13 @@
    "mechanic": "isolation",
    "easier_id": "hanging_knee_raise",
    "harder_id": "toes_to_bar",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hang from a bar with straight arms.",
+    "Raise your straight legs to hip height or higher.",
+    "Lower slowly without swinging."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "toes_to_bar",
@@ -832,7 +1228,13 @@
    "mechanic": "isolation",
    "easier_id": "hanging_leg_raise",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Hang from a bar with straight arms.",
+    "Lift your legs until your toes touch the bar.",
+    "Lower under control; use the knee raise until this is clean."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "ab_wheel_knees",
@@ -843,7 +1245,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": "ab_wheel_full",
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Kneel with the wheel under your shoulders.",
+    "Roll forward as far as you can with a flat back.",
+    "Pull back using your abs; don't let your lower back sag."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "ab_wheel_full",
@@ -854,7 +1262,13 @@
    "mechanic": "isolation",
    "easier_id": "ab_wheel_knees",
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Start from your toes in a high plank, the wheel under your shoulders.",
+    "Roll forward as far as you can without your hips sagging.",
+    "Pull back with your abs; go back to the knees version if your lower back arches."
+   ],
+   "load": "bodyweight"
   },
   {
    "id": "pallof_press",
@@ -865,7 +1279,13 @@
    "mechanic": "isolation",
    "easier_id": null,
    "harder_id": null,
-   "is_time_based": false
+   "is_time_based": false,
+   "cues": [
+    "Stand side-on to the cable, handle held at your chest.",
+    "Press the handle straight out and resist the turn.",
+    "Hold for a moment, return, then switch sides."
+   ],
+   "load": "external"
   }
  ]
 }

@@ -16,7 +16,20 @@ type Props = {
   placeholder?: string | undefined;
   /** Report the value only when the field loses focus (no reaction to half-typed numbers). */
   commitOnBlur?: boolean;
+  /** Makes the unit a button that switches between these (e.g. ['cm', 'in']). */
+  unitOptions?: readonly string[];
+  onUnitChange?: (unit: string) => void;
 };
+
+const UNIT_WORDS: Record<string, string> = {
+  cm: 'centimetres',
+  in: 'inches',
+  kg: 'kilograms',
+  lb: 'pounds',
+};
+
+const nextUnit = (options: readonly string[], unit: string) =>
+  options[(options.indexOf(unit) + 1) % options.length] ?? unit;
 
 const format = (v: number | null, decimals: number) => (v == null ? '' : v.toFixed(decimals));
 
@@ -36,6 +49,8 @@ export function NumberField({
   error,
   placeholder,
   commitOnBlur = false,
+  unitOptions,
+  onUnitChange,
 }: Props) {
   const id = useId();
   // While typing, show exactly what was typed; otherwise show the formatted value.
@@ -74,7 +89,22 @@ export function NumberField({
             setEditingText(null);
           }}
         />
-        {unit ? (
+        {unit && unitOptions && onUnitChange ? (
+          <button
+            type="button"
+            className="field__unit field__unit--switch"
+            aria-label={`Units: ${UNIT_WORDS[unit] ?? unit}. Switch to ${UNIT_WORDS[nextUnit(unitOptions, unit)] ?? nextUnit(unitOptions, unit)}`}
+            onClick={() => {
+              setEditingText(null);
+              onUnitChange(nextUnit(unitOptions, unit));
+            }}
+          >
+            {unit}
+            <span aria-hidden="true" className="field__unit-swap">
+              ⇄
+            </span>
+          </button>
+        ) : unit ? (
           <span className="field__unit" aria-hidden="true">
             {unit}
           </span>

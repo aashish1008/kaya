@@ -14,6 +14,9 @@ export async function startSession(
     bodyweightKg?: number | null;
   },
 ): Promise<WorkoutSession> {
+  // Only one workout can be open: a second Start (double tap) returns the open one.
+  const open = (await db.workout_session.toArray()).find((s) => s.ended_at == null);
+  if (open) return open;
   // A workout is dated to the day it starts, even if it runs past midnight (RELIABILITY §1).
   return putRow(db, 'workout_session', {
     id: newId(),
@@ -25,6 +28,7 @@ export async function startSession(
     name: input.name,
     notes: '',
     is_deload: input.isDeload ? 1 : 0,
+    feel: null,
     bodyweight_kg: input.bodyweightKg ?? null,
   });
 }
@@ -90,20 +94,26 @@ export async function findInProgress(db: KayaDB, now = nowMs()): Promise<InProgr
 export async function finishSession(
   db: KayaDB,
   sessionId: string,
-  input: { notes?: string; states: Omit<ExerciseStateRow, 'updated_at'>[] },
+  input: {
+    notes?: string;
+    feel?: WorkoutSession['feel'];
+    states: Omit<ExerciseStateRow, 'updated_at'>[];
+  },
 ): Promise<WorkoutSession> {
   const now = nowMs();
   const states = input.states.map((s) => validate('exercise_state', { ...s, updated_at: now }));
-  return db.transaction('rw', db.workout_session, db.exercise_state, async () => {
+  return db.transaction('rw', db.workout_session, db.exercise_state, db.meta, async () => {
     const session = await db.workout_session.get(sessionId);
     if (!session) throw new Error(`No workout ${sessionId}`);
     const done = validate('workout_session', {
       ...session,
       ended_at: Math.max(now, session.started_at),
       notes: input.notes ?? session.notes,
+      feel: input.feel ?? session.feel,
     });
     await db.workout_session.put(done);
     if (states.length) await db.exercise_state.bulkPut(states);
+    await db.meta.delete('rest_timer');
     return done;
   });
 }

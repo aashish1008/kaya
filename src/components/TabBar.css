@@ -1,5 +1,5 @@
-/* Mockup: 84 px bar = 64 px of tabs + 20 px home-indicator area.
-   On device the bottom area is the real safe-area inset. */
+/* Mockup: 84 px bar on a home-indicator iPhone. On device: 50 px of tabs + the real
+   safe-area inset (34 on iPhone 17 → 84; 0 on iPhone SE → 50), like a native tab bar. */
 .tab-bar {
   position: fixed;
   inset: auto 0 0 0;
