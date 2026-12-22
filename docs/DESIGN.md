@@ -34,7 +34,8 @@ Dark-first. One accent (lime). No gradients, no emoji, no left-border cards.
 ## Spacing & shape
 - Screen padding 20; card padding 14–20; gaps 8 / 10 / 12 / 14 / 16.
 - Radius: cards 20–24, inputs/buttons 12–14, chips 999.
-- Buttons: height 48 primary, 44 minimum anything tappable.
+- Buttons: height 48 primary, 52 for full-width bottom actions (onboarding mockup), 44 minimum anything tappable. Inputs 48 tall, radius 12.
+- Inner cards (e.g. onboarding "Starting estimate"): radius 18, padding 14 × 16. Tokens in `src/theme/tokens.css` (`--button-height-lg`, `--field-height`, `--radius-card-xs`).
 
 ## Components (`src/components/`)
 - `Card`, `StatTile` (label, value, unit, delta), `MacroBar` (name, current, target, colour), `CalorieRing` (svg, 112 pt), `SegmentedControl`, `SetRow` (set #, last time, kg field, reps field, done toggle), `RestTimer`, `HintCard` (accentSoft), `TrendChart` (raw dotted grey + trend line accent + goal dashed blue), `ProgressGoal` (name, ETA, bar, sub-line), `TabBar` (5 tabs: Today, Plan, Food, Progress, Me; lucide icons home, dumbbell, utensils, trending-up, user).

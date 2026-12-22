@@ -38,6 +38,7 @@ async function fillWithData(db: KayaDB) {
     machine_increment_kg: 5,
     level: 'beginner',
     level_started_on: d('2026-12-14'),
+    equipment: ['machines', 'dumbbells'],
   });
   await saveWeight(db, TODAY, 80.4);
   await saveMeasurement(db, {

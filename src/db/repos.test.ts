@@ -35,6 +35,7 @@ const profile: ProfileInput = {
   machine_increment_kg: 5,
   level: 'beginner',
   level_started_on: d('2026-12-14'),
+  equipment: ['machines', 'dumbbells'],
 };
 
 describe('validation on every write (RELIABILITY §3)', () => {

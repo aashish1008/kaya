@@ -112,7 +112,9 @@ Step target ramps from baseline (first 7-day average) +1,000–2,000 per week un
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.
 
 - **§2 floors.** Target = `max(round10(tdee − deficit), ceil10(BMR), 1,500)`, and never more than 500 kcal below TDEE after rounding. 1,500 kcal is the bottom of the NHLBI low-calorie range for men. If a floor wins, the real deficit can drop below 300, and the target can sit at or above TDEE if TDEE is very low.
+- **§2 floor reason.** `applyFloors` reports why a target was raised: `minimum` (1,500), `bmr`, or `max_deficit` (more than 500 below TDEE). A requested target that `max_deficit` raises is always reported, however small the raise. The one exception is `calorieTarget`, which drops the reason for its own round10 rounding, because its deficit is already 500 or less. *(Phase 3)*
 - **§3 protein.** A custom g/kg value is clamped to 1.6–2.2.
+- **§3 goal weight.** A goal weight is accepted only at or above a healthy BMI (18.5) for the user's height, rounded up to 0.5 kg. When BMI is 30 or more, the goal weight sets protein, so this stops an extreme goal from pushing protein far below 1.6 g/kg. *(Phase 3)*
 - **§5 window.** The check-in reviews the week it closes and the one before: Sun 03/01/2027 reviews weeks 2–3 (`checkinReview`). The adaptive-TDEE window (`tdeeWindow`) uses complete days only:
   - Intake runs from up to 28 days before the check-in to the day before it, because the check-in day's food log is still in progress.
   - The weight change runs from the trend on the morning the window starts to the trend on the check-in morning.

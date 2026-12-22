@@ -235,6 +235,7 @@ describe('applying a check-in', () => {
     });
     expect(r.kcal).toBe(2100);
     expect(r.deficit).toBe(500);
+    expect(r.floor).toBe('max_deficit');
   });
 
   it('a cut blocked by the BMR floor becomes "add steps"', () => {
