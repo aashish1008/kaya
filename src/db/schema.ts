@@ -125,6 +125,15 @@ export const exerciseSchema = z.object({
   is_custom: flag,
   is_time_based: flag,
   load: z.enum(['external', 'bodyweight', 'added', 'assisted', 'time']),
+  howto: z
+    .object({
+      setup: z.array(z.string().max(200)),
+      steps: z.array(z.string().max(200)),
+      breathe: z.string().max(200),
+      mistakes: z.array(z.string().max(200)),
+      feel: z.string().max(200),
+    })
+    .nullable(),
 });
 
 export const programSchema = z.object({

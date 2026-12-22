@@ -37,6 +37,7 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   is_custom: 0,
   is_time_based: 0,
   load: 'external',
+  howto: null,
   ...over,
 });
 
