@@ -5,6 +5,7 @@ import { getMeta } from './repos/meta';
 import { setFavourite } from './repos/food';
 import { buildSeedRows, seedDatabase, seedFoodId } from './seed';
 import { setupTestDb } from './testing';
+import { validate } from './schema';
 
 const getDb = setupTestDb();
 
@@ -23,7 +24,7 @@ describe('seed data', () => {
       'intermediate_ul',
       'advanced_ppl',
     ]);
-    expect(rows.foods).toHaveLength(32);
+    expect(rows.foods).toHaveLength(164);
     expect(seedFoodId('Dosa, plain')).toBe('food_dosa_plain');
     const sprouts = rows.foods.find((f) => f.name === 'Moong sprouts');
     expect(sprouts).toMatchObject({
@@ -37,15 +38,34 @@ describe('seed data', () => {
     expect(rows.days.find((d) => d.id === 'cardio_core')?.cardio).toMatchObject({ kind: 'liss' });
   });
 
+  it('seed foods keep units and aliases from foods.json; old rows without units still validate', () => {
+    const foods = {
+      ...foodsJson,
+      foods: foodsJson.foods.map((f) =>
+        f.name === 'Paneer, full-fat'
+          ? { ...f, aliases: 'cottage cheese', units: [{ name: 'cube', g: 20 }] }
+          : f,
+      ),
+    };
+    const rows = buildSeedRows({ exercises: exercisesJson, programs: programsJson, foods });
+    const paneer = rows.foods.find((f) => f.name === 'Paneer, full-fat');
+    expect(paneer).toMatchObject({ aliases: 'cottage cheese', units: [{ name: 'cube', g: 20 }] });
+    expect(rows.foods.find((f) => f.name === 'Rohu, raw')?.units).toEqual([]);
+    const old: Record<string, unknown> = { ...paneer };
+    delete old.units;
+    expect(validate('food', old).units).toEqual([]);
+    expect(() => validate('food', { ...old, units: [{ name: 'cube', g: 0 }] })).toThrow();
+  });
+
   it('seeds on first launch, then is a no-op', async () => {
     const db = getDb();
     expect(await seedDatabase(db)).toBe('seeded');
     expect(await db.exercise.count()).toBe(70);
-    expect(await db.food.count()).toBe(32);
+    expect(await db.food.count()).toBe(164);
     expect(await db.program_day.where('program_id').equals('beginner_alt').count()).toBe(10);
-    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@3+foods@1');
+    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@3+foods@2');
     expect(await seedDatabase(db)).toBe('up_to_date');
-    expect(await db.food.count()).toBe(32);
+    expect(await db.food.count()).toBe(164);
   });
 
   it('re-seeds when a data file changes, keeping favourites and custom rows', async () => {
@@ -54,7 +74,7 @@ describe('seed data', () => {
     await setFavourite(db, 'food_dosa_plain', true);
     await db.exercise.put({ ...(await db.exercise.get('plank'))!, id: 'my_custom', is_custom: 1 });
 
-    const bumped = { ...foodsJson, version: 2 };
+    const bumped = { ...foodsJson, version: 3 };
     expect(
       await seedDatabase(db, { exercises: exercisesJson, programs: programsJson, foods: bumped }),
     ).toBe('seeded');

@@ -176,3 +176,10 @@
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Solid variant (food screens): white fill, dark text when selected, as in the mockups. */
+.choice--solid.choice--on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}

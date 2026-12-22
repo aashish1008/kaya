@@ -11,7 +11,6 @@ import {
   KCAL_FLOOR_MALE,
   KCAL_PER_G,
   LEAN_BF_PCT,
-  MEAL_PROTEIN_MIN_G,
   PROTEIN_G_PER_KG,
   PROTEIN_G_PER_KG_RANGE,
   PROTEIN_USE_GOAL_WEIGHT_BMI,
@@ -130,9 +129,4 @@ export function adjustMacros(current: Macros, deltaKcal: number, weightKg: numbe
 
 export function kcalFromMacros(m: Pick<Macros, 'proteinG' | 'carbsG' | 'fatG'>): number {
   return KCAL_PER_G.protein * m.proteinG + KCAL_PER_G.carbs * m.carbsG + KCAL_PER_G.fat * m.fatG;
-}
-
-/** Meals under 20 g protein get a gentle hint. */
-export function isLowProteinMeal(proteinG: number): boolean {
-  return proteinG < MEAL_PROTEIN_MIN_G;
 }

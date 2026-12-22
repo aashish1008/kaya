@@ -49,7 +49,7 @@ exercise_state(exercise_id PK, current_weight_kg real, current_rep_target int,
 food(id PK, name, aliases text, category, basis 'per100g'|'perServing',
      kcal real, protein_g real, carbs_g real, fat_g real, fibre_g real null,
      serving_name text null, serving_g real null, state 'raw'|'cooked'|'na',
-     source 'IFCT2017'|'NVIF'|'USDA'|'LABEL'|'USER', verified int, is_favourite int)
+     source 'IFCT2017'|'NVIF'|'INDB'|'USDA'|'LABEL'|'USER', verified int, is_favourite int)
 
 meal_template(id PK, name)                   meal_template_item(id PK, template_id FK, food_id FK, grams real)
 
@@ -90,7 +90,7 @@ The PWA implements every table above in `src/db/` with the same names and fields
 - `program_day.cardio` (json, null): e.g. `{kind: 'liss', minutes: [30, 40], modes: [...]}` for "Cardio + core" days.
 - `program_exercise.is_time_based` is copied from the exercise (`exercise.is_time_based` in `exercises.json`). Ids: `program_exercise.id = <program_day_id>:<order_idx>`.
 - `food.check_note` (text, null): the seed file's note on what to verify (e.g. "4P+4C+9F=37 vs kcal 30").
-- `food.is_seed` (int): 1 for rows from `foods.json`. Seed foods have stable ids `food_<slug of name>`, and `aliases` is an empty string.
+- `food.is_seed` (int): 1 for rows from `foods.json`. Seed foods have stable ids `food_<slug of name>`; `aliases` comes from `foods.json` (comma-separated other names, e.g. "dahi, yogurt"), empty when none.
 - `exercise.is_time_based` (int): from `exercises.json`.
 - `deleted_at` (epoch ms, null) on `set_log`, `food_log`, `measurement`, `weight_log` and `photo`: soft delete with 5 s undo, purged after 30 days.
 - `tz` (IANA zone) on `workout_session`, `food_log`, `weight_log` and `measurement`: the zone the moment was recorded in, so history is never re-dated.
@@ -132,3 +132,10 @@ backup_snapshots(id PK, created_at, from_version int, to_version int, data json)
 **v0.5.2 (22/12/2026), schema version 3**
 - `program_day_custom`: the user's own version of a program day. `items` is the ordered list `[{exercise_id, sets, rep_min, rep_max, target_rir, rest_sec, progression, is_time_based}]` (1–15 items, sets 1–6). When a row exists it replaces that day's seeded `program_exercise` rows everywhere; re-seeding never touches it; Reset deletes it. Exported and imported with backups; older backups simply have none.
 - `meta.session_minutes`: workout length, 45 | 60 | 75 | 90 (default 60). Suggested days are fitted to it (ALGORITHMS §17); customised days are not.
+
+**v0.6.0 (food logging)**
+- `food.units` (json list `[{name, g}]`, 0–8, default empty): household units for the portion screen, e.g. paneer `cube 20 g`, `katori 100 g`; raw dal `1 katori cooked ≈ 30 g`. Grams per one unit. Seeded from `foods.json` (`units`), editable on custom foods. Not indexed, so no schema version bump; older rows and backups read as an empty list. The portion screen always offers grams first, then these units, then `serving_name`/`serving_g` if not already listed (ALGORITHMS §18).
+- `meal_template_item.position` (int, default 0): order of the foods within a saved meal, so it logs and shows in the order it was saved. Not indexed; older rows read as 0.
+- `food.source` adds `'INDB'` (Indian Nutrient Databank 2024, recipe-based values for home dishes such as dal tadka, sabzis and curries). INDB works from raw ingredient weights without cooking losses, so thick home versions are denser than listed; every INDB food is `verified = 0` with a note saying so. `foods.json` v2 holds 164 foods; where each value came from is in `docs/FOOD_SOURCES.md`.
+- Carbohydrate follows the source: IFCT and INDB report available carbohydrate (fibre excluded), USDA reports carbohydrate by difference (fibre included). The difference matters only for fibre-rich foods.
+

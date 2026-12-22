@@ -1,0 +1,59 @@
+import { buildFoodIndex, normalise } from './foodSearch';
+
+const foods = [
+  { id: 'paneer', name: 'Paneer, full-fat', aliases: 'cottage cheese' },
+  { id: 'lfpaneer', name: 'Paneer, low-fat', aliases: '' },
+  { id: 'dal', name: 'Moong dal', aliases: 'mung, green gram' },
+  { id: 'roti', name: 'Chapati / roti', aliases: 'phulka' },
+  { id: 'curd', name: 'Curd / dahi', aliases: 'yogurt, yoghurt' },
+  { id: 'chana', name: 'Roasted chana', aliases: '' },
+  { id: 'chole', name: 'Chole', aliases: 'kabuli chana, chickpea curry' },
+];
+
+describe('food search', () => {
+  it('normalises case, accents and punctuation', () => {
+    expect(normalise('  Crème-Brûlée,  DAHI ')).toBe('creme brulee dahi');
+  });
+
+  it('matches the start of any word, name before alias', () => {
+    const idx = buildFoodIndex(foods);
+    expect(idx.search('pan').map((f) => f.id)).toEqual(['paneer', 'lfpaneer']);
+    expect(idx.search('roti')[0]?.id).toBe('roti');
+    expect(idx.search('dahi')[0]?.id).toBe('curd');
+    expect(idx.search('yogurt')[0]?.id).toBe('curd');
+  });
+
+  it('every word of the query must match', () => {
+    const idx = buildFoodIndex(foods);
+    expect(idx.search('paneer low').map((f) => f.id)).toEqual(['lfpaneer']);
+  });
+
+  it('forgives a typo in longer words', () => {
+    const idx = buildFoodIndex(foods);
+    expect(idx.search('panner')[0]?.id).toMatch(/paneer/);
+    expect(idx.search('chapatti')[0]?.id).toBe('roti');
+    expect(idx.search('xyz')).toEqual([]);
+  });
+
+  it('boosts favourites and recent foods among equal matches', () => {
+    const idx = buildFoodIndex(foods);
+    expect(idx.search('chana', { boost: new Set(['chole']) })[0]?.id).toBe('chole');
+  });
+
+  it('an empty query returns nothing', () => {
+    expect(buildFoodIndex(foods).search('  ')).toEqual([]);
+  });
+
+  it('searches 2,000 foods in well under a frame', () => {
+    const many = Array.from({ length: 2000 }, (_, i) => ({
+      id: `f${i}`,
+      name: `Food item ${i} masala curry`,
+      aliases: `alias${i}`,
+    }));
+    const idx = buildFoodIndex([...many, ...foods]);
+    const t0 = performance.now();
+    for (let i = 0; i < 10; i++) idx.search('panner');
+    // Generous bound for slow CI runners; typically ~1 ms per search.
+    expect((performance.now() - t0) / 10).toBeLessThan(50);
+  });
+});

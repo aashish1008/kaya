@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Navigate, Outlet } from 'react-router';
 import { TabBar } from '../components/TabBar';
+import { Toast } from '../components/Toast';
 import { useDb } from '../db/DbContext';
 import { getProfile } from '../db/repos/profile';
 import './AppLayout.css';
@@ -17,6 +18,7 @@ export function AppLayout() {
       <main className="app-main">
         <Outlet />
       </main>
+      <Toast />
       <TabBar />
     </div>
   );
