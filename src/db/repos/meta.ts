@@ -9,7 +9,8 @@ export type MetaKey =
   | 'last_purge_at'
   | 'onboarding_draft'
   | 'units'
-  | 'rest_timer';
+  | 'rest_timer'
+  | 'session_state';
 
 export async function getMeta<T = unknown>(db: KayaDB, key: MetaKey): Promise<T | undefined> {
   return (await db.meta.get(key))?.value as T | undefined;

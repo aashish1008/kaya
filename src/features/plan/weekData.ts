@@ -1,0 +1,117 @@
+import type { KayaDB } from '../../db/db';
+import { loadDayPlan, overridesBetween, type DayPlan } from '../../db/repos/plan';
+import { currentSchedule, getProfile } from '../../db/repos/profile';
+import type { Exercise, Profile, Schedule } from '../../db/schema';
+import { addDays, compareLocalDate, type LocalDate } from '../../domain/localDate';
+import { weeklyVolume, type Muscle } from '../../domain/volume';
+import type { WeekPattern } from '../../lib/calendar';
+import { currentWeekIndex, planWeek, type PlanWeek } from '../../lib/weekPlan';
+
+export type WeekData = {
+  profile: Profile;
+  schedule: Schedule;
+  pattern: WeekPattern;
+  week: PlanWeek;
+  plans: Map<string, DayPlan>;
+};
+
+/** One program week with statuses and each day's exercises (after "always use" swaps). */
+export async function loadWeek(
+  db: KayaDB,
+  index: number | null,
+  today: LocalDate,
+): Promise<WeekData | null> {
+  const [profile, schedule] = await Promise.all([getProfile(db), currentSchedule(db)]);
+  if (!profile || !schedule) return null;
+  const pattern = schedule.week_pattern as WeekPattern;
+  const idx = index ?? currentWeekIndex(schedule.start_date, today);
+  const from = addDays(schedule.start_date, (idx - 1) * 7);
+  const to = addDays(from, 6);
+  const [sessions, overrides] = await Promise.all([
+    db.workout_session.where('date').between(from, to, true, true).toArray(),
+    overridesBetween(db, from, to),
+  ]);
+  const week = planWeek({
+    pattern,
+    programStart: schedule.start_date,
+    index: idx,
+    today,
+    sessions,
+    overrides,
+  });
+  const dayIds = [...new Set(week.days.map((d) => d.dayId).filter((x): x is string => x != null))];
+  const plans = new Map<string, DayPlan>();
+  for (const id of dayIds) {
+    const p = await loadDayPlan(db, id);
+    if (p) plans.set(id, p);
+  }
+  return { profile, schedule, pattern, week, plans };
+}
+
+/** The next planned session after `after` (skips rest, skipped and moved-away days). */
+export async function nextSession(
+  db: KayaDB,
+  after: LocalDate,
+  today: LocalDate,
+): Promise<{ date: LocalDate; plan: DayPlan } | null> {
+  const schedule = await currentSchedule(db);
+  if (!schedule) return null;
+  const start = currentWeekIndex(schedule.start_date, after);
+  for (let idx = start; idx <= start + 1; idx++) {
+    const data = await loadWeek(db, idx, today);
+    if (!data) return null;
+    for (const day of data.week.days) {
+      if (compareLocalDate(day.date, after) <= 0 || !day.dayId) continue;
+      if (day.status === 'skipped' || day.status === 'moved' || day.status === 'done') continue;
+      const plan = data.plans.get(day.dayId);
+      if (plan) return { date: day.date, plan };
+    }
+  }
+  return null;
+}
+
+export type MuscleProgress = { muscle: Muscle; done: number; planned: number };
+
+/** "This week so far": fractional sets done vs planned, per muscle (§11 counting). */
+export async function weekVolume(db: KayaDB, data: WeekData): Promise<MuscleProgress[]> {
+  const exercises = new Map((await db.exercise.toArray()).map((e) => [e.id, e]));
+  const muscles = new Map(
+    [...exercises.values()].map((e: Exercise) => [
+      e.id,
+      { primary: e.primary_muscle as Muscle, secondary: e.secondary_muscles as Muscle[] },
+    ]),
+  );
+  // Planned: every session in the week, as if all sets were done.
+  const plannedSets = data.week.days.flatMap((d) => {
+    const plan = d.dayId ? data.plans.get(d.dayId) : undefined;
+    return (plan?.items ?? []).flatMap((it) =>
+      Array.from({ length: it.pe.sets }, () => ({
+        exerciseId: it.exercise.id,
+        isWarmup: false,
+        completed: true,
+      })),
+    );
+  });
+  const sessions = await db.workout_session
+    .where('date')
+    .between(data.week.from, data.week.to, true, true)
+    .toArray();
+  const done = (
+    await db.set_log
+      .where('session_id')
+      .anyOf(sessions.map((s) => s.id))
+      .toArray()
+  )
+    .filter((s) => s.deleted_at == null)
+    .map((s) => ({
+      exerciseId: s.exercise_id,
+      isWarmup: s.is_warmup === 1,
+      completed: s.completed === 1,
+    }));
+  const plan = weeklyVolume(plannedSets, muscles);
+  const got = weeklyVolume(done, muscles);
+  return (Object.keys(plan) as Muscle[])
+    .map((m) => ({ muscle: m, done: got[m] ?? 0, planned: plan[m] ?? 0 }))
+    .filter((m) => m.planned >= 1)
+    .sort((a, b) => b.planned - a.planned);
+}
