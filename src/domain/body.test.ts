@@ -5,6 +5,7 @@ import {
   bodyFatSeries,
   measurementChange,
   rangeStart,
+  recompositionHint,
   topLifts,
   weighInOutlierPct,
 } from './body';
@@ -83,5 +84,60 @@ describe('body tracking (§19)', () => {
       2,
     );
     expect(lifts).toEqual(['bench', 'leg_press']);
+  });
+
+  it('recomposition hint only when waist fell ≥ 0.5 cm since last time, a main lift got stronger and weight is not climbing or crashing', () => {
+    const base = {
+      waists: [92, 91.4],
+      e1rmBefore: 50,
+      e1rmSince: 52.5,
+      trendChangeKg: -0.3,
+      weeklyRatePct: -0.5,
+    };
+    expect(recompositionHint(base)).toBe(true);
+    expect(recompositionHint({ ...base, waists: [92, 91.6] })).toBe(false); // 0.4 cm: tape noise
+    expect(recompositionHint({ ...base, waists: [91.4] })).toBe(false); // one measurement
+    expect(recompositionHint({ ...base, e1rmSince: 50 })).toBe(false); // strength flat
+    expect(recompositionHint({ ...base, e1rmBefore: null })).toBe(false); // no lift data
+    expect(recompositionHint({ ...base, trendChangeKg: 0.4 })).toBe(false); // weight climbing
+    expect(recompositionHint({ ...base, trendChangeKg: null })).toBe(false); // no weigh-ins
+    expect(recompositionHint({ ...base, weeklyRatePct: -1.4 })).toBe(false); // losing too fast
+  });
+
+  it('edge cases', () => {
+    expect(weighInOutlierPct(82.4, 80)).toBeNull(); // exactly 3 %
+    expect(weighInOutlierPct(80, 0)).toBeNull();
+    expect(averageReadings(null, 90)).toEqual({ value: 90, remeasure: false });
+    expect(bodyFatSeries([{ date: d('2026-12-14'), waist_navel_cm: 92, neck_cm: 38 }], 0)).toEqual(
+      [],
+    );
+    expect(
+      bodyFatSeries([{ date: d('2026-12-14'), waist_navel_cm: 38, neck_cm: 40 }], 175),
+    ).toEqual([]);
+    expect(
+      bestE1rmByDate([
+        { date: d('2026-12-21'), weightKg: 40, reps: 12 },
+        { date: d('2026-12-14'), weightKg: 40, reps: 13 },
+        { date: d('2026-12-17'), weightKg: 0, reps: 8 },
+      ]),
+    ).toEqual([{ date: '2026-12-21', e1rm: 56 }]);
+    expect(
+      measurementChange(
+        [
+          { date: d('2026-12-27'), waist_navel_cm: 91 },
+          { date: d('2026-12-14'), waist_navel_cm: 94 },
+        ],
+        'waist_navel_cm',
+      ),
+    ).toEqual({ latest: 91, first: 94, change: -3 });
+    const many = Array.from({ length: 6 }, (_, i) => ({
+      exerciseId: `l${i}`,
+      sessions: 6 - i,
+      compound: true,
+      loaded: true,
+    }));
+    expect(
+      topLifts([...many, { exerciseId: 'none', sessions: 0, compound: true, loaded: true }]),
+    ).toEqual(['l0', 'l1', 'l2', 'l3']);
   });
 });

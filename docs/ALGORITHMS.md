@@ -145,8 +145,16 @@ grams = round1(unit.g * qty)
 // Body fat series: §8 for every measurement with waist and neck (height from the profile).
 // Ranges: 4 W = last 28 days incl. today, 12 W = 84 days, All = everything.
 // Strength: best Epley e1RM per day (§10, reps ≤ 12); lifts offered = the 4 compound,
-//   externally loaded lifts with the most logged sessions (ties: database order).
+//   externally loaded lifts with the most logged sessions (ties: the lift logged first).
 // Charts: raw points dotted, EWMA trend line (§4), goal line; at most 365 points (downsample).
+// Each tape reading (not only the average) must be in range, so a typo can't average into range.
+// Recomposition hint (after saving a measurement, §6): all of
+//   waist(last) − waist(previous) ≤ −0.5 cm,
+//   best e1RM of the top lift since the previous measurement > best before it,
+//   trend weight change between the two measurement dates ≤ 0,
+//   weeklyRatePct ≥ −1 % (RESEARCH: faster loss is not recomposition).
+//   Copy is hedged ("a good sign"), never a diagnosis. Boundaries (exactly 3 %, 2 cm, 0.5 cm)
+//   use a 1e-9 tolerance.
 ```
 
 ## Implementation decisions (Phase 1, 21/12/2026)

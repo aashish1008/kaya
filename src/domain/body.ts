@@ -1,7 +1,10 @@
 import { bodyFatNavyMale } from './bodyfat';
 import {
   PROGRESS_RANGE_DAYS,
+  RECOMP_MAX_LOSS_PCT_WEEK,
+  RECOMP_WAIST_DROP_CM,
   REMEASURE_GAP_CM,
+  RULE_EPSILON,
   STRENGTH_TOP_LIFTS,
   WEIGH_IN_OUTLIER_PCT,
 } from './constants';
@@ -14,7 +17,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export function weighInOutlierPct(weightKg: number, trendKg: number | null): number | null {
   if (trendKg == null || trendKg <= 0) return null;
   const pct = ((weightKg - trendKg) / trendKg) * 100;
-  return Math.abs(pct) > WEIGH_IN_OUTLIER_PCT ? r1(pct) : null;
+  return Math.abs(pct) > WEIGH_IN_OUTLIER_PCT + RULE_EPSILON ? r1(pct) : null;
 }
 
 /** Two tape readings → their mean (0.1 cm) and whether to measure again (> 2 cm apart). */
@@ -24,7 +27,7 @@ export function averageReadings(
 ): { value: number; remeasure: boolean } | null {
   if (a == null && b == null) return null;
   if (a == null || b == null) return { value: r1((a ?? b) as number), remeasure: false };
-  return { value: r1((a + b) / 2), remeasure: Math.abs(a - b) > REMEASURE_GAP_CM + 1e-9 };
+  return { value: r1((a + b) / 2), remeasure: Math.abs(a - b) > REMEASURE_GAP_CM + RULE_EPSILON };
 }
 
 /** Latest value of one site and its change since the first measurement of it. */
@@ -85,4 +88,27 @@ export function topLifts(
     .sort((a, b) => b.sessions - a.sessions || a.i - b.i)
     .slice(0, n)
     .map((l) => l.exerciseId);
+}
+
+/**
+ * §6 / §19 recomposition hint: waist down ≥ 0.5 cm between the last two measurements, a main
+ * lift's best e1RM higher since the previous measurement than before it, and the weight trend
+ * between the two measurements not rising, while not falling faster than 1 % a week.
+ * All conditions must hold; any missing data means no hint.
+ */
+export function recompositionHint(input: {
+  waists: readonly number[];
+  e1rmBefore: number | null;
+  e1rmSince: number | null;
+  trendChangeKg: number | null;
+  weeklyRatePct: number | null;
+}): boolean {
+  const { waists, e1rmBefore, e1rmSince, trendChangeKg, weeklyRatePct } = input;
+  if (waists.length < 2) return false;
+  const drop = (waists[waists.length - 1] as number) - (waists[waists.length - 2] as number);
+  if (drop > -RECOMP_WAIST_DROP_CM + RULE_EPSILON) return false;
+  if (e1rmBefore == null || e1rmSince == null || e1rmSince <= e1rmBefore) return false;
+  if (trendChangeKg == null || trendChangeKg > 0) return false;
+  if (weeklyRatePct != null && weeklyRatePct < -RECOMP_MAX_LOSS_PCT_WEEK) return false;
+  return true;
 }

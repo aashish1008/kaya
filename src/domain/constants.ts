@@ -163,3 +163,7 @@ export const REMEASURE_GAP_CM = 2;
 export const PROGRESS_RANGE_DAYS = { '4w': 28, '12w': 84 } as const;
 /** Strength tab: how many of the most-logged lifts to offer. */
 export const STRENGTH_TOP_LIFTS = 4;
+/** RESEARCH: fat loss of 0.5–1 % a week keeps muscle; faster loss is not "recomposition". */
+export const RECOMP_MAX_LOSS_PCT_WEEK = 1;
+/** Float tolerance at rule boundaries (exactly 3 % or exactly 2 cm does not trigger). */
+export const RULE_EPSILON = 1e-9;
