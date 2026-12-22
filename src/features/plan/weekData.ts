@@ -1,6 +1,13 @@
 import type { KayaDB } from '../../db/db';
 import { plannedVolume } from '../../domain/prescription';
-import { loadDayPlan, overridesBetween, type DayPlan } from '../../db/repos/plan';
+import {
+  getSessionMinutes,
+  loadDayPlan,
+  overridesBetween,
+  type DayPlan,
+  type SessionMinutes,
+} from '../../db/repos/plan';
+import { fitWeek, type FitDay } from '../../domain/sessionFit';
 import { currentSchedule, getProfile } from '../../db/repos/profile';
 import type { Exercise, Profile, Schedule } from '../../db/schema';
 import { addDays, compareLocalDate, type LocalDate } from '../../domain/localDate';
@@ -14,6 +21,8 @@ export type WeekData = {
   pattern: WeekPattern;
   week: PlanWeek;
   plans: Map<string, DayPlan>;
+  /** Workout length the suggested days are fitted to (ALGORITHMS §17). */
+  budgetMin: SessionMinutes;
 };
 
 /** One program week with statuses and each day's exercises (after "always use" swaps). */
@@ -46,7 +55,71 @@ export async function loadWeek(
     const p = await loadDayPlan(db, id);
     if (p) plans.set(id, p);
   }
-  return { profile, schedule, pattern, week, plans };
+  const budgetMin = await getSessionMinutes(db);
+  return {
+    profile,
+    schedule,
+    pattern,
+    week,
+    plans: fitPlans(week, plans, budgetMin, profile.level),
+    budgetMin,
+  };
+}
+
+/** §17: suggested days get the set counts fitted to the workout length; custom days as they are. */
+function fitPlans(
+  week: PlanWeek,
+  plans: Map<string, DayPlan>,
+  budgetMin: SessionMinutes,
+  level: Profile['level'],
+): Map<string, DayPlan> {
+  const days: FitDay[] = [...plans].map(([dayId, p]) => ({
+    dayId,
+    times: Math.max(1, week.days.filter((d) => d.dayId === dayId).length),
+    fixed: p.custom,
+    trimOnly: p.day.cardio != null || /light/i.test(p.day.name),
+    items: p.items.map((it) => ({
+      key: it.pe.id,
+      sets: it.pe.sets,
+      rest_sec: it.pe.rest_sec,
+      mechanic: it.exercise.mechanic,
+      muscles: musclesOf(it.exercise),
+    })),
+  }));
+  // §17: no growing in beginner weeks 1–4 (RIR 3–4 learning weeks) or for a 45 min budget.
+  const grow = budgetMin >= 60 && !(level === 'beginner' && week.index <= 4);
+  const fit = fitWeek(days, budgetMin, level, { grow });
+  return new Map(
+    [...plans].map(([dayId, p]) => {
+      const sets = fit.get(dayId);
+      if (!sets) return [dayId, p];
+      return [
+        dayId,
+        {
+          ...p,
+          items: p.items.map((it) => ({
+            ...it,
+            pe: { ...it.pe, sets: sets.get(it.pe.id) ?? it.pe.sets },
+          })),
+        },
+      ];
+    }),
+  );
+}
+
+/** The day's plan as fitted for the week that `date` falls in (falls back to the plain day). */
+export async function fittedDayPlan(
+  db: KayaDB,
+  programDayId: string,
+  date: LocalDate,
+): Promise<DayPlan | null> {
+  const schedule = await currentSchedule(db);
+  if (schedule) {
+    const week = await loadWeek(db, currentWeekIndex(schedule.start_date, date), date);
+    const p = week?.plans.get(programDayId);
+    if (p) return p;
+  }
+  return loadDayPlan(db, programDayId);
 }
 
 /** The next planned session after `after` (skips rest, skipped and moved-away days). */

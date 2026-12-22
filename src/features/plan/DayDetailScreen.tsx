@@ -16,7 +16,7 @@ import {
 } from '../../db/repos/plan';
 import { ConfirmSheet } from '../../components/ConfirmSheet';
 import { removalWarnings } from '../../domain/prescription';
-import { findInProgress, startSession } from '../../db/repos/training';
+import { findInProgress } from '../../db/repos/training';
 import {
   formatDisplayDate,
   formatShortDate,
@@ -26,6 +26,7 @@ import {
 import { today } from '../../lib/clock';
 import { currentWeekIndex, sundayFor } from '../../lib/weekPlan';
 import { estimateMinutes, muscleLabel, restLabel, setsReps, weightText } from './labels';
+import { startPlannedSession } from '../workout/sessionData';
 import { loadWeek, musclesOf, plannedWeekVolume, timesInWeek } from './weekData';
 import '../../components/screen.css';
 import './plan.css';
@@ -96,7 +97,7 @@ export function DayDetailScreen() {
   const start = (p: NonNullable<typeof plan>) =>
     run(
       async () => {
-        if (!open) await startSession(db, { name: p.day.name, programDayId: p.day.id });
+        if (!open) await startPlannedSession(db, p);
       },
       () => navigate('/workout'),
     );
@@ -143,7 +144,7 @@ export function DayDetailScreen() {
   const eyebrow = [
     formatDisplayDate(day.date),
     day.movedFrom ? `moved from ${formatShortDate(day.movedFrom).slice(0, 5)}` : null,
-    `≈ ${minutes} min`,
+    plan.custom ? `≈ ${minutes} min` : `≈ ${minutes} of ${week.budgetMin} min`,
   ]
     .filter(Boolean)
     .join(' · ');

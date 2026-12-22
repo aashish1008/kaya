@@ -1,3 +1,4 @@
+import type { SessionMinutes } from '../../db/repos/plan';
 import { bodyFatNavyMale } from '../../domain/bodyfat';
 import { BMI_ASIAN, DEFAULT_ACTIVITY_LEVEL, PROTEIN_G_PER_KG } from '../../domain/constants';
 import { initialEnergy } from '../../domain/energy';
@@ -36,6 +37,8 @@ export type Draft = {
   dietType: 'veg' | 'egg' | 'nonveg';
   trainingDays: number;
   equipment: Equipment[];
+  /** Workout length in minutes (v0.5.2); missing in older drafts = 60. */
+  sessionMinutes?: SessionMinutes;
   dbIncrementKg: number;
   bbUpperIncrementKg: number;
   bbLowerIncrementKg: number;
@@ -62,6 +65,7 @@ export function emptyDraft(today: LocalDate): Draft {
     dietType: 'egg',
     trainingDays: 6,
     equipment: ['machines', 'dumbbells', 'cables'],
+    sessionMinutes: 60,
     dbIncrementKg: 2.5,
     bbUpperIncrementKg: 2.5,
     bbLowerIncrementKg: 5,
@@ -325,6 +329,7 @@ export function toResult(
     today,
     startDate: d.startDate,
     programId: PROGRAM_ID,
+    sessionMinutes: d.sessionMinutes ?? 60,
     profile: {
       name: d.name,
       birthDate: d.birthDate,
