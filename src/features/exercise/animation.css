@@ -1,0 +1,162 @@
+.ea {
+  background: var(--surface);
+  border-radius: var(--radius-card-xs);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.ea__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.ea__toggle {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: var(--surface2);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ea__svg {
+  width: 100%;
+  max-height: 260px;
+  aspect-ratio: 200 / 160;
+}
+
+.ea__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-sm);
+}
+
+.ea__still {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.ea__still svg {
+  width: 100%;
+  aspect-ratio: 200 / 160;
+}
+
+.ea__still figcaption,
+.ea__note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ea line {
+  stroke-linecap: round;
+}
+
+.ea-floor {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.ea-prop {
+  stroke: #4a5058;
+  fill: #2a2e35;
+  stroke-width: 3;
+}
+
+.ea-body line {
+  stroke: var(--text);
+  stroke-width: 5;
+}
+
+.ea-body .ea-torso {
+  stroke-width: 7;
+}
+
+.ea-head {
+  fill: var(--text);
+}
+
+.ea-body .ea-far line,
+.ea .ea-far {
+  opacity: 0.4;
+}
+
+.ea-load,
+.ea-load circle,
+.ea-load rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.ea-wheel {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ea-cable line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.ea-cable circle {
+  fill: var(--surface2);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* How-to sections */
+.howto-card {
+  gap: var(--gap-md);
+}
+
+.howto-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.howto-part__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.howto-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.howto-list--warn li::marker {
+  color: var(--warn);
+}
+
+.howto-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.howto-part--feel {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+}

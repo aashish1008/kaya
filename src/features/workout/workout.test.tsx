@@ -190,7 +190,9 @@ describe('workout flow', () => {
         3,
       ),
     );
-    expect(await db.set_log.filter((s) => s.is_warmup === 1 && s.deleted_at == null).count()).toBe(1); // the 10 kg try
+    expect(await db.set_log.filter((s) => s.is_warmup === 1 && s.deleted_at == null).count()).toBe(
+      1,
+    ); // the 10 kg try
     expect(screen.getByRole('timer')).toBeInTheDocument();
 
     await u.click(screen.getByRole('button', { name: /^Finish$/ }));
