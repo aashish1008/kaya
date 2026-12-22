@@ -79,7 +79,7 @@ Kaya is built in phases. Each phase ships as a release (see [Releases](https://g
 | 0.1.0 | App shell, install on iPhone, offline, deploy pipeline | Released |
 | 0.2.0 | Calendar, clock and all training and nutrition maths | Released |
 | 0.3.0 | On-device storage, seed data, backups and restore | Released |
-| 0.4.0 | Onboarding and starting targets | In review |
+| 0.4.0 | Onboarding and starting targets | Released |
 | 0.5.0 | Plan and workout logging | Planned |
 | 0.6.0 | Food logging | Planned |
 | 0.7.0 | Body tracking and Progress | Planned |

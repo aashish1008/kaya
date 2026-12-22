@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 (22/12/2026)
+
 - Onboarding on first launch: welcome and disclaimer, then 6 steps (program start Monday, about you, your body, activity and diet, equipment and weight jumps, goals) and a summary
 - Live starting estimate while you enter your body measurements (maintenance and daily target, as in the mockup)
 - Summary of BMR, maintenance, daily calorie target, protein, fat, carbs, fibre and steps, labelled as a starting estimate; calories and protein can be edited, and the safety floors still apply
