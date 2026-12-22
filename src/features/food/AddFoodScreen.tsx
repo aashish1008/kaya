@@ -38,7 +38,7 @@ export function AddFoodScreen() {
     ...data.recent.map((r) => r.food.id),
     ...data.favourites.map((f) => f.id),
   ]);
-  const results = q.trim() ? index.search(q, { boost, limit: 40 }) : null;
+  const results = q.trim() ? index.search(q, { boost }) : null;
   const open = (food: Food, grams?: number) =>
     navigate(`/food/portion/${food.id}?${query}${grams ? `&g=${grams}` : ''}`, {
       state: { fromAdd: true },
@@ -51,7 +51,12 @@ export function AddFoodScreen() {
       food.basis === 'perServing' && food.serving_name && g === food.serving_g
         ? `${food.serving_name} (${gText(g)})`
         : gText(g);
-    const meta = [qty, sourceLabel(food), food.verified ? null : 'check value']
+    const meta = [
+      qty,
+      food.state === 'raw' ? 'raw weight' : null,
+      sourceLabel(food),
+      food.verified ? null : 'check value',
+    ]
       .filter(Boolean)
       .join(' · ');
     return (

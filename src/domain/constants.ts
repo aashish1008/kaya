@@ -145,7 +145,6 @@ export const SECONDARY_CEILING = 25;
  * carbohydrate, 9 kcal/g fat; FAO 2003, "Food energy: methods of analysis and conversion
  * factors"). Within 12 % counts as consistent; fibre-rich foods can sit lower. A hint only.
  */
-export const ATWATER = { protein: 4, carbs: 4, fat: 9 } as const;
 export const ATWATER_TOLERANCE = 0.12;
 
 /** Standard meals, in the order the day shows them. */

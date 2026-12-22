@@ -13,7 +13,8 @@ export const GRAMS: Unit = { name: 'grams', g: 1 };
 /** Units offered for a food: grams first, then its own units, then its serving if not listed. */
 export function unitsFor(food: HasUnits): Unit[] {
   const list: Unit[] = [GRAMS, ...food.units.filter((u) => u.g > 0)];
-  if (food.serving_name && food.serving_g && !list.some((u) => u.name === food.serving_name)) {
+  const listed = (name: string, g: number) => list.some((u) => u.name === name || u.g === g);
+  if (food.serving_name && food.serving_g && !listed(food.serving_name, food.serving_g)) {
     list.push({ name: food.serving_name, g: food.serving_g });
   }
   return list;

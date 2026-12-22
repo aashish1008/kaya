@@ -33,6 +33,14 @@ describe('portions', () => {
       units: [{ name: '1 katori', g: 100 }],
     };
     expect(unitsFor(curd).filter((u) => u.name === '1 katori')).toHaveLength(1);
+    // Same weight under another name (e.g. "1 large egg" and "1 egg"): offered once.
+    const egg = {
+      ...roti,
+      serving_name: '1 large egg',
+      serving_g: 50,
+      units: [{ name: '1 egg', g: 50 }],
+    };
+    expect(unitsFor(egg).map((u) => u.name)).toEqual(['grams', '1 egg']);
   });
 
   it('turns a quantity of a unit into grams, rounded to 0.1 g', () => {

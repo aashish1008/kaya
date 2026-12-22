@@ -155,9 +155,9 @@ describe('Add food', () => {
     const u = userEvent.setup();
     renderAt(`/food/portion/${seedFoodId('Chapati / roti')}?date=2026-12-21&meal=dinner`);
     expect(await screen.findByRole('heading', { name: 'Chapati / roti' })).toBeInTheDocument();
-    await u.click(screen.getByRole('radio', { name: /1 medium/ }));
+    await u.click(screen.getByRole('radio', { name: /1 roti/ }));
     await u.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getByLabelText('Amount in 1 medium')).toHaveValue('2');
+    expect(screen.getByLabelText('Amount in 1 roti')).toHaveValue('2');
     await u.click(screen.getByRole('radio', { name: 'Lunch' }));
     await u.click(screen.getByRole('button', { name: 'Add to Lunch' }));
     await waitFor(async () =>
@@ -170,7 +170,9 @@ describe('Add food', () => {
     await db.food.update(seedFoodId('Whey protein'), { is_favourite: 1 });
     const u = userEvent.setup();
     renderAt('/food/add?date=2026-12-21&meal=dinner');
-    expect(await screen.findByRole('button', { name: /Moong dal/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Moong dal/ })).toHaveTextContent(
+      /raw weight/,
+    );
     await u.click(screen.getByRole('button', { name: 'Favourites' }));
     expect(screen.getByRole('button', { name: 'Favourites' })).toHaveAttribute(
       'aria-pressed',

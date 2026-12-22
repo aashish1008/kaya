@@ -127,10 +127,13 @@ proteinPer100kcal = round1(protein_g / kcal * 100)          // protein-density t
 // Create food check (hint only, never blocks saving)          †
 atwater = round(4*protein_g + 4*carbs_g + 9*fat_g)
 consistent = |atwater − kcal| ≤ 0.12 * kcal                   // fibre-rich foods may sit lower
-// Portions: units = grams, then the food's units[], then serving_name/serving_g if not listed
+// Default meal by the local hour: < 11 breakfast, < 16 lunch, < 19 snack, else dinner
+//   (00:00–03:59 counts as breakfast); other days start on snack. Always changeable.
+// Portions: units = grams, then the food's units[], then serving_name/serving_g unless a unit
+//   with that name or the same grams is already listed
 grams = round1(unit.g * qty)
 ```
-**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Favourites and recent foods −1. Ties keep database order. Top 50.
+**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Favourites and recent foods −1. Ties keep database order. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
 
 ## Implementation decisions (Phase 1, 21/12/2026)
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.

@@ -1,4 +1,4 @@
-import { ATWATER, ATWATER_TOLERANCE, MEAL_PROTEIN_MIN_G, STANDARD_MEALS } from './constants';
+import { ATWATER_TOLERANCE, KCAL_PER_G, MEAL_PROTEIN_MIN_G, STANDARD_MEALS } from './constants';
 
 export type Nutrients = {
   kcal: number;
@@ -63,7 +63,7 @@ export function atwaterCheck(f: {
   fat_g: number;
 }): { computed: number; ok: boolean } {
   const computed = Math.round(
-    ATWATER.protein * f.protein_g + ATWATER.carbs * f.carbs_g + ATWATER.fat * f.fat_g,
+    KCAL_PER_G.protein * f.protein_g + KCAL_PER_G.carbs * f.carbs_g + KCAL_PER_G.fat * f.fat_g,
   );
   if (f.kcal === 0) return { computed, ok: computed === 0 };
   return { computed, ok: Math.abs(computed - f.kcal) <= ATWATER_TOLERANCE * f.kcal };
