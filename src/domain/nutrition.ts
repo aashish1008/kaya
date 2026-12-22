@@ -68,3 +68,11 @@ export function atwaterCheck(f: {
   if (f.kcal === 0) return { computed, ok: computed === 0 };
   return { computed, ok: Math.abs(computed - f.kcal) <= ATWATER_TOLERANCE * f.kcal };
 }
+
+/** The meal Add food starts on, by the local hour (it can always be changed). */
+export function mealForHour(hour: number): (typeof STANDARD_MEALS)[number] {
+  if (hour < 11) return 'breakfast';
+  if (hour < 16) return 'lunch';
+  if (hour < 19) return 'snack';
+  return 'dinner';
+}

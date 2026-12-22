@@ -51,7 +51,8 @@ describe('seed data', () => {
     const paneer = rows.foods.find((f) => f.name === 'Paneer, full-fat');
     expect(paneer).toMatchObject({ aliases: 'cottage cheese', units: [{ name: 'cube', g: 20 }] });
     expect(rows.foods.find((f) => f.name === 'Rice')?.units).toEqual([]);
-    const { units: _units, ...old } = paneer!;
+    const old: Record<string, unknown> = { ...paneer };
+    delete old.units;
     expect(validate('food', old).units).toEqual([]);
     expect(() => validate('food', { ...old, units: [{ name: 'cube', g: 0 }] })).toThrow();
   });

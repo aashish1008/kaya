@@ -1,6 +1,7 @@
 import {
   atwaterCheck,
   isLowProteinMeal,
+  mealForHour,
   mealsOfDay,
   proteinPer100Kcal,
   sumNutrients,
@@ -59,5 +60,18 @@ describe('nutrition', () => {
     // Moong sprouts in the seed: 4P+4C+9F=37 vs kcal 30 (23 % off)
     expect(atwaterCheck({ kcal: 30, protein_g: 3, carbs_g: 5.5, fat_g: 0.1 }).ok).toBe(false);
     expect(atwaterCheck({ kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 }).ok).toBe(true);
+  });
+
+  it('suggests the meal by the hour: breakfast before 11, lunch before 16, snack before 19', () => {
+    expect([6, 10, 11, 15, 16, 18, 19, 23].map(mealForHour)).toEqual([
+      'breakfast',
+      'breakfast',
+      'lunch',
+      'lunch',
+      'snack',
+      'snack',
+      'dinner',
+      'dinner',
+    ]);
   });
 });
