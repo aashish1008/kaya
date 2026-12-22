@@ -9,6 +9,8 @@ type Props = {
   onTry: (weightKg: number, reps: number) => void;
   onLightest: (kg: number) => void;
   onUse: (weightKg: number) => void;
+  /** Removes the last try (a mistaken "Too easy", or the step up was too heavy). */
+  onUndo: (setId: string) => void;
 };
 
 const kg = (n: number) => `${Number(n.toFixed(2))} kg`;
@@ -17,13 +19,16 @@ const kg = (n: number) => `${Number(n.toFixed(2))} kg`;
  * "Find your starting weight" (first time on a loaded exercise). Start at the lightest
  * setting, add one jump at a time, stop when the target reps leave 3–4 in the tank.
  */
-export function StartingWeightCard({ item, onTry, onLightest, onUse }: Props) {
+export function StartingWeightCard({ item, onTry, onLightest, onUse, onUndo }: Props) {
   const inc = item.incrementKg || 1;
   const assisted = item.exercise.load === 'assisted';
   const reserve =
     item.rir.min === item.rir.max ? `${item.rir.min}` : `${item.rir.min}–${item.rir.max}`;
   const lightest = item.setting?.lightest_kg ?? null;
-  const tries = item.sets.filter((s) => s.is_warmup === 1 && s.set_idx >= SET_IDX.startingTry);
+  const tries = item.sets
+    .filter((s) => s.is_warmup === 1 && s.set_idx >= SET_IDX.startingTry)
+    .sort((a, b) => a.set_idx - b.set_idx);
+  const lastTry = tries[tries.length - 1];
   // Assisted machines start at the most help and take help away (less help = harder).
   const next =
     lightest == null
@@ -56,7 +61,7 @@ export function StartingWeightCard({ item, onTry, onLightest, onUse }: Props) {
         value={lightestDraft ?? lightest}
         onChange={(v) => {
           setLightestDraft(v);
-          if (v != null && v >= 0) onLightest(v);
+          if (v != null && (assisted ? v >= 0 : v > 0)) onLightest(v);
         }}
         hint={
           assisted
@@ -74,16 +79,19 @@ export function StartingWeightCard({ item, onTry, onLightest, onUse }: Props) {
               {assisted ? ' of help' : ''}.
             </li>
             <li>
-              Too easy? {assisted ? 'Take away' : 'Add'} <strong>{kg(inc)}</strong>
+              Too easy (you could do more than {item.rir.max} extra reps)?{' '}
+              {assisted ? 'Take off' : 'Add'} <strong>{kg(inc)}</strong>
               {assisted ? ' of help' : ''} and try again.
             </li>
             <li>
-              Stop when {reps} reps feel like you could do <strong>{reserve} more</strong>.
+              Stop adding weight when rep {reps} feels like you have only{' '}
+              <strong>{reserve} reps left</strong>.
             </li>
           </ol>
           <p className="start-card__note">
-            That {assisted ? 'setting' : 'weight'} is your <strong>working weight</strong>. The{' '}
-            {assisted ? 'easier' : 'lighter'} tries count as warm-ups.
+            The {assisted ? 'setting' : 'weight'} where you stop is your{' '}
+            <strong>working weight</strong>. The {assisted ? 'easier' : 'lighter'} tries count as
+            warm-ups.
           </p>
           {tries.length ? (
             <p className="start-card__tries">
@@ -96,8 +104,17 @@ export function StartingWeightCard({ item, onTry, onLightest, onUse }: Props) {
               className="btn-lg btn-lg--secondary"
               onClick={() => onTry(next, reps)}
             >
-              Too easy: {assisted ? 'less help' : `add ${kg(inc)}`}
+              Too easy: {assisted ? `take off ${kg(inc)} of help` : `add ${kg(inc)}`}
             </button>
+            {lastTry ? (
+              <button
+                type="button"
+                className="btn-lg btn-lg--secondary"
+                onClick={() => onUndo(lastTry.id)}
+              >
+                Too heavy: go back to {kg(lastTry.weight_kg)}
+              </button>
+            ) : null}
             <button type="button" className="btn-lg btn-lg--primary" onClick={() => onUse(next)}>
               Use {kg(next)} as my working weight
             </button>

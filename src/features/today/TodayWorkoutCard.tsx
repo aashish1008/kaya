@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { logDiagnostic } from '../../db/repos/meta';
 import { Play } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
@@ -13,6 +15,7 @@ export function TodayWorkoutCard() {
   const db = useDb();
   const navigate = useNavigate();
   const t = today();
+  const [starting, setStarting] = useState(false);
   const data = useLiveQuery(async () => {
     const week = await loadWeek(db, null, t);
     const open = await findInProgress(db);
@@ -58,8 +61,15 @@ export function TodayWorkoutCard() {
 
   const status = day.status;
   const start = async () => {
-    await startSession(db, { name: plan.day.name, programDayId: plan.day.id });
-    navigate('/workout');
+    if (starting) return;
+    setStarting(true);
+    try {
+      await startSession(db, { name: plan.day.name, programDayId: plan.day.id });
+      navigate('/workout');
+    } catch (e) {
+      await logDiagnostic(db, e, { screen: 'today' });
+      setStarting(false);
+    }
   };
   return (
     <section className="today-card" aria-label="Today's workout">
@@ -80,7 +90,12 @@ export function TodayWorkoutCard() {
           {status === 'moved' ? 'Moved to Sunday' : 'Skipped'} · change ›
         </Link>
       ) : (
-        <button type="button" className="today-card__btn" onClick={() => void start()}>
+        <button
+          type="button"
+          className="today-card__btn"
+          disabled={starting}
+          onClick={() => void start()}
+        >
           <Play size={16} fill="currentColor" aria-hidden="true" /> Start workout
         </button>
       )}

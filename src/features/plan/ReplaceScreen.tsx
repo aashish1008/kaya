@@ -8,6 +8,7 @@ import { alwaysUse } from '../../db/repos/plan';
 import type { Exercise } from '../../db/schema';
 import { equipmentLabel, muscleLabel } from './labels';
 import '../../components/screen.css';
+import '../workout/workout.css';
 
 const FILTERS = ['all', 'machine', 'dumbbell', 'barbell', 'cable'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -54,7 +55,7 @@ export function ReplaceScreen() {
     if (!pe || !choice) return;
     try {
       await alwaysUse(db, pe, choice.id);
-      navigate(-2);
+      navigate('/plan', { replace: true });
     } catch (e) {
       await logDiagnostic(db, e, { screen: 'replace' });
       setError('Could not save. Please try again.');
@@ -113,6 +114,12 @@ export function ReplaceScreen() {
                 </span>
               </span>
               <span className="list-row__value tone-muted">{relation(current, e)}</span>
+              <span
+                className={`swap__radio${picked === e.id ? ' swap__radio--on' : ''}`}
+                aria-hidden="true"
+              >
+                <span />
+              </span>
             </button>
           </div>
         ))}

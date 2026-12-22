@@ -84,29 +84,40 @@ export function NextReadyScreen() {
       {next ? (
         <>
           <p className="hint">
-            Weights below are pre-filled from today&apos;s sets. Green = go heavier, grey = same
-            weight, beat your reps.
+            {rows.some((r) => r.lastKg != null)
+              ? 'Weights below are pre-filled from your last sessions. Heavier = go up today; Same = same weight, beat your reps.'
+              : 'First time for these exercises: each one starts with "Find your starting weight".'}
           </p>
           <ListCard label="Next session">
-            {rows.map((r) => (
-              <ListRow
-                key={r.pe.id}
-                title={r.exercise.name}
-                sub={
-                  r.first
-                    ? 'First time · start light'
-                    : r.heavier
-                      ? 'Hit your reps on every set last time'
-                      : r.hint
-                }
-                value={
-                  r.heavier && r.lastKg != null && r.now != null
-                    ? `${n(r.lastKg)} → ${n(r.now)} kg`
-                    : weightText(r.exercise, r.now)
-                }
-                tone={r.heavier ? 'good' : 'muted'}
-              />
-            ))}
+            {rows.map((r) => {
+              const assisted = isAssisted(r.exercise);
+              const changed = r.heavier && r.lastKg != null && r.now != null;
+              return (
+                <ListRow
+                  key={r.pe.id}
+                  title={r.exercise.name}
+                  sub={
+                    r.first
+                      ? 'First time: find your starting weight'
+                      : changed
+                        ? assisted
+                          ? 'Less help: you hit your reps on every set'
+                          : 'Heavier: you hit your reps on every set'
+                        : r.lastKg != null
+                          ? `Same: ${r.hint}`
+                          : r.hint
+                  }
+                  value={
+                    changed
+                      ? `${n(r.lastKg ?? 0)} → ${n(r.now ?? 0)} kg${assisted ? ' help' : ''}`
+                      : r.first
+                        ? '—'
+                        : weightText(r.exercise, r.now)
+                  }
+                  tone={changed ? 'good' : 'muted'}
+                />
+              );
+            })}
           </ListCard>
         </>
       ) : (

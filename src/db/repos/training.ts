@@ -14,6 +14,9 @@ export async function startSession(
     bodyweightKg?: number | null;
   },
 ): Promise<WorkoutSession> {
+  // Only one workout can be open: a second Start (double tap) returns the open one.
+  const open = (await db.workout_session.toArray()).find((s) => s.ended_at == null);
+  if (open) return open;
   // A workout is dated to the day it starts, even if it runs past midnight (RELIABILITY §1).
   return putRow(db, 'workout_session', {
     id: newId(),

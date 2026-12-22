@@ -9,14 +9,21 @@ type Props = {
   options: SwapOption[];
   onCancel: () => void;
   onSwap: (exerciseId: string, always: boolean) => void;
+  /** Option to pre-select (the Easier / Harder chip that was tapped). */
+  initial?: string | undefined;
 };
 
 /** Swap exercise sheet (mockup SwapSheet): pick an option, just for today or always. */
-export function SwapSheet({ current, options, onCancel, onSwap }: Props) {
-  const [picked, setPicked] = useState(current.id);
+export function SwapSheet({ current, options, onCancel, onSwap, initial }: Props) {
+  const [picked, setPicked] = useState(initial ?? current.id);
   const [always, setAlways] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onCancel]);
   const muscles = [current.primary_muscle, ...current.secondary_muscles.slice(0, 1)]
     .map(muscleLabel)
     .join(' · ');

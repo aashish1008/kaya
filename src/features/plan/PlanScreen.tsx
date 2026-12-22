@@ -55,7 +55,7 @@ export function PlanScreen() {
     <>
       <ScreenHeader
         title="Your plan"
-        eyebrow={`${LEVEL[current.profile.level]} · Week ${current.week.index} of ${LEVEL_MIN_WEEKS.beginner} · ${weekRangeLabel(current.week.from, current.week.to)}`}
+        eyebrow={`${LEVEL[current.profile.level]} · Week ${current.week.index}${current.profile.level === 'beginner' ? ` of ${LEVEL_MIN_WEEKS.beginner}` : ''} · ${weekRangeLabel(current.week.from, current.week.to)}`}
       />
       <div className="segmented" role="tablist" aria-label="Week type">
         {tabs.map((tab) => (

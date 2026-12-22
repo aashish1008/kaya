@@ -37,7 +37,7 @@ const TABS = [
   },
   {
     id: 'ul',
-    label: 'Upper/Lower',
+    label: 'Up/Low',
     program: 'intermediate_ul',
     days: null,
     level: 'intermediate',

@@ -57,7 +57,9 @@ describe('SetRow', () => {
 
     render(<Harness initial={{ weightKg: 20, reps: 10, done: false }} unit="lb" />);
     const lb = screen.getByRole('textbox', { name: 'Set 1 weight, lb' });
-    expect(lb).toHaveValue('44.1');
+    expect(lb).toHaveValue('20'); // shown in kg
+    await u.click(lb);
+    expect(lb).toHaveValue('44.1'); // lb only while typing
     await u.clear(lb);
     await u.type(lb, '45');
     await u.tab();
@@ -173,6 +175,11 @@ describe('workout flow', () => {
     await u.type(lightest, '10');
     await u.tab();
     await u.click(await screen.findByRole('button', { name: 'Too easy: add 5 kg' }));
+    // A mistaken tap (or 20 kg turns out too heavy) can be undone.
+    await screen.findByRole('button', { name: 'Use 15 kg as my working weight' });
+    await u.click(await screen.findByRole('button', { name: 'Too easy: add 5 kg' }));
+    await screen.findByRole('button', { name: 'Use 20 kg as my working weight' });
+    await u.click(await screen.findByRole('button', { name: 'Too heavy: go back to 15 kg' }));
     await u.click(await screen.findByRole('button', { name: 'Use 15 kg as my working weight' }));
 
     // Sets are pre-filled with 15 kg × 10 and saved on each tap.
@@ -183,7 +190,7 @@ describe('workout flow', () => {
         3,
       ),
     );
-    expect(await db.set_log.filter((s) => s.is_warmup === 1).count()).toBe(1); // the 10 kg try
+    expect(await db.set_log.filter((s) => s.is_warmup === 1 && s.deleted_at == null).count()).toBe(1); // the 10 kg try
     expect(screen.getByRole('timer')).toBeInTheDocument();
 
     await u.click(screen.getByRole('button', { name: /^Finish$/ }));

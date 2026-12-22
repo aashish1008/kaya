@@ -4,15 +4,8 @@ import { ArrowUp, ChevronLeft } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
-import {
-  alwaysUse,
-  getRestTimer,
-  getUnits,
-  saveLightest,
-  setRestTimer,
-  setUnits,
-} from '../../db/repos/plan';
-import { findInProgress, saveSet } from '../../db/repos/training';
+import { alwaysUse, getRestTimer, getUnits, saveLightest, setRestTimer } from '../../db/repos/plan';
+import { deleteSet, findInProgress, saveSet } from '../../db/repos/training';
 import { SET_IDX, type SetLog } from '../../db/schema';
 import { warmupSets } from '../../domain/progression';
 import { nowMs } from '../../lib/clock';
@@ -59,7 +52,7 @@ export function WorkoutScreen() {
   const timer = useLiveQuery(async () => (await getRestTimer(db)) ?? null, [db]);
   const units = useLiveQuery(() => getUnits(db), [db]);
   const [index, setIndex] = useState<number | null>(null);
-  const [swapOpen, setSwapOpen] = useState(false);
+  const [swapOpen, setSwapOpen] = useState<false | string | true>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [now, setNow] = useState(() => nowMs());
 
@@ -209,12 +202,12 @@ export function WorkoutScreen() {
         {easier || harder ? (
           <div className="chip-row">
             {easier ? (
-              <button type="button" className="pill" onClick={() => setSwapOpen(true)}>
+              <button type="button" className="pill" onClick={() => setSwapOpen(easier.id)}>
                 Easier: {easier.name}
               </button>
             ) : null}
             {harder ? (
-              <button type="button" className="pill" onClick={() => setSwapOpen(true)}>
+              <button type="button" className="pill" onClick={() => setSwapOpen(harder.id)}>
                 Harder: {harder.name}
               </button>
             ) : null}
@@ -243,6 +236,7 @@ export function WorkoutScreen() {
                 },
               )
             }
+            onUndo={(id) => void deleteSet(db, id).catch(fail)}
             onUse={(w) =>
               void updateSessionState(db, session.id, (s) => ({
                 ...s,
@@ -255,23 +249,13 @@ export function WorkoutScreen() {
             <div className="sets__head" aria-hidden="true">
               <span>Set</span>
               <span>Last time</span>
-              {loaded ? (
-                <button
-                  type="button"
-                  className="sets__unit"
-                  onClick={() =>
-                    units && void setUnits(db, { ...units, weight: unit === 'kg' ? 'lb' : 'kg' })
-                  }
-                  aria-label={`Weight in ${unit}. Switch to ${unit === 'kg' ? 'pounds' : 'kilograms'}`}
-                >
-                  {unit}
-                </button>
-              ) : (
-                <span>{timed ? '' : ''}</span>
-              )}
+              <span>{loaded ? 'kg' : ''}</span>
               <span>{timed ? 'Secs' : 'Reps'}</span>
-              <span style={{ textAlign: 'center' }}>Done</span>
+              <span className="sets__done-head">Done</span>
             </div>
+            {loaded && unit === 'lb' ? (
+              <p className="sets__note">Type weights in lb; Kaya saves and shows them in kg.</p>
+            ) : null}
             {warmups.map((w, i) => (
               <SetRow
                 key={w.id}
@@ -396,6 +380,7 @@ export function WorkoutScreen() {
       {swapOpen ? (
         <SwapSheet
           current={item.exercise}
+          initial={typeof swapOpen === 'string' ? swapOpen : undefined}
           options={swapOptions(item.exercise, [...data.exercisesById.values()])}
           onCancel={() => setSwapOpen(false)}
           onSwap={(exerciseId, always) => {

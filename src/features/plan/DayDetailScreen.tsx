@@ -121,7 +121,11 @@ export function DayDetailScreen() {
                 disabled={busy}
                 onClick={() => void start(plan)}
               >
-                {open ? 'Resume workout' : 'Start now'}
+                {open?.session.program_day_id === plan.day.id && open.session.date === day.date
+                  ? 'Resume workout'
+                  : open
+                    ? `Go to open workout (${open.session.name})`
+                    : 'Start now'}
               </button>
             </div>
             <div className="bottom-actions__row">

@@ -32,7 +32,8 @@ export function SetRow({
 }: Props) {
   const [kgText, setKgText] = useState<string | null>(null);
   const [repsText, setRepsText] = useState<string | null>(null);
-  const shownKg = kgText ?? fmt(fromKg(value.weightKg, unit));
+  // Shown in kg; with lb chosen, the cell switches to lb only while you type (input only).
+  const shownKg = kgText ?? fmt(value.weightKg);
   const shownReps = repsText ?? (value.reps == null ? '' : String(value.reps));
   const what = timed ? 'seconds' : 'reps';
 
@@ -51,7 +52,7 @@ export function SetRow({
           aria-label={`Set ${label} weight, ${unit}`}
           value={shownKg}
           onFocus={(e) => {
-            setKgText(shownKg);
+            setKgText(fmt(fromKg(value.weightKg, unit)));
             e.currentTarget.select();
           }}
           onChange={(e) => setKgText(e.target.value)}
