@@ -1,4 +1,5 @@
 import foodsJson from '../../data/foods.json';
+import { buildFoodIndex } from '../domain/foodSearch';
 import { atwaterCheck } from '../domain/nutrition';
 import { buildSeedRows } from './seed';
 
@@ -42,5 +43,11 @@ describe('food data (foods.json v2)', () => {
   it('foods off the 4-4-9 check are verified table values or explain themselves', () => {
     const off = foods.filter((f) => !atwaterCheck(per100(f)).ok);
     expect(off.filter((f) => !f.verified && !f.check_note).map((f) => f.name)).toEqual([]);
+  });
+
+  it('"cottage cheese" finds paneer first; raw and cooked chicken from different sources do not pair', () => {
+    const idx = buildFoodIndex(foods);
+    expect(idx.search('cottage cheese')[0]?.name).toBe('Paneer, full-fat');
+    expect(foods.find((f) => f.name === 'Chicken breast, raw')).toBeUndefined();
   });
 });

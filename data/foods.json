@@ -40,7 +40,7 @@
    "fibre_g": null,
    "serving_name": "1 large egg",
    "serving_g": 50,
-   "state": "cooked",
+   "state": "na",
    "source": "USDA",
    "verified": true,
    "check": null,
@@ -63,7 +63,7 @@
    "fibre_g": null,
    "serving_name": "2 whites",
    "serving_g": 66,
-   "state": "cooked",
+   "state": "na",
    "source": "USDA",
    "verified": true,
    "check": null,
@@ -377,8 +377,8 @@
    "serving_g": 40,
    "state": "cooked",
    "source": "LABEL",
-   "verified": true,
-   "check": null,
+   "verified": false,
+   "check": "Fat assumes a little ghee; a plain phulka has about 0.5 g",
    "aliases": "phulka, rotli, fulka",
    "units": [
     {
@@ -399,9 +399,9 @@
    "serving_name": "1 glass",
    "serving_g": 200,
    "state": "na",
-   "source": "USDA",
+   "source": "LABEL",
    "verified": false,
-   "check": null,
+   "check": "Indian toned-milk pack label (3 % fat)",
    "aliases": "doodh, milk",
    "units": [
     {
@@ -434,10 +434,6 @@
     {
      "name": "1 katori",
      "g": 100
-    },
-    {
-     "name": "1 cup",
-     "g": 245
     }
    ]
   },
@@ -2336,7 +2332,7 @@
    "state": "cooked",
    "source": "INDB",
    "verified": false,
-   "check": "Recipe-based INDB",
+   "check": "May read high (besan-heavy recipe); labels ~160-180 kcal, 6-8 g protein per 100 g",
    "units": [
     {
      "name": "1 piece",
@@ -2385,7 +2381,7 @@
    "check": "Recipe-based INDB",
    "units": [
     {
-     "name": "1 tbsp",
+     "name": "1 serving spoon",
      "g": 25
     }
    ]
@@ -2408,7 +2404,7 @@
    "check": "Recipe-based INDB",
    "units": [
     {
-     "name": "1 tbsp",
+     "name": "1 serving spoon",
      "g": 21
     }
    ]
@@ -2442,7 +2438,7 @@
   },
   {
    "name": "Chaas",
-   "aliases": "chaas, mattha, salted lassi, majjige, buttermilk",
+   "aliases": "chaas, mattha, salted lassi, majjige, buttermilk, packed chaas, masala chaas",
    "category": "beverage",
    "basis": "per100g",
    "kcal": 19,
@@ -2487,7 +2483,7 @@
    ]
   },
   {
-   "name": "Chicken breast, raw",
+   "name": "Chicken breast, raw (Indian broiler)",
    "aliases": "chicken breast, raw",
    "category": "meat",
    "basis": "per100g",
@@ -2511,7 +2507,7 @@
   },
   {
    "name": "Chicken thigh, raw",
-   "aliases": "chicken thigh, leg, raw",
+   "aliases": "chicken thigh, raw",
    "category": "meat",
    "basis": "per100g",
    "kcal": 200,
@@ -2573,8 +2569,8 @@
    "check": "IFCT goat shoulder; leg O003 leaner (669 kJ, 7.9 F); bone-in weight not edible",
    "units": [
     {
-     "name": "1 piece, bone-in",
-     "g": 40
+     "name": "1 curry piece, meat",
+     "g": 25
     }
    ]
   },
@@ -2712,10 +2708,6 @@
     {
      "name": "1 glass",
      "g": 200
-    },
-    {
-     "name": "1 cup",
-     "g": 245
     }
    ]
   },
@@ -2775,7 +2767,7 @@
   },
   {
    "name": "Buttermilk, cultured",
-   "aliases": "cultured buttermilk, packed buttermilk",
+   "aliases": "cultured buttermilk",
    "category": "dairy",
    "basis": "per100g",
    "kcal": 40,
@@ -2793,10 +2785,6 @@
     {
      "name": "1 glass",
      "g": 200
-    },
-    {
-     "name": "1 cup",
-     "g": 245
     }
    ]
   },
@@ -2843,10 +2831,6 @@
     {
      "name": "1 glass",
      "g": 200
-    },
-    {
-     "name": "1 cup",
-     "g": 244
     }
    ]
   },
@@ -2874,8 +2858,8 @@
    ]
   },
   {
-   "name": "Cottage cheese",
-   "aliases": "cottage cheese",
+   "name": "Western fresh curd (US style)",
+   "aliases": "cottage cheese (Western)",
    "category": "dairy",
    "basis": "per100g",
    "kcal": 98,
@@ -2888,7 +2872,7 @@
    "state": "na",
    "source": "USDA",
    "verified": true,
-   "check": null,
+   "check": "Not paneer: Western cottage cheese, 98 kcal/100 g. For paneer pick Paneer",
    "units": [
     {
      "name": "1 cup, small curd",
@@ -2965,11 +2949,7 @@
    "units": [
     {
      "name": "1 medium",
-     "g": 213
-    },
-    {
-     "name": "1 small",
-     "g": 170
+     "g": 150
     },
     {
      "name": "½ cup diced",
@@ -3054,11 +3034,7 @@
    "units": [
     {
      "name": "1 medium",
-     "g": 123
-    },
-    {
-     "name": "1 large",
-     "g": 182
+     "g": 90
     },
     {
      "name": "1 cup chopped",
@@ -3084,8 +3060,8 @@
    "check": "4P+4C+9F=18 vs kcal 15",
    "units": [
     {
-     "name": "1 cucumber",
-     "g": 301
+     "name": "1 medium",
+     "g": 200
     },
     {
      "name": "½ cup slices",
@@ -3883,7 +3859,7 @@
    ]
   },
   {
-   "name": "Tea with milk and sugar",
+   "name": "Tea with milk (chai)",
    "aliases": "chai, tea, masala chai, cutting chai",
    "category": "beverage",
    "basis": "perServing",
@@ -3897,7 +3873,7 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": "FNDDS \"Tea, hot, with milk\" (sugar level unclear); chai recipes vary",
+   "check": "FNDDS \"Tea, hot, with milk\" (sugar level unclear); chai recipes vary; Sugar amount unknown in the source dish",
    "units": [
     {
      "name": "1 cup",
