@@ -185,6 +185,19 @@ export async function setUnits(db: KayaDB, units: UnitPrefs): Promise<void> {
   await setMeta(db, 'units', units);
 }
 
+export type SessionMinutes = 45 | 60 | 75 | 90;
+export const SESSION_MINUTES: readonly SessionMinutes[] = [45, 60, 75, 90];
+
+/** Workout length the user chose (setup or Me); 60 until they choose. */
+export async function getSessionMinutes(db: KayaDB): Promise<SessionMinutes> {
+  const v = await getMeta<number>(db, 'session_minutes');
+  return SESSION_MINUTES.includes(v as SessionMinutes) ? (v as SessionMinutes) : 60;
+}
+
+export async function setSessionMinutes(db: KayaDB, minutes: SessionMinutes): Promise<void> {
+  await setMeta(db, 'session_minutes', minutes);
+}
+
 export async function getRestTimer(db: KayaDB): Promise<RestTimer | undefined> {
   return getMeta<RestTimer>(db, 'rest_timer');
 }
