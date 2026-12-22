@@ -1,0 +1,155 @@
+/* Onboarding mockup (design/source/Onboarding.dc.html): label 12 px muted, 48 px field, radius 12. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field__label {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 0;
+}
+
+.field__box {
+  height: var(--field-height);
+  border-radius: var(--radius-control-sm);
+  background: var(--field);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: var(--gap-xs);
+  border: 1px solid transparent;
+}
+
+.field__box:focus-within {
+  border-color: var(--accent);
+}
+
+.field__box--error {
+  border-color: var(--warn);
+}
+
+.field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+  padding: 0;
+}
+
+.field__input::placeholder {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.field__unit {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.field__hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.field__error {
+  font-size: 12px;
+  color: var(--warn);
+}
+
+.choices {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  min-width: 0;
+}
+
+.choices__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-xs);
+}
+
+.choices__list--stacked {
+  flex-direction: column;
+}
+
+.choice {
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.choice--row {
+  border-radius: var(--radius-control);
+  padding: 10px 14px;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+}
+
+.choice--on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-soft-text);
+}
+
+.choice__desc {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.choice--on .choice__desc {
+  color: var(--accent-soft-text);
+}
+
+.text-field {
+  height: var(--field-height);
+  border-radius: var(--radius-control-sm);
+  background: var(--field);
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 14px;
+  width: 100%;
+  outline: none;
+}
+
+.text-field:focus {
+  border-color: var(--accent);
+}
+
+/* iOS Safari centres date values and shows no placeholder; keep it aligned with other fields. */
+.text-field--date {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+
+.text-field--date::-webkit-date-and-time-value {
+  text-align: left;
+}

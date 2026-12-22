@@ -40,6 +40,9 @@ const range = ([min, max]: readonly [number, number]) => z.number().min(min).max
 
 // ---- Profile & targets -------------------------------------------------------
 
+export const equipmentEnum = z.enum(['machines', 'dumbbells', 'barbell', 'cables', 'pullup_bar']);
+export type Equipment = z.infer<typeof equipmentEnum>;
+
 export const profileSchema = z.object({
   id,
   name: z.string().max(80),
@@ -56,6 +59,7 @@ export const profileSchema = z.object({
   machine_increment_kg: z.number().positive().max(20),
   level: z.enum(['beginner', 'intermediate', 'advanced']),
   level_started_on: date,
+  equipment: z.array(equipmentEnum),
   created_at: epoch,
   updated_at: epoch,
 });

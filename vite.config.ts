@@ -62,7 +62,12 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           setupFiles: ['./src/test/indexeddb.ts'],
-          include: ['src/domain/**/*.test.ts', 'src/lib/**/*.test.ts', 'src/db/**/*.test.ts'],
+          include: [
+            'src/domain/**/*.test.ts',
+            'src/lib/**/*.test.ts',
+            'src/db/**/*.test.ts',
+            'src/features/**/*.test.ts',
+          ],
         },
       },
       {
@@ -70,9 +75,8 @@ export default defineConfig({
         test: {
           name: 'dom',
           environment: 'jsdom',
-          setupFiles: ['./src/test/setup.ts'],
-          include: ['src/**/*.test.{ts,tsx}'],
-          exclude: ['src/domain/**', 'src/lib/**', 'src/db/**'],
+          setupFiles: ['./src/test/indexeddb.ts', './src/test/setup.ts'],
+          include: ['src/**/*.test.tsx', 'src/pwa/**/*.test.ts'],
         },
       },
     ],
