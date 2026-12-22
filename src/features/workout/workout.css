@@ -1,0 +1,452 @@
+/* design/source/Workout.dc.html */
+.wk {
+  min-height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.wk__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: max(56px, calc(var(--safe-top) + 8px)) calc(var(--screen-pad) + var(--safe-right)) 0
+    calc(var(--screen-pad) + var(--safe-left));
+}
+
+.wk__center {
+  text-align: center;
+  min-width: 0;
+}
+
+.wk__crumb {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wk__clock {
+  margin: 2px 0 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wk__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  padding: 20px calc(var(--screen-pad) + var(--safe-right)) max(var(--safe-bottom), 20px)
+    calc(var(--screen-pad) + var(--safe-left));
+}
+
+.wk__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wk__muscles {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.wk__title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wk__rx {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.sets {
+  background: var(--surface);
+  border-radius: var(--radius-card-sm);
+  padding: 6px 14px;
+}
+
+.sets__head,
+.set-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 48px;
+  gap: var(--gap-xs);
+  align-items: center;
+}
+
+.sets__head {
+  padding: 10px 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sets__unit {
+  min-height: 32px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.set-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.set-row__n {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.set-row__last {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.set-row__cell {
+  height: 40px;
+  min-width: 0;
+  width: 100%;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid transparent;
+  color: var(--text);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 4px;
+  outline: none;
+}
+
+.set-row__cell:focus {
+  border-color: var(--accent);
+}
+
+.set-row__cell--static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.set-row__done {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--field);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.set-row__done--on {
+  background: var(--accent);
+  color: var(--on-accent);
+  transform: scale(1.04);
+}
+
+.wk__hint {
+  display: flex;
+  gap: var(--gap-sm);
+  align-items: flex-start;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.wk__hint p {
+  margin: 0;
+}
+
+.rest {
+  background: var(--surface);
+  border-radius: var(--radius-card-sm);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+}
+
+.rest__label,
+.rest__note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.rest__time {
+  margin: 2px 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rest__buttons {
+  display: flex;
+  gap: var(--gap-xs);
+}
+
+.rest__btn {
+  background: var(--field);
+}
+
+.wk__next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wk__next-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.wk__next-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+  min-height: 36px;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.start-card {
+  background: var(--surface);
+  border-radius: var(--radius-card-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  border: 1px solid var(--accent);
+}
+
+.start-card__title {
+  font-size: var(--fs-section);
+  font-weight: 700;
+}
+
+.start-card__lead,
+.start-card__note,
+.start-card__tries {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.start-card__lead strong,
+.start-card__note strong,
+.start-card__steps strong {
+  color: var(--text);
+}
+
+.start-card__steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.start-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+/* Swap sheet (design/source/SwapSheet.dc.html) */
+.swap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  padding: 10px var(--screen-pad) max(var(--safe-bottom), 20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.swap__grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: #3a3f46;
+  align-self: center;
+}
+
+.swap__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.swap__title:focus {
+  outline: none;
+}
+
+.swap__sub {
+  margin: 2px 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.swap__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.swap__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+  padding: 12px 14px;
+  min-height: var(--touch-min);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  border: 1px solid transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.swap__option--on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.swap__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.swap__radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #4a5058;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.swap__radio span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.swap__option--on .swap__radio {
+  border-color: var(--accent);
+}
+
+.swap__option--on .swap__radio span {
+  background: var(--accent);
+}
+
+.swap__toggles {
+  background: var(--field);
+  border-radius: var(--radius-card-xs);
+  padding: 4px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.swap__toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.swap__toggle-row + .swap__toggle-row {
+  border-top: 1px solid var(--border);
+}
+
+.switch {
+  width: 46px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  justify-content: flex-start;
+  flex-shrink: 0;
+}
+
+.switch span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #6b7178;
+}
+
+.switch--on {
+  background: var(--accent);
+  justify-content: flex-end;
+}
+
+.switch--on span {
+  background: var(--bg);
+}
+
+@media (max-width: 359px) {
+  .sets__head,
+  .set-row {
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+
+  .wk__title {
+    font-size: var(--fs-card-title);
+  }
+}
