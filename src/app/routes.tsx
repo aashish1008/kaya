@@ -5,8 +5,10 @@ import { PlanScreen } from '../features/plan/PlanScreen';
 import { FoodScreen } from '../features/food/FoodScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { MeScreen } from '../features/me/MeScreen';
+import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
 
 export const routes: RouteObject[] = [
+  { path: 'onboarding', element: <OnboardingFlow /> },
   {
     element: <AppLayout />,
     children: [
