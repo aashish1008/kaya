@@ -100,6 +100,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
       controls.dispose();
       env.dispose();
       renderer.dispose();
+      // Give the WebGL context back now; Safari caps how many can be open at once.
+      renderer.forceContextLoss();
     },
   };
 }

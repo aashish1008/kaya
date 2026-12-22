@@ -4,6 +4,7 @@ import type { Muscle } from '../../../domain/volume';
 import { muscleLabel } from '../../plan/labels';
 import { ExerciseAnimation } from '../ExerciseAnimation';
 import { repProgress } from '../rig';
+import { releaseGpu, webglAvailable } from './gpu';
 import { buildEquipment } from './equipment';
 import { loadMan, type Man } from './man';
 import { MOTIONS3D } from './motions';
@@ -20,14 +21,6 @@ type Props = {
 
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function webglAvailable(): boolean {
-  try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
-  } catch {
-    return false;
-  }
-}
 
 /**
  * The exercise in 3D: the man does one rep on the equipment, worked muscles glowing (red main,
@@ -126,7 +119,11 @@ export default function ExerciseView3D({ exerciseId, name, primary, secondary }:
       io?.disconnect();
       window.removeEventListener('resize', fit);
       el.removeEventListener('webglcontextlost', lost);
-      if (man) stage.scene.remove(man.root);
+      if (man) {
+        stage.scene.remove(man.root);
+        releaseGpu(man.root);
+      }
+      releaseGpu(equipment.group);
       stage.dispose();
     };
     // muscleKey stands for primary/secondary (arrays are new on every render).

@@ -12,6 +12,8 @@ const fakeStage = {
 };
 vi.mock('./scene', () => ({ createStage: vi.fn(() => fakeStage) }));
 vi.mock('./man', () => ({ loadMan: vi.fn(() => new Promise(() => {})) }));
+let gpuOn = true;
+vi.mock('./gpu', () => ({ webglAvailable: () => gpuOn, releaseGpu: vi.fn() }));
 
 const { default: ExerciseView3D } = await import('./ExerciseView3D');
 const { createStage } = await import('./scene');
@@ -36,6 +38,7 @@ const standing: Motion3D = {
 };
 
 const webgl = (on: boolean) => {
+  gpuOn = on; // the real check runs once per app; tests switch it per case
   HTMLCanvasElement.prototype.getContext = (() => (on ? {} : null)) as never;
 };
 
