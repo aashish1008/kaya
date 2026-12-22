@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Onboarding on first launch: welcome and disclaimer, then 6 steps (program start Monday, about you, your body, activity and diet, equipment and weight jumps, goals) and a summary
+- Live starting estimate while you enter your body measurements (maintenance and daily target, as in the mockup)
+- Summary of BMR, maintenance, daily calorie target, protein, fat, carbs, fibre and steps, labelled as a starting estimate; calories and protein can be edited, and the safety floors still apply
+- Goal dates shown as a range for your target weight
+- Finish setup saves your profile, first targets, goals, first weigh-in and waist/neck measurement, and your training schedule in one step
+- Answers are saved as you go, so closing the app mid-way resumes where you left off
+- The app opens on the tabs once setup is done; onboarding never shows again
+
 ## 0.3.0 (21/12/2026)
 
 - On-device database (IndexedDB) with every table from the data model; each tap is saved immediately in its own transaction
