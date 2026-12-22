@@ -93,7 +93,7 @@ Each completed work set counts 1 for `primary_muscle`, 0.5 for each `secondary_m
 RIR: weeks 1–4 = 3–4; weeks 5–12 = 1–3; intermediate compounds 1–2, isolation 0–1; advanced block RIR 3 → 0.
 Rest: compound 120–180 s, isolation 60–90 s. Reps: compounds 5–10, accessories 8–15, arms 10–20, abs 8–20 or 20–60 s.
 Warm-up for first compound: 50 % × 8, 70 % × 5, 85 % × 2–3.
-**Exercises the user adds to a day (v0.5.2, `defaultPrescription`).** From the ranges above: compound 3 × 6–10, rest 120 s (linear progression for beginners, else double); other isolation 3 × 10–15, rest 75 s; arms (biceps, triceps, forearms) 2 × 10–15, rest 60 s; abs 3 × 10–20 reps or 20–60 s, rest 60 s. Target RIR is stored as 2; the workout uses the week's RIR. Removing an exercise warns when a muscle newly drops below its §11 band minimum or below 4 sets.
+**Exercises the user adds to a day (v0.5.2, `defaultPrescription`).** Matched to how PROGRAM.md trains similar lifts: compounds 3 × 6–10, rest 120 s; barbell compounds 3 × 5–8, rest 180 s; other leg compounds rest 150 s; isolation 3 × 10–15, rest 75 s; rear delts 3 × 15–20 and side delts 3 × 12–20, rest 60 s; arms 2 × 10–15, rest 60 s; abs 3 × 8–15 reps or 20–40 s, rest 60 s. Linear progression only for beginner compounds with external load; everything else double. Target RIR is stored as 2; the workout uses the week's RIR. Removing an exercise warns when a muscle newly drops below its §11 band minimum for the calendar week being edited.
 
 ## 13. Deload
 - Beginner: reactive only → suggest when e1RM falls on the same lift in 2 consecutive sessions, or user flags joint pain / poor sleep.

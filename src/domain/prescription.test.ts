@@ -1,10 +1,19 @@
 import { defaultPrescription, plannedVolume, removalWarnings } from './prescription';
 
+type In = Parameters<typeof defaultPrescription>[0];
 const ex = (
-  mechanic: 'compound' | 'isolation',
-  primary_muscle: Parameters<typeof defaultPrescription>[0]['primary_muscle'],
+  mechanic: In['mechanic'],
+  primary_muscle: In['primary_muscle'],
   is_time_based: 0 | 1 = 0,
-) => ({ mechanic, primary_muscle, is_time_based });
+  more: Partial<In> = {},
+): In => ({
+  mechanic,
+  primary_muscle,
+  is_time_based,
+  load: is_time_based ? 'time' : 'external',
+  equipment: 'machine',
+  ...more,
+});
 
 describe('defaults for an exercise the user adds (§12)', () => {
   it('pec_deck at beginner gives 3 × 10–15, rest 75, double', () => {
@@ -19,7 +28,7 @@ describe('defaults for an exercise the user adds (§12)', () => {
     });
   });
 
-  it('bb_bench_press at beginner gives 3 × 6–10, rest 120, linear', () => {
+  it('machine_chest_press at beginner gives 3 × 6–10, rest 120, linear', () => {
     expect(defaultPrescription(ex('compound', 'chest'), 'beginner')).toMatchObject({
       sets: 3,
       rep_min: 6,
@@ -39,17 +48,51 @@ describe('defaults for an exercise the user adds (§12)', () => {
     });
   });
 
-  it('plank (time) gives 3 × 20–60 s', () => {
+  it('plank (time) gives 3 × 20–40 s; rep abs 8–15', () => {
     expect(defaultPrescription(ex('isolation', 'abs', 1), 'beginner')).toMatchObject({
       sets: 3,
       rep_min: 20,
-      rep_max: 60,
+      rep_max: 40,
       rest_sec: 60,
       is_time_based: 1,
     });
     expect(defaultPrescription(ex('isolation', 'abs'), 'beginner')).toMatchObject({
-      rep_min: 10,
+      rep_min: 8,
+      rep_max: 15,
+    });
+    expect(defaultPrescription(ex('isolation', 'abs', 1), 'beginner').rep_max).toBe(40);
+  });
+
+  it('barbell compounds get 3 × 5–8 and 3 min rest', () => {
+    expect(
+      defaultPrescription(ex('compound', 'quads', 0, { equipment: 'barbell' }), 'beginner'),
+    ).toMatchObject({ rep_min: 5, rep_max: 8, rest_sec: 180, progression: 'linear' });
+  });
+
+  it('leg compounds on machines and dumbbells rest 150 s', () => {
+    expect(defaultPrescription(ex('compound', 'quads'), 'beginner').rest_sec).toBe(150);
+    expect(defaultPrescription(ex('compound', 'hamstrings'), 'beginner').rest_sec).toBe(150);
+  });
+
+  it('bodyweight, added-weight and assisted compounds use double progression', () => {
+    for (const load of ['bodyweight', 'added', 'assisted'] as const) {
+      expect(defaultPrescription(ex('compound', 'back', 0, { load }), 'beginner').progression).toBe(
+        'double',
+      );
+    }
+  });
+
+  it('rear delts 3 × 15–20 and side delts 3 × 12–20, rest 60', () => {
+    expect(defaultPrescription(ex('isolation', 'rear_delts'), 'beginner')).toMatchObject({
+      sets: 3,
+      rep_min: 15,
       rep_max: 20,
+      rest_sec: 60,
+    });
+    expect(defaultPrescription(ex('isolation', 'side_delts'), 'beginner')).toMatchObject({
+      rep_min: 12,
+      rep_max: 20,
+      rest_sec: 60,
     });
   });
 });
@@ -86,5 +129,37 @@ describe('warning when a removal leaves a muscle short', () => {
     expect(
       removalWarnings({ biceps: 5 }, { sets: 1, muscles: curl, times: 1 }, 'beginner'),
     ).toEqual([]);
+  });
+});
+
+describe('removal warning edges', () => {
+  const benchM = { primary: 'chest' as const, secondary: ['triceps'] as const };
+  it('warns through a secondary muscle and for two muscles at once', () => {
+    expect(
+      removalWarnings(
+        { chest: 6, triceps: 6.5 },
+        { sets: 2, muscles: benchM, times: 1 },
+        'beginner',
+      ),
+    ).toEqual([
+      { muscle: 'chest', sets: 4, band: { min: 6, max: 10 } },
+      { muscle: 'triceps', sets: 5.5, band: { min: 6, max: 10 } },
+    ]);
+  });
+  it('landing exactly on the band minimum does not warn', () => {
+    expect(removalWarnings({ chest: 9 }, { sets: 3, muscles: fly, times: 1 }, 'beginner')).toEqual(
+      [],
+    );
+  });
+  it('a day that occurs twice removes twice the sets', () => {
+    expect(removalWarnings({ chest: 10 }, { sets: 3, muscles: fly, times: 2 }, 'beginner')).toEqual(
+      [{ muscle: 'chest', sets: 4, band: { min: 6, max: 10 } }],
+    );
+  });
+  it('beginner abs follow the band (3–6), not a 4-set line', () => {
+    const abs = { primary: 'abs' as const, secondary: [] as const };
+    expect(removalWarnings({ abs: 5 }, { sets: 1.5, muscles: abs, times: 1 }, 'beginner')).toEqual(
+      [],
+    );
   });
 });
