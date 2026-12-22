@@ -29,6 +29,9 @@ export function incrementFor(
     'db_increment_kg' | 'machine_increment_kg' | 'bb_upper_increment_kg' | 'bb_lower_increment_kg'
   >,
 ): number {
+  if (ex.load === 'bodyweight' || ex.load === 'time') return 0;
+  // Weighted dips and pull-ups add a dumbbell or plate to a belt.
+  if (ex.load === 'added') return profile.db_increment_kg;
   switch (ex.equipment) {
     case 'dumbbell':
       return profile.db_increment_kg;
@@ -46,10 +49,14 @@ export function incrementFor(
 }
 
 /** Assisted machines: the weight is help, so progress means less of it. */
-export const isAssisted = (ex: Exercise) => ex.id.startsWith('assisted_');
-export const isTimed = (ex: Exercise) => ex.is_time_based === 1;
-/** Uses a load that needs a starting weight (not bodyweight or holds). */
-export const isLoaded = (ex: Exercise) => ex.equipment !== 'bodyweight' && !isTimed(ex);
+export const isAssisted = (ex: Pick<Exercise, 'load'>) => ex.load === 'assisted';
+export const isTimed = (ex: Pick<Exercise, 'load'>) => ex.load === 'time';
+/** Has a weight that progresses (external, added to bodyweight, or assisted help). */
+export const isLoaded = (ex: Pick<Exercise, 'load'>) =>
+  ex.load === 'external' || ex.load === 'added' || ex.load === 'assisted';
+/** First time needs "Find your starting weight" (added weight starts at 0 kg instead). */
+export const needsStartingFlow = (ex: Pick<Exercise, 'load'>) =>
+  ex.load === 'external' || ex.load === 'assisted';
 
 export function prescriptionOf(pe: ProgramExercise): Prescription {
   return { sets: pe.sets, repMin: pe.rep_min, repMax: pe.rep_max, targetRir: pe.target_rir };
@@ -109,17 +116,19 @@ export function planExercise(input: {
   const prescription = prescriptionOf(pe);
   const incrementKg = incrementFor(ex, profile);
   const loaded = isLoaded(ex);
-  const needsStartingWeight = loaded && !state;
+  const needsStartingWeight = needsStartingFlow(ex) && !state;
   const reps = state
     ? state.current_rep_target
     : pe.progression === 'linear'
       ? linearRepTarget(prescription)
       : prescription.repMin;
-  const weightKg = state ? state.current_weight_kg : loaded ? null : 0;
+  const weightKg = state ? state.current_weight_kg : needsStartingFlow(ex) ? null : 0;
 
   let hint: string;
   if (isTimed(ex)) hint = `Hold for ${pe.rep_min}–${pe.rep_max} s with good form.`;
   else if (!loaded) hint = `Aim for ${reps} good reps on every set.`;
+  else if (!state && ex.load === 'added')
+    hint = `Start with bodyweight only (0 kg added) and aim for ${reps} reps on every set.`;
   else if (!state) hint = 'First time on this exercise. Find your starting weight below.';
   else hint = progressionHint(state, lastSets, incrementKg, prescription, isAssisted(ex));
 
@@ -155,7 +164,9 @@ export function progressionHint(
   if (heavier) {
     return assisted
       ? `Last time you hit your reps on every set. Use ${kg(w)} of help today (${kg(incrementKg)} less).`
-      : `Last time you hit ${lastSets[0]?.reps ?? p.repMax} reps on every set. Go up to ${kg(w)} today and work back up to ${p.repMax}.`;
+      : state.mode === 'linear'
+        ? `Last time you hit ${minReps(lastSets) ?? state.current_rep_target} reps on every set. Go up to ${kg(w)} today and aim for ${state.current_rep_target} reps again.`
+        : `Last time you hit ${minReps(lastSets) ?? p.repMax} reps on every set. Go up to ${kg(w)} today and work back up to ${p.repMax}.`;
   }
   if (lighter) return `Drop to ${kg(w)} today and build the reps back up.`;
   const lowest = lastSets.reduce<{ reps: number; i: number } | null>(
@@ -167,6 +178,12 @@ export function progressionHint(
     ? `Same weight as last time. Try to get ${state.current_rep_target} reps on set ${lowest.i + 1}.`
     : `Same weight as last time: aim for ${state.current_rep_target} reps on every set.`;
 }
+
+const minReps = (sets: SetLog[]) =>
+  sets.reduce<number | null>(
+    (m, x) => (x.reps == null ? m : m == null ? x.reps : Math.min(m, x.reps)),
+    null,
+  );
 
 export type ExerciseResult = {
   exerciseId: string;
@@ -204,11 +221,22 @@ export function finishExercise(input: {
     };
   }
   const mode = planned.programExercise.progression;
+  // Progress from the weight actually lifted today (the lightest work set for loads, the most
+  // help for assisted machines), not from the stored target: going lighter is never a "hit".
+  const weights = workSets.map((s) => s.weight_kg);
+  const lifted = weights.length
+    ? isAssisted(ex)
+      ? Math.max(...weights)
+      : Math.min(...weights)
+    : null;
+  const stored = planned.state != null ? toDomainState(planned.state) : null;
   const start =
-    planned.state != null
-      ? toDomainState(planned.state)
-      : workSets[0]
-        ? initialState(planned.prescription, workSets[0].weight_kg, mode)
+    stored != null
+      ? lifted != null && lifted !== stored.weightKg
+        ? { ...stored, weightKg: lifted }
+        : stored
+      : lifted != null
+        ? initialState(planned.prescription, lifted, mode)
         : null;
   if (!start)
     return {
@@ -260,6 +288,8 @@ export function e1rmHistory(
 ): { date: string; e1rm: number }[] {
   const best = new Map<string, number>();
   for (const s of sets) {
+    // Only real work: completed, not a warm-up, not deleted (pre-filled rows never count).
+    if (s.completed !== 1 || s.is_warmup === 1 || s.deleted_at != null) continue;
     const date = dateOf(s.session_id);
     const e = s.reps != null ? e1rmEpley(s.weight_kg, s.reps) : null;
     if (!date || e == null) continue;
@@ -268,10 +298,4 @@ export function e1rmHistory(
   return [...best.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, e1rm]) => ({ date, e1rm }));
-}
-
-/** Ramp for "Find your starting weight": lightest, then one jump at a time (up to 8 steps). */
-export function startingRamp(lightestKg: number, incrementKg: number, steps = 8): number[] {
-  const inc = incrementKg > 0 ? incrementKg : 1;
-  return Array.from({ length: steps }, (_, i) => Number((lightestKg + i * inc).toFixed(2)));
 }

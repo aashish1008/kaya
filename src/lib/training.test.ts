@@ -1,14 +1,7 @@
 import type { Exercise, Profile, ProgramExercise, SetLog } from '../db/schema';
 import { localDate } from '../domain/localDate';
 import { formatElapsed, formatMinSec, adjustRest, secondsLeft, startRest } from './restTimer';
-import {
-  e1rmHistory,
-  finishExercise,
-  incrementFor,
-  planExercise,
-  sessionTotals,
-  startingRamp,
-} from './training';
+import { e1rmHistory, finishExercise, incrementFor, planExercise, sessionTotals } from './training';
 
 const profile: Profile = {
   id: 'me',
@@ -43,6 +36,7 @@ const ex = (over: Partial<Exercise>): Exercise => ({
   cues: '',
   is_custom: 0,
   is_time_based: 0,
+  load: 'external',
   ...over,
 });
 
@@ -110,7 +104,7 @@ describe('prefill', () => {
   it('bodyweight and holds never ask for a weight', () => {
     const plank = planExercise({
       programExercise: pe({ rep_min: 20, rep_max: 40 }),
-      exercise: ex({ id: 'plank', equipment: 'bodyweight', is_time_based: 1 }),
+      exercise: ex({ id: 'plank', equipment: 'bodyweight', is_time_based: 1, load: 'time' }),
       profile,
       state: undefined,
       setting: undefined,
@@ -140,7 +134,7 @@ describe('prefill', () => {
     });
     expect(p.weightKg).toBe(30);
     expect(p.hint).toBe(
-      'Last time you hit 10 reps on every set. Go up to 30 kg today and work back up to 12.',
+      'Last time you hit 10 reps on every set. Go up to 30 kg today and aim for 10 reps again.',
     );
   });
 
@@ -196,7 +190,7 @@ describe('finish', () => {
       mode: 'linear' as const,
       updated_at: 1,
     };
-    const assisted = ex({ id: 'assisted_dip', name: 'Assisted dip' });
+    const assisted = ex({ id: 'assisted_dip', name: 'Assisted dip', load: 'assisted' });
     const p = planExercise({
       programExercise: pe(),
       exercise: assisted,
@@ -257,7 +251,6 @@ describe('finish', () => {
       { date: '2026-12-14', e1rm: 33.3 },
       { date: '2026-12-21', e1rm: 34.8 },
     ]);
-    expect(startingRamp(10, 5, 4)).toEqual([10, 15, 20, 25]);
   });
 });
 
@@ -272,5 +265,96 @@ describe('rest timer (stored end time)', () => {
     expect(formatMinSec(84)).toBe('1:24');
     expect(formatElapsed((18 * 60 + 42) * 1000)).toBe('18:42');
     expect(formatElapsed(3725_000)).toBe('1:02:05');
+  });
+});
+
+describe('load types (domain review)', () => {
+  it("captain's chair and ab wheel are bodyweight: no starting weight", () => {
+    const chair = ex({
+      id: 'captains_chair_knee_raise',
+      equipment: 'machine',
+      load: 'bodyweight',
+      primary_muscle: 'abs',
+    });
+    const p = planExercise({
+      programExercise: pe(),
+      exercise: chair,
+      profile,
+      state: undefined,
+      setting: undefined,
+      lastSets: [],
+    });
+    expect(p).toMatchObject({ needsStartingWeight: false, weightKg: 0, incrementKg: 0 });
+    expect(finishExercise({ planned: p, sets: [set(0, 12)], history: [] }).nextState).toBeNull();
+  });
+
+  it('weighted dip starts at 0 kg added and steps up by the dumbbell jump', () => {
+    const wd = ex({ id: 'weighted_dip', equipment: 'bodyweight', load: 'added' });
+    const p = planExercise({
+      programExercise: pe(),
+      exercise: wd,
+      profile,
+      state: undefined,
+      setting: undefined,
+      lastSets: [],
+    });
+    expect(p).toMatchObject({ needsStartingWeight: false, weightKg: 0, incrementKg: 2.5 });
+    expect(p.hint).toContain('0 kg added');
+    const r = finishExercise({
+      planned: p,
+      sets: [set(0, 10), set(0, 10), set(0, 10)],
+      history: [],
+    });
+    expect(r.nextState?.current_weight_kg).toBe(2.5);
+  });
+
+  it('assisted machines ask for a starting setting too', () => {
+    const ad = ex({ id: 'assisted_dip', load: 'assisted' });
+    expect(
+      planExercise({
+        programExercise: pe(),
+        exercise: ad,
+        profile,
+        state: undefined,
+        setting: undefined,
+        lastSets: [],
+      }).needsStartingWeight,
+    ).toBe(true);
+  });
+
+  it('going lighter than the target is never counted as a hit', () => {
+    const state = {
+      exercise_id: 'x',
+      current_weight_kg: 40,
+      current_rep_target: 10,
+      consecutive_stalls: 0,
+      consecutive_misses: 0,
+      mode: 'linear' as const,
+      updated_at: 1,
+    };
+    const p = planExercise({
+      programExercise: pe(),
+      exercise: ex({}),
+      profile,
+      state,
+      setting: undefined,
+      lastSets: [],
+    });
+    const r = finishExercise({
+      planned: p,
+      sets: [set(35, 10), set(35, 10), set(35, 10)],
+      history: [],
+    });
+    expect(r.nextState?.current_weight_kg).toBe(40); // 35 + 5, not 40 + 5
+  });
+
+  it('the e1RM chart ignores warm-ups, unticked and deleted rows', () => {
+    const rows = [
+      set(25, 10, { session_id: 'a' }),
+      set(60, 10, { session_id: 'a', completed: 0 }),
+      set(60, 10, { session_id: 'a', is_warmup: 1 }),
+      set(60, 10, { session_id: 'a', deleted_at: 5 }),
+    ];
+    expect(e1rmHistory(rows, () => '2026-12-21')).toEqual([{ date: '2026-12-21', e1rm: 33.3 }]);
   });
 });

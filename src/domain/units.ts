@@ -22,7 +22,7 @@ export function fromCm(cm: number, unit: LengthUnit): number {
   return unit === 'cm' ? cm : round(cm / CM_PER_IN, 1);
 }
 
-/** A typed weight in `unit` → kg, to 0.1 kg (0.05 kg for loads: see toLoadKg). */
+/** A typed body weight in `unit` → kg, to 0.1 kg (gym loads: see toLoadKg). Range checks run after conversion. */
 export function toKg(value: number, unit: WeightUnit): number {
   return unit === 'kg' ? value : round(value * KG_PER_LB, 1);
 }
@@ -31,7 +31,7 @@ export function fromKg(kg: number, unit: WeightUnit): number {
   return unit === 'kg' ? kg : round(kg / KG_PER_LB, 1);
 }
 
-/** A typed gym load → kg to 0.01 (plates in lb, e.g. 45 lb → 20.41 kg). */
+/** A typed gym load → kg to 0.01 (plates in lb, e.g. 45 lb → 20.41 kg; not snapped to the kg increment). */
 export function toLoadKg(value: number, unit: WeightUnit): number {
   return unit === 'kg' ? value : round(value * KG_PER_LB, 2);
 }
