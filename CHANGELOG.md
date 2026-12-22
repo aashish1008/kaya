@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0 (22/12/2026)
+
 - Plan tab: this week Monday to Sunday with done, today, missed, moved and skipped sessions, the full-body / split switch, and sets per muscle this week
 - All workouts: every program, session, exercise, sets × reps and rest (higher levels shown as a preview)
 - Day detail: start, skip or move a session to Sunday of the same week
