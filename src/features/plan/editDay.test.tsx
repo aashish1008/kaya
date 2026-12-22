@@ -70,10 +70,10 @@ describe('Edit day', () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    const chest = row('Machine chest press');
-    expect(within(chest).getByRole('button', { name: 'Remove' })).toBeInTheDocument();
-    expect(within(chest).getByRole('button', { name: 'Move up' })).toBeDisabled();
-    expect(within(chest).getByRole('button', { name: 'Move down' })).toBeEnabled();
+    expect(row('Machine chest press')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Machine chest press' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Move Machine chest press up' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move Machine chest press down' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add exercise' })).toBeInTheDocument();
   });
@@ -82,11 +82,11 @@ describe('Edit day', () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(within(row('Machine chest press')).getByRole('button', { name: 'Remove' }));
+    await u.click(screen.getByRole('button', { name: 'Remove Machine chest press' }));
     const dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('Chest drops to 5 sets this week (aim 6–10).');
-    expect(dialog).toHaveTextContent('Front delts drops to 5.5 sets this week (aim 6–10).');
-    expect(dialog).toHaveTextContent('this week (aim 6–10). Remove anyway?');
+    expect(dialog).toHaveTextContent(/Chest: down to 5 sets this week \(aim 6\u2060–\u206010\)\./);
+    expect(dialog).toHaveTextContent(/Front delts: down to 5\.5 sets this week/);
+    expect(dialog).toHaveTextContent(/Remove anyway\?/);
     await u.click(within(dialog).getByRole('button', { name: 'Remove anyway' }));
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'Machine chest press' })).toBeNull(),
@@ -98,7 +98,7 @@ describe('Edit day', () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(within(row('Machine chest press')).getByRole('button', { name: 'Move down' }));
+    await u.click(screen.getByRole('button', { name: 'Move Machine chest press down' }));
     await waitFor(() =>
       expect(
         screen
@@ -113,16 +113,16 @@ describe('Edit day', () => {
     const u = userEvent.setup();
     renderAt('/plan/day/2026-12-15'); // Tue: Cardio + core (dead bug, side plank)
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(within(row('Dead bug')).getByRole('button', { name: 'Remove' }));
+    await u.click(screen.getByRole('button', { name: 'Remove Dead bug' }));
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Dead bug' })).toBeNull());
-    expect(within(row('Side plank')).getByRole('button', { name: 'Remove' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove Side plank' })).toBeDisabled();
   });
 
   it('Reset to suggested restores the list', async () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(within(row('Plank')).getByRole('button', { name: 'Remove' }));
+    await u.click(screen.getByRole('button', { name: 'Remove Plank' }));
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Plank' })).toBeNull());
     await u.click(screen.getByRole('button', { name: 'Reset to suggested' }));
     const dialog = await screen.findByRole('dialog');
@@ -150,10 +150,10 @@ describe('Add exercise', () => {
       (h) => h.textContent,
     );
     expect(headings[0]).toBe('Suggested');
-    expect(screen.queryByRole('button', { name: /^Machine chest press/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Barbell bench press/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Pull-up/ })).toBeNull();
-    expect(screen.getAllByRole('button', { name: /^Cable fly/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Add Machine chest press' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add Barbell bench press' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Add Pull-up/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Cable fly' }).length).toBeGreaterThan(0);
   });
 
   it('adding cable fly returns to the day with it last and Your version shown', async () => {
@@ -161,10 +161,11 @@ describe('Add exercise', () => {
     const router = renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
     await u.click(screen.getByRole('button', { name: 'Add exercise' }));
-    await u.click((await screen.findAllByRole('button', { name: /^Cable fly/ }))[0]!);
+    await u.click((await screen.findAllByRole('button', { name: 'Add Cable fly' }))[0]!);
     await waitFor(() => expect(router.state.location.pathname).toBe('/plan/day/2026-12-14'));
-    const rows = await screen.findAllByRole('button', { name: /, details$/ });
-    expect(rows.at(-1)).toHaveAccessibleName('Cable fly, details');
+    expect(router.state.location.search).toBe('?edit=1');
+    const rows = await screen.findAllByRole('group');
+    expect(rows.at(-1)).toHaveAccessibleName('Cable fly');
     expect(screen.getByText('Your version')).toBeInTheDocument();
   });
 });

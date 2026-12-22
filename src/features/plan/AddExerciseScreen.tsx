@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -25,7 +26,7 @@ export function AddExerciseScreen() {
   const [busy, setBusy] = useState(false);
   const t = today();
   const date = param && isLocalDate(param) ? (param as LocalDate) : null;
-  const back = date ? `/plan/day/${date}` : '/plan';
+  const back = date ? `/plan/day/${date}?edit=1` : '/plan';
 
   const data = useLiveQuery(async () => {
     if (!date) return null;
@@ -70,7 +71,7 @@ export function AddExerciseScreen() {
     setBusy(true);
     try {
       await addToDay(db, plan.day.id, ex, level);
-      navigate(back, { replace: true });
+      navigate(-1);
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'add_exercise' });
       setBusy(false);
@@ -83,6 +84,7 @@ export function AddExerciseScreen() {
       type="button"
       className="list-row"
       disabled={busy}
+      aria-label={`Add ${ex.name}`}
       onClick={() => void add(ex)}
     >
       <span className="list-row__main">
@@ -91,6 +93,7 @@ export function AddExerciseScreen() {
           {[ex.primary_muscle, ...ex.secondary_muscles.slice(0, 1)].map(muscleLabel).join(' · ')}
         </span>
       </span>
+      <Plus size={20} aria-hidden="true" className="list-row__value" />
     </button>
   );
 
@@ -101,7 +104,7 @@ export function AddExerciseScreen() {
           <h2 id="sec-suggested" className="list-card__title">
             Suggested
           </h2>
-          <p className="hint">For muscles this week is short of.</p>
+          <p className="muted-note">Muscles below their weekly target.</p>
           {suggested.map(pick)}
         </section>
       ) : null}

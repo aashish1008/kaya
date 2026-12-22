@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import '../pwa/pwa.css';
 import './screen.css';
 
@@ -6,35 +7,67 @@ type Props = {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Destructive actions use the quiet style, so Cancel stays the safe default. */
+  destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-/** A small bottom sheet asking to confirm one action (Cancel / confirm). */
-export function ConfirmSheet({ title, message, confirmLabel, onConfirm, onCancel }: Props) {
+/** A small modal bottom sheet asking to confirm one action (Cancel / confirm). */
+export function ConfirmSheet({
+  title,
+  message,
+  confirmLabel,
+  destructive = false,
+  onConfirm,
+  onCancel,
+}: Props) {
+  const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const root = document.getElementById('root');
+    root?.setAttribute('inert', '');
+    heading.current?.focus();
+    return () => {
+      root?.removeAttribute('inert');
+      before?.focus?.();
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onCancel]);
-  return (
+  return createPortal(
     <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onCancel()}>
-      <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <h2 id="confirm-title" className="sheet__title" ref={heading} tabIndex={-1}>
+      <section
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${id}t`}
+        aria-describedby={`${id}d`}
+      >
+        <h2 id={`${id}t`} className="sheet__title" ref={heading} tabIndex={-1}>
           {title}
         </h2>
-        <p className="confirm__text">{message}</p>
+        <p id={`${id}d`} className="confirm__text">
+          {message}
+        </p>
         <div className="bottom-actions__row">
           <button type="button" className="btn-lg btn-lg--secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" className="btn-lg btn-lg--primary" onClick={onConfirm}>
+          <button
+            type="button"
+            className={`btn-lg ${destructive ? 'btn-lg--secondary btn-lg--danger' : 'btn-lg--primary'}`}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

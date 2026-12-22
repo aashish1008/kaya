@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
@@ -28,6 +28,7 @@ import { currentWeekIndex, sundayFor } from '../../lib/weekPlan';
 import { estimateMinutes, muscleLabel, restLabel, setsReps, weightText } from './labels';
 import { loadWeek, musclesOf, plannedWeekVolume, timesInWeek } from './weekData';
 import '../../components/screen.css';
+import './plan.css';
 
 type Cardio = { kind: string; minutes: [number, number]; modes: string[] };
 
@@ -37,11 +38,15 @@ export function DayDetailScreen() {
   const navigate = useNavigate();
   const { date: param } = useParams();
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [sp, setSp] = useSearchParams();
+  const editing = sp.get('edit') === '1';
+  const setEditing = (on: boolean) => setSp(on ? { edit: '1' } : {}, { replace: true });
+  const [announce, setAnnounce] = useState('');
   const [confirm, setConfirm] = useState<null | {
     title: string;
     message: string;
     label: string;
+    destructive: boolean;
     action: () => Promise<unknown>;
   }>(null);
   const t = today();
@@ -113,20 +118,24 @@ export function DayDetailScreen() {
       week.profile.level,
     );
     const remove = () =>
-      removeFromDay(db, dayId, it.exercise.id).catch((e: unknown) => {
-        if (!(e instanceof LastExerciseError)) throw e;
-      });
+      removeFromDay(db, dayId, it.exercise.id).then(
+        () => setAnnounce(`${it.exercise.name} removed`),
+        (e: unknown) => {
+          if (!(e instanceof LastExerciseError)) throw e;
+        },
+      );
     if (!warn.length) return void run(remove);
     setConfirm({
       title: `Remove ${it.exercise.name}?`,
       message: warn
         .map(
           (w) =>
-            `${muscleLabel(w.muscle)} drops to ${Math.round(w.sets * 10) / 10} sets this week (aim ${w.band.min}–${w.band.max}).`,
+            `${muscleLabel(w.muscle)}: down to ${Math.round(w.sets * 10) / 10} sets this week (aim ${w.band.min}\u2060–\u2060${w.band.max}).`,
         )
         .join(' ')
         .concat(' Remove anyway?'),
       label: 'Remove anyway',
+      destructive: true,
       action: remove,
     });
   };
@@ -226,70 +235,102 @@ export function DayDetailScreen() {
       }
     >
       {day.status === 'done' ? <p className="hint">Done. Nice work.</p> : null}
-      <div className="chip-row">
-        {plan.custom ? <span className="tag">Your version</span> : null}
-        {!editing ? (
-          <button
-            type="button"
-            className="pill"
-            disabled={inProgressHere}
-            onClick={() => setEditing(true)}
-          >
-            Edit day
-          </button>
-        ) : plan.custom ? (
-          <button
-            type="button"
-            className="pill"
-            disabled={busy}
-            onClick={() =>
-              setConfirm({
-                title: 'Reset to suggested',
-                message: 'Go back to the suggested exercises for this day?',
-                label: 'Reset',
-                action: () => resetDay(db, dayId),
-              })
-            }
-          >
-            Reset to suggested
-          </button>
-        ) : null}
-      </div>
-      {inProgressHere ? <p className="hint">Finish today's workout first.</p> : null}
+      {plan.custom || !editing ? (
+        <div className="chip-row">
+          {plan.custom ? <span className="tag tag--accent">Your version</span> : null}
+          {!editing ? (
+            <button
+              type="button"
+              className="btn-sm"
+              disabled={inProgressHere}
+              aria-describedby={inProgressHere ? 'edit-locked' : undefined}
+              onClick={() => setEditing(true)}
+            >
+              Edit day
+            </button>
+          ) : plan.custom ? (
+            <button
+              type="button"
+              className="btn-sm"
+              disabled={busy}
+              onClick={() =>
+                setConfirm({
+                  title: 'Reset to suggested',
+                  message: 'Go back to the suggested exercises for this day?',
+                  label: 'Reset',
+                  destructive: true,
+                  action: () => resetDay(db, dayId),
+                })
+              }
+            >
+              Reset to suggested
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {inProgressHere ? (
+        <p id="edit-locked" className="hint">
+          Finish today's workout first.
+        </p>
+      ) : null}
+      {editing ? (
+        <p className="muted-note">Changes apply to every {plan.day.name} in your plan.</p>
+      ) : null}
+      <p className="visually-hidden" aria-live="polite">
+        {announce}
+      </p>
       {editing ? (
         <section className="list-card" aria-label="Exercises">
           {plan.items.map((it, i) => (
-            <div key={it.pe.id} className="edit-row" role="group" aria-label={it.exercise.name}>
-              <span className="edit-row__main">
-                <span className="edit-row__title">{it.exercise.name}</span>
-                <span className="edit-row__sub">{setsReps(it.pe)}</span>
-              </span>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Move up"
-                disabled={busy || i === 0}
-                onClick={() => void run(() => moveInDay(db, dayId, it.exercise.id, -1))}
-              >
-                <ChevronUp size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label="Move down"
-                disabled={busy || i === plan.items.length - 1}
-                onClick={() => void run(() => moveInDay(db, dayId, it.exercise.id, 1))}
-              >
-                <ChevronDown size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="text-btn"
-                disabled={busy || plan.items.length === 1}
-                onClick={() => askRemove(it)}
-              >
-                Remove
-              </button>
+            <div key={it.pe.id} style={{ display: 'contents' }}>
+              {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
+              <div className="edit-row" role="group" aria-label={it.exercise.name}>
+                <span className="edit-row__main">
+                  <span className="edit-row__title">{it.exercise.name}</span>
+                  <span className="edit-row__sub">{setsReps(it.pe)}</span>
+                </span>
+                <span className="edit-row__actions">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Move ${it.exercise.name} up`}
+                    disabled={busy || i === 0}
+                    onClick={() =>
+                      void run(async () => {
+                        await moveInDay(db, dayId, it.exercise.id, -1);
+                        setAnnounce(`${it.exercise.name} moved to ${i} of ${plan.items.length}`);
+                      })
+                    }
+                  >
+                    <ChevronUp size={20} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Move ${it.exercise.name} down`}
+                    disabled={busy || i === plan.items.length - 1}
+                    onClick={() =>
+                      void run(async () => {
+                        await moveInDay(db, dayId, it.exercise.id, 1);
+                        setAnnounce(
+                          `${it.exercise.name} moved to ${i + 2} of ${plan.items.length}`,
+                        );
+                      })
+                    }
+                  >
+                    <ChevronDown size={20} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    aria-label={`Remove ${it.exercise.name}`}
+                    disabled={busy || plan.items.length === 1}
+                    onClick={() => askRemove(it)}
+                  >
+                    Remove
+                  </button>
+                </span>
+              </div>
             </div>
           ))}
         </section>
@@ -314,6 +355,7 @@ export function DayDetailScreen() {
           title={confirm.title}
           message={confirm.message}
           confirmLabel={confirm.label}
+          destructive={confirm.destructive}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             const c = confirm;
@@ -322,13 +364,13 @@ export function DayDetailScreen() {
           }}
         />
       ) : null}
-      {cardio ? (
+      {cardio && !editing ? (
         <p className="hint">
           Cardio: {cardio.modes.join(' or ')} for {cardio.minutes[0]}–{cardio.minutes[1]} min at an
           easy pace, then the core work above.
         </p>
       ) : null}
-      {sunday && day.status !== 'done' ? (
+      {sunday && day.status !== 'done' && !editing ? (
         <p className="hint">
           Gym closed or plans that day? Move this to Sunday {formatShortDate(sunday).slice(0, 5)}{' '}
           and the week stays complete.
