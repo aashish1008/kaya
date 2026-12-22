@@ -156,6 +156,9 @@ export function applyPose(man: Man, pose: Pose, grip: Grip = 'closed'): Contacts
     if (grip === 'closed') curlFingers(man, side, forearm, palm);
     const w = hand.getWorldPosition(new THREE.Vector3());
     contacts[`hand_${side}`] = [w.x, w.y, w.z];
+    const knuckle = man.bones[`middle_01_${side}`]?.getWorldPosition(new THREE.Vector3()) ?? w;
+    const g = w.clone().lerp(knuckle, 0.75).addScaledVector(palm, 0.02);
+    contacts[`grip_${side}`] = [g.x, g.y, g.z];
 
     // Leg: hip → knee → ankle on the foot target.
     const thigh = bone(`thigh_${side}`);
@@ -173,7 +176,13 @@ export function applyPose(man: Man, pose: Pose, grip: Grip = 'closed'): Contacts
     aimBone(foot, bone(`ball_${side}`), toes.normalize().add(new THREE.Vector3(0, -0.35, 0)));
     const f = foot.getWorldPosition(new THREE.Vector3());
     contacts[`foot_${side}`] = [f.x, f.y, f.z];
+    const kn = calf.getWorldPosition(new THREE.Vector3());
+    contacts[`knee_${side}`] = [kn.x, kn.y, kn.z];
+    const sp = upper.getWorldPosition(new THREE.Vector3());
+    contacts[`shoulder_${side}`] = [sp.x, sp.y, sp.z];
   }
+  const hp = bone('pelvis').getWorldPosition(new THREE.Vector3());
+  contacts.hip = [hp.x, hp.y, hp.z];
   return contacts;
 }
 

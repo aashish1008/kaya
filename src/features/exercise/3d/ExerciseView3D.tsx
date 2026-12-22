@@ -84,8 +84,7 @@ export default function ExerciseView3D({ exerciseId, name, primary, secondary }:
         : null;
     io?.observe(box);
     const grip =
-      motion.grip ??
-      (motion.equipment === 'none' || motion.equipment === 'mat' ? 'open' : 'closed');
+      motion.grip ?? (motion.equipment.every((e) => e.kind === 'mat') ? 'open' : 'closed');
 
     loadMan()
       .then((m) => {

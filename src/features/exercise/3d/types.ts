@@ -31,57 +31,63 @@ export type Pose = {
 
 export type Grip = 'open' | 'closed';
 
-/** Pieces of equipment the scene can build (src/features/exercise/3d/equipment). */
-export type EquipmentId =
-  | 'none'
-  | 'mat'
-  | 'bench_flat'
-  | 'bench_incline'
-  | 'bench_decline'
-  | 'bench_upright'
-  | 'barbell'
-  | 'barbell_rack'
-  | 'barbell_floor'
-  | 'ez_bar'
-  | 'dumbbells'
-  | 'dumbbell_one'
-  | 'smith'
-  | 'cable_low'
-  | 'cable_high'
-  | 'cable_mid'
-  | 'cable_rope_high'
-  | 'cable_rope_face'
-  | 'cable_crossover'
-  | 'lat_pulldown'
-  | 'seated_row'
-  | 'pec_deck'
-  | 'rear_delt_deck'
-  | 'chest_press'
-  | 'incline_press_machine'
-  | 'shoulder_press_machine'
-  | 'leg_press'
-  | 'leg_extension'
-  | 'leg_curl'
-  | 'calf_raise'
-  | 'chest_supported_row'
-  | 'pullup_bar'
-  | 'dip_bars'
-  | 'assisted_machine'
-  | 'captains_chair'
-  | 'ab_wheel'
-  | 'box';
+/** One piece of equipment (src/features/exercise/3d/equipment). Moving parts follow the body. */
+export type EquipmentSpec =
+  | { kind: 'mat' }
+  /** Bench: back-pad angle in degrees (0 flat, 30–45 incline, 80 upright); seat front edge at `z`. */
+  | { kind: 'bench'; angle: number; z?: number }
+  /** Rack uprights with safety pins at `pins` metres and J-hooks at `hooks`. */
+  | { kind: 'rack'; z: number; pins: number; hooks: number }
+  | { kind: 'barbell'; ez?: boolean }
+  /** Dumbbells in both hands, one hand, or one held at the chest in both hands (goblet). */
+  | { kind: 'dumbbells'; hold: 'both' | 'l' | 'r' | 'goblet' }
+  | { kind: 'smith' }
+  /** Cable tower with a pulley at `pulley`; the attachment follows the hands. */
+  | {
+      kind: 'cable';
+      pulley: V3;
+      attach: 'rope' | 'bar' | 'handle' | 'vbar';
+      hand: 'both' | 'l' | 'r';
+    }
+  | { kind: 'pec_deck'; reverse?: boolean }
+  /** Seated press machine: back angle 0 (chest press), 30 (incline), 80 (shoulder press). */
+  | { kind: 'press_machine'; angle: number }
+  | { kind: 'lat_pulldown' }
+  | { kind: 'seated_row' }
+  | { kind: 'chest_row' }
+  | { kind: 'leg_press' }
+  | { kind: 'leg_extension' }
+  | { kind: 'leg_curl' }
+  | { kind: 'calf_raise' }
+  | { kind: 'pullup_bar'; assisted?: boolean }
+  | { kind: 'dip_bars'; assisted?: boolean }
+  | { kind: 'captains_chair' }
+  | { kind: 'ab_wheel' };
 
 /** One exercise's animation: start and finish positions, held or repeated, and how to frame it. */
 export type Motion3D = {
-  equipment: EquipmentId;
+  equipment: EquipmentSpec[];
   camera: CameraSpec;
   start: Pose;
   finish: Pose;
   /** Holds (planks): no rep, the finish position is shown still. */
   hold?: boolean;
-  /** Hands close around a bar or handle (default closed when equipment is not 'none'/'mat'). */
+  /** Hands close around a bar or handle (default: closed unless the list is empty or a mat). */
   grip?: Grip;
 };
 
-/** Where the hands and feet ended up this frame (equipment follows them). */
-export type Contacts = Record<'hand_l' | 'hand_r' | 'foot_l' | 'foot_r', [number, number, number]>;
+/** Where the body ended up this frame (equipment follows it): wrists, ankles, knees, shoulders, hips. */
+export type ContactName =
+  | 'hand_l'
+  | 'hand_r'
+  /** Centre of the palm: where a bar or handle sits. */
+  | 'grip_l'
+  | 'grip_r'
+  | 'foot_l'
+  | 'foot_r'
+  | 'knee_l'
+  | 'knee_r'
+  | 'shoulder_l'
+  | 'shoulder_r'
+  | 'hip';
+export type Contacts = Record<ContactName, [number, number, number]>;

@@ -17,7 +17,7 @@ const { default: ExerciseView3D } = await import('./ExerciseView3D');
 const { createStage } = await import('./scene');
 
 const standing: Motion3D = {
-  equipment: 'none',
+  equipment: [],
   camera: { yaw: 25, height: 1.3, dist: 3.6, target: [0, 1, 0] },
   start: {
     hip: [0, 0.96, 0],
