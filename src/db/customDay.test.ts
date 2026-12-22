@@ -1,6 +1,20 @@
 import { exportAll, exportToJson, importAll, parseImport } from './backup/exportImport';
 import { SCHEMA_VERSION } from './db';
-import { getSessionMinutes, setSessionMinutes } from './repos/plan';
+import exercisesJson from '../../data/exercises.json';
+import foodsJson from '../../data/foods.json';
+import programsJson from '../../data/programs.json';
+import {
+  addToDay,
+  alwaysUse,
+  getSessionMinutes,
+  LastExerciseError,
+  loadDayPlan,
+  moveInDay,
+  removeFromDay,
+  resetDay,
+  setSessionMinutes,
+  startCustomDay,
+} from './repos/plan';
 import { programDayCustomSchema } from './schema';
 import { seedDatabase } from './seed';
 import { setupTestDb } from './testing';
@@ -62,5 +76,112 @@ describe('custom days storage (v0.5.2)', () => {
     await importAll(db, parsed.value);
     expect(await db.program_day_custom.count()).toBe(0);
     expect(await getSessionMinutes(db)).toBe(60);
+  });
+});
+
+describe('customised days in the data layer', () => {
+  const ids = async (db: ReturnType<typeof getDb>, day: string) =>
+    (await loadDayPlan(db, day))?.items.map((i) => i.exercise.id);
+
+  it('a custom day replaces seeded rows in loadDayPlan', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    await startCustomDay(db, 'fb_a');
+    await removeFromDay(db, 'fb_a', 'plank');
+    const plan = await loadDayPlan(db, 'fb_a');
+    expect(plan?.custom).toBe(true);
+    expect(plan?.items.map((i) => i.exercise.id)).not.toContain('plank');
+    expect(plan?.items[0]?.pe).toMatchObject({
+      id: 'fb_a#machine_chest_press',
+      program_day_id: 'fb_a',
+      order_idx: 0,
+      exercise_id: 'machine_chest_press',
+    });
+    expect((await loadDayPlan(db, 'fb_b'))?.custom).toBe(false);
+  });
+
+  it('removing the last exercise throws LastExerciseError', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const all = (await ids(db, 'cardio_core')) ?? [];
+    await startCustomDay(db, 'cardio_core');
+    for (const id of all.slice(1)) await removeFromDay(db, 'cardio_core', id);
+    await expect(removeFromDay(db, 'cardio_core', all[0]!)).rejects.toBeInstanceOf(
+      LastExerciseError,
+    );
+  });
+
+  it('addToDay appends with defaults and ignores a duplicate', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const fly = (await db.exercise.get('cable_fly'))!;
+    await addToDay(db, 'fb_a', fly, 'beginner');
+    await addToDay(db, 'fb_a', fly, 'beginner');
+    const plan = await loadDayPlan(db, 'fb_a');
+    expect(plan?.items.filter((i) => i.exercise.id === 'cable_fly')).toHaveLength(1);
+    expect(plan?.items.at(-1)?.pe).toMatchObject({ sets: 3, rep_min: 10, rep_max: 15 });
+  });
+
+  it('moveInDay swaps neighbours and clamps at the ends', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const before = (await ids(db, 'fb_a'))!;
+    await moveInDay(db, 'fb_a', before[1]!, -1);
+    expect((await ids(db, 'fb_a'))!.slice(0, 2)).toEqual([before[1], before[0]]);
+    await moveInDay(db, 'fb_a', before[1]!, -1); // already first
+    expect((await ids(db, 'fb_a'))![0]).toBe(before[1]);
+  });
+
+  it('resetDay restores the seeded list', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const seeded = await ids(db, 'fb_a');
+    await startCustomDay(db, 'fb_a');
+    await removeFromDay(db, 'fb_a', 'plank');
+    await resetDay(db, 'fb_a');
+    expect(await ids(db, 'fb_a')).toEqual(seeded);
+    expect((await loadDayPlan(db, 'fb_a'))?.custom).toBe(false);
+  });
+
+  it('re-seeding leaves program_day_custom untouched', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    await startCustomDay(db, 'fb_a');
+    await removeFromDay(db, 'fb_a', 'plank');
+    const row = await db.program_day_custom.get('fb_a');
+    const bumped = { ...programsJson, version: programsJson.version + 1 };
+    await seedDatabase(db, { exercises: exercisesJson, programs: bumped, foods: foodsJson });
+    expect(await db.program_day_custom.get('fb_a')).toEqual(row);
+  });
+
+  it('alwaysUse on a custom item swaps it in the list', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    await startCustomDay(db, 'fb_a');
+    await alwaysUse(db, 'fb_a#machine_chest_press', 'db_bench_press');
+    const plan = await loadDayPlan(db, 'fb_a');
+    expect(plan?.items[0]?.exercise.id).toBe('db_bench_press');
+    expect(plan?.items[0]?.pe.id).toBe('fb_a#db_bench_press');
+  });
+
+  it('set_log rows for a removed exercise remain in history', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    await db.set_log.put({
+      id: 's1',
+      session_id: 'x',
+      exercise_id: 'plank',
+      set_idx: 0,
+      is_warmup: 0,
+      weight_kg: 0,
+      reps: null,
+      seconds: 40,
+      rir: null,
+      completed: 1,
+      completed_at: 1,
+    } as never);
+    await startCustomDay(db, 'fb_a');
+    await removeFromDay(db, 'fb_a', 'plank');
+    expect(await db.set_log.get('s1')).toBeDefined();
   });
 });

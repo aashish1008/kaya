@@ -4,6 +4,7 @@ import { METRIC, type UnitPrefs } from '../../domain/units';
 import type { RestTimer } from '../../lib/restTimer';
 import { newId, type KayaDB } from '../db';
 import type {
+  CustomItem,
   Exercise,
   ExerciseSetting,
   ExerciseStateRow,
@@ -12,6 +13,8 @@ import type {
   ScheduleOverride,
   SetLog,
 } from '../schema';
+import { defaultPrescription } from '../../domain/prescription';
+import type { Level } from '../../domain/progression';
 import { alive, putRow } from './base';
 import { getMeta, setMeta } from './meta';
 
@@ -85,24 +88,139 @@ export async function clearOverride(db: KayaDB, date: LocalDate): Promise<void> 
 export type DayPlan = {
   day: ProgramDay;
   items: { pe: ProgramExercise; exercise: Exercise; swappedFrom: string | null }[];
+  /** True when the user has their own version of this day (program_day_custom). */
+  custom: boolean;
 };
 
-export async function loadDayPlan(db: KayaDB, programDayId: string): Promise<DayPlan | null> {
-  const day = await db.program_day.get(programDayId);
-  if (!day) return null;
+/** Plan row id for an item of a customised day (stable while the exercise stays in the day). */
+export const customPeId = (programDayId: string, exerciseId: string) =>
+  `${programDayId}#${exerciseId}`;
+
+const isCustomPeId = (id: string) => id.includes('#');
+
+export class LastExerciseError extends Error {
+  constructor() {
+    super('A day needs at least one exercise.');
+    this.name = 'LastExerciseError';
+  }
+}
+
+async function seededItems(db: KayaDB, programDayId: string) {
   const pes = (
     await db.program_exercise.where('program_day_id').equals(programDayId).toArray()
   ).sort((a, b) => a.order_idx - b.order_idx);
   const overrides = await db.program_exercise_override.bulkGet(pes.map((p) => p.id));
-  const exerciseIds = pes.map((p, i) => overrides[i]?.exercise_id ?? p.exercise_id);
-  const exercises = await db.exercise.bulkGet(exerciseIds);
-  const items = pes.flatMap((pe, i) => {
+  return pes.map((pe, i) => ({ pe, override: overrides[i] }));
+}
+
+export async function loadDayPlan(db: KayaDB, programDayId: string): Promise<DayPlan | null> {
+  const day = await db.program_day.get(programDayId);
+  if (!day) return null;
+  const custom = await db.program_day_custom.get(programDayId);
+  if (custom) {
+    const exercises = await db.exercise.bulkGet(custom.items.map((c) => c.exercise_id));
+    const items = custom.items.flatMap((c, i) => {
+      const exercise = exercises[i];
+      if (!exercise) return [];
+      const pe: ProgramExercise = {
+        ...c,
+        id: customPeId(programDayId, c.exercise_id),
+        program_day_id: programDayId,
+        order_idx: i,
+      };
+      return [{ pe, exercise, swappedFrom: null }];
+    });
+    return { day, items, custom: true };
+  }
+  const seeded = await seededItems(db, programDayId);
+  const exercises = await db.exercise.bulkGet(
+    seeded.map((s) => s.override?.exercise_id ?? s.pe.exercise_id),
+  );
+  const items = seeded.flatMap(({ pe, override }, i) => {
     const exercise = exercises[i];
     if (!exercise) return [];
-    const swapped = overrides[i] ? pe.exercise_id : null;
-    return [{ pe, exercise, swappedFrom: swapped }];
+    return [{ pe, exercise, swappedFrom: override ? pe.exercise_id : null }];
   });
-  return { day, items };
+  return { day, items, custom: false };
+}
+
+// ---- The user's own version of a day (v0.5.2) ------------------------------------------
+
+function itemOf(pe: ProgramExercise, exerciseId: string): CustomItem {
+  return {
+    exercise_id: exerciseId,
+    sets: pe.sets,
+    rep_min: pe.rep_min,
+    rep_max: pe.rep_max,
+    target_rir: pe.target_rir,
+    rest_sec: pe.rest_sec,
+    progression: pe.progression,
+    is_time_based: pe.is_time_based,
+  };
+}
+
+async function saveCustom(db: KayaDB, programDayId: string, items: CustomItem[]) {
+  await putRow(db, 'program_day_custom', {
+    program_day_id: programDayId,
+    items,
+    updated_at: nowMs(),
+  });
+}
+
+/** The day's custom list, starting it from the current suggested list (swaps applied). */
+export async function startCustomDay(db: KayaDB, programDayId: string): Promise<CustomItem[]> {
+  const existing = await db.program_day_custom.get(programDayId);
+  if (existing) return existing.items;
+  const items = (await seededItems(db, programDayId)).map(({ pe, override }) =>
+    itemOf(pe, override?.exercise_id ?? pe.exercise_id),
+  );
+  await saveCustom(db, programDayId, items);
+  return items;
+}
+
+export async function removeFromDay(
+  db: KayaDB,
+  programDayId: string,
+  exerciseId: string,
+): Promise<void> {
+  const items = await startCustomDay(db, programDayId);
+  const next = items.filter((i) => i.exercise_id !== exerciseId);
+  if (next.length === items.length) return;
+  if (next.length === 0) throw new LastExerciseError();
+  await saveCustom(db, programDayId, next);
+}
+
+export async function addToDay(
+  db: KayaDB,
+  programDayId: string,
+  exercise: Exercise,
+  level: Level,
+): Promise<void> {
+  const items = await startCustomDay(db, programDayId);
+  if (items.some((i) => i.exercise_id === exercise.id)) return;
+  await saveCustom(db, programDayId, [
+    ...items,
+    { exercise_id: exercise.id, ...defaultPrescription(exercise, level) },
+  ]);
+}
+
+export async function moveInDay(
+  db: KayaDB,
+  programDayId: string,
+  exerciseId: string,
+  dir: -1 | 1,
+): Promise<void> {
+  const items = [...(await startCustomDay(db, programDayId))];
+  const i = items.findIndex((x) => x.exercise_id === exerciseId);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= items.length) return;
+  [items[i], items[j]] = [items[j]!, items[i]!];
+  await saveCustom(db, programDayId, items);
+}
+
+/** Back to the suggested day. */
+export async function resetDay(db: KayaDB, programDayId: string): Promise<void> {
+  await db.program_day_custom.delete(programDayId);
 }
 
 export async function alwaysUse(
@@ -110,6 +228,17 @@ export async function alwaysUse(
   programExerciseId: string,
   exerciseId: string,
 ): Promise<void> {
+  if (isCustomPeId(programExerciseId)) {
+    const [dayId, fromId] = programExerciseId.split('#') as [string, string];
+    const items = await startCustomDay(db, dayId);
+    if (items.some((i) => i.exercise_id === exerciseId)) return;
+    await saveCustom(
+      db,
+      dayId,
+      items.map((i) => (i.exercise_id === fromId ? { ...i, exercise_id: exerciseId } : i)),
+    );
+    return;
+  }
   const pe = await db.program_exercise.get(programExerciseId);
   if (pe?.exercise_id === exerciseId) {
     await db.program_exercise_override.delete(programExerciseId);
