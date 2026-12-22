@@ -3,6 +3,7 @@ import type { Food } from '../../db/schema';
 const SOURCE: Record<Food['source'], string> = {
   IFCT2017: 'IFCT',
   NVIF: 'NVIF',
+  INDB: 'INDB',
   USDA: 'USDA',
   LABEL: 'label',
   USER: 'your food',
@@ -10,6 +11,7 @@ const SOURCE: Record<Food['source'], string> = {
 const SOURCE_LONG: Record<Food['source'], string> = {
   IFCT2017: 'IFCT 2017',
   NVIF: 'Nutritive Value of Indian Foods',
+  INDB: 'Indian Nutrient Databank (recipe estimate)',
   USDA: 'USDA FoodData Central',
   LABEL: 'product label',
   USER: 'your own food',
