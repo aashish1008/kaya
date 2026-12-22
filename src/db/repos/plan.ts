@@ -1,5 +1,5 @@
 import { nowMs } from '../../lib/clock';
-import type { LocalDate } from '../../domain/localDate';
+import { daysBetween, isoWeekday, startOfWeekMonday, type LocalDate } from '../../domain/localDate';
 import { METRIC, type UnitPrefs } from '../../domain/units';
 import type { RestTimer } from '../../lib/restTimer';
 import { newId, type KayaDB } from '../db';
@@ -38,6 +38,16 @@ export async function moveSession(
   programDayId: string,
   toDate: LocalDate,
 ): Promise<ScheduleOverride> {
+  // RELIABILITY §1: only to the Sunday of the same week, later than the original day.
+  const offset = daysBetween(date, toDate);
+  if (
+    isoWeekday(toDate) !== 7 ||
+    offset < 1 ||
+    offset > 6 ||
+    startOfWeekMonday(date) !== startOfWeekMonday(toDate)
+  ) {
+    throw new Error('A session can only move to the Sunday of the same week');
+  }
   const existing = await db.schedule_override.where('date').equals(date).first();
   return putRow(db, 'schedule_override', {
     id: existing?.id ?? newId(),

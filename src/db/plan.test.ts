@@ -29,6 +29,12 @@ describe('moves and skips', () => {
     const list = await overridesBetween(db, d('2026-12-21'), d('2026-12-27'));
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ kind: 'skipped', to_date: null });
+    await expect(moveSession(db, d('2026-12-25'), 'x', d('2026-12-26'))).rejects.toThrow(
+      'Sunday of the same week',
+    );
+    await expect(moveSession(db, d('2026-12-25'), 'x', d('2027-01-03'))).rejects.toThrow(
+      'Sunday of the same week',
+    );
     await clearOverride(db, d('2026-12-25'));
     expect(await overridesBetween(db, d('2026-12-21'), d('2026-12-27'))).toEqual([]);
   });
