@@ -9,6 +9,7 @@
 - Copy yesterday's meal, and save any meal to My meals to add it again with one tap
 - Create food (per 100 g or per serving) with a check that the calories match the protein, carbs and fat; Quick add for calories and macros only
 - Meals under 20 g protein get a gentle note; foods whose values are still being checked say so
+- 164 foods (was 32): dals, grains and flours raw and cooked, rotis and breads, home dishes (dal tadka, sambar, rajma, chole, palak paneer, chicken curry, biryani, poha, upma…), protein foods, vegetables, fruits, snacks, sweets and drinks, each with its source (IFCT 2017, Indian Nutrient Databank, USDA or label), Hindi and regional search names, and household units
 
 ## 0.5.2 (22/12/2026)
 
