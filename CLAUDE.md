@@ -28,7 +28,7 @@ Personal app for one user (me): follow a beginner → intermediate → advanced 
 - `src/domain/` = pure TypeScript maths (no React, no DOM, no Dexie). 100 % unit tested.
 - `src/lib/clock.ts` is the only place allowed to read the current time (ESLint rule bans `new Date()` / `Date.now()` elsewhere). Never hard-code a date, year or week number.
 - `src/db/` = Dexie schema, migrations, seed, repositories. `src/features/<area>/` = screens.
-- Metric only (kg, cm, kcal, g). Display DD/MM/YYYY, weekday names, 24-hour time. Store local `YYYY-MM-DD` dates and epoch ms + IANA zone.
+- Metric storage and display (kg, cm, kcal, g). Inches and pounds are accepted as **input only** (a unit switch on the field converts as you type); nothing is stored or shown in imperial. Display DD/MM/YYYY, weekday names, 24-hour time. Store local `YYYY-MM-DD` dates and epoch ms + IANA zone.
 - Every user action is written to IndexedDB immediately (one transaction); an in-progress workout must survive the app being closed or the phone locking.
 - Every food has `source` and `verified`; never present unverified values as exact.
 - No emoji in UI. Touch targets ≥ 44 px, input font ≥ 16 px, safe-area insets respected.
