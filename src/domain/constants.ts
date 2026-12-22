@@ -149,3 +149,17 @@ export const ATWATER_TOLERANCE = 0.12;
 
 /** Standard meals, in the order the day shows them. */
 export const STANDARD_MEALS = ['breakfast', 'lunch', 'snack', 'dinner'] as const;
+
+// ---- Body tracking (ALGORITHMS §19) --------------------------------------------------------
+
+/** RELIABILITY: a weigh-in more than 3 % away from the trend asks before saving. */
+export const WEIGH_IN_OUTLIER_PCT = 3;
+/**
+ * † Tape: each site is measured twice and averaged (RESEARCH "measure each twice"); readings
+ * more than 2 cm apart ask for a third look (BUILD_PLAN Phase 6).
+ */
+export const REMEASURE_GAP_CM = 2;
+/** Progress ranges in days back from today (4 W = 28 days including today). */
+export const PROGRESS_RANGE_DAYS = { '4w': 28, '12w': 84 } as const;
+/** Strength tab: how many of the most-logged lifts to offer. */
+export const STRENGTH_TOP_LIFTS = 4;

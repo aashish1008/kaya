@@ -135,6 +135,20 @@ grams = round1(unit.g * qty)
 ```
 **Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Favourites and recent foods −1. Ties keep database order. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
 
+## 19. Body tracking (v0.7.0, `src/domain/body.ts`)
+```ts
+// Weigh-in outlier (RELIABILITY): ask "Is 87.2 kg right?" when |w − trend| / trend > 3 %.
+//   No trend yet (first weigh-in) → no question.
+// Tape: each site measured twice; value = round1((a + b) / 2); if |a − b| > 2 cm †, ask for a
+//   third look (the user can still save). One reading alone is used as is.
+// Grid: latest value of each site and its change since the first measurement of that site.
+// Body fat series: §8 for every measurement with waist and neck (height from the profile).
+// Ranges: 4 W = last 28 days incl. today, 12 W = 84 days, All = everything.
+// Strength: best Epley e1RM per day (§10, reps ≤ 12); lifts offered = the 4 compound,
+//   externally loaded lifts with the most logged sessions (ties: database order).
+// Charts: raw points dotted, EWMA trend line (§4), goal line; at most 365 points (downsample).
+```
+
 ## Implementation decisions (Phase 1, 21/12/2026)
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.
 
