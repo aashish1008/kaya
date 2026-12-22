@@ -4,7 +4,7 @@ import './ScreenHeader.css';
 type Props = {
   title: string;
   /** Small muted line above the title (date, week, etc.). */
-  eyebrow?: string;
+  eyebrow?: string | undefined;
   /** Right-hand action (button or chip). */
   action?: ReactNode;
 };
