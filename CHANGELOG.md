@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0 (22/12/2026)
+
 - Food tab: today's calories against your target with what's left (never red when over), protein, carbs, fat and fibre bars, and your meals (Breakfast, Lunch, Snack, Dinner, plus your own); look back at earlier days
 - Add food: fuzzy search that forgives typos ("panner" finds paneer), Recent and Favourites, and My meals
 - Portion: pick the amount with − and +, in grams or household units (katori, piece, cube, tsp…), raw or cooked where both exist, and see the macros and protein per 100 kcal before adding
