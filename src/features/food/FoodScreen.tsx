@@ -17,6 +17,7 @@ import { logDiagnostic } from '../../db/repos/meta';
 import { targetsOn } from '../../db/repos/profile';
 import type { FoodLog } from '../../db/schema';
 import { addDays, formatDisplayDate } from '../../domain/localDate';
+import { weekdayLong } from './foodNav';
 import { isLowProteinMeal, mealsOfDay, sumNutrients } from '../../domain/nutrition';
 import { MEAL_PROTEIN_MIN_G } from '../../domain/constants';
 import { today } from '../../lib/clock';
@@ -125,11 +126,13 @@ export function FoodScreen() {
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
-          {!isToday ? (
-            <button type="button" className="text-btn" onClick={() => go(t)}>
-              Back to today
+          {isToday ? (
+            <span className="food-daypick__label">Today</span>
+          ) : (
+            <button type="button" className="text-btn food-daypick__label" onClick={() => go(t)}>
+              {date === addDays(t, -1) ? 'Yesterday' : weekdayLong(date)} · back to today
             </button>
-          ) : null}
+          )}
           <button
             type="button"
             className="icon-btn"
@@ -191,7 +194,11 @@ export function FoodScreen() {
           const yesterdayHas = yesterday.some((r) => r.meal === m.meal);
           const hasFoods = m.items.some((r) => r.food_id);
           return (
-            <section key={m.meal} className="list-card food-meal" aria-label={label}>
+            <section
+              key={m.meal}
+              className={`list-card food-meal${m.items.length ? '' : ' food-meal--empty'}`}
+              aria-label={label}
+            >
               <div className="food-meal__head">
                 <h2 className="food-meal__title">{label}</h2>
                 <span className="food-meal__total">
@@ -222,8 +229,7 @@ export function FoodScreen() {
               ))}
               {isLowProteinMeal(m.totals) ? (
                 <p className="food-meal__note">
-                  Under {MEAL_PROTEIN_MIN_G} g protein. Adding some (curd, paneer, eggs, dal) helps
-                  you reach your target.
+                  Under {MEAL_PROTEIN_MIN_G} g protein. Curd, paneer, eggs or dal would help.
                 </p>
               ) : null}
               <div className="food-meal__actions">

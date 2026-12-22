@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
 import { STANDARD_MEALS } from '../../domain/constants';
-import { isLocalDate, type LocalDate } from '../../domain/localDate';
+import { isLocalDate, isoWeekday, type LocalDate } from '../../domain/localDate';
 import { mealForHour } from '../../domain/nutrition';
 import { formatTime, nowMs, timeZone, today } from '../../lib/clock';
 
@@ -35,3 +35,7 @@ const n0 = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 /** 1,545 (grouping as in the mockups). */
 export const kcalText = (n: number) => n0.format(Math.round(n));
 export const gText = (n: number) => `${Math.round(n * 10) / 10} g`;
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** "Monday" for a local date. */
+export const weekdayLong = (d: LocalDate) => WEEKDAYS[isoWeekday(d) - 1] ?? '';

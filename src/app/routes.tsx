@@ -38,6 +38,7 @@ export const routes: RouteObject[] = [
       { path: 'food/portion/:id', element: <PortionScreen /> },
       { path: 'food/custom', element: <CustomFoodScreen /> },
       { path: 'food/quick', element: <QuickAddScreen /> },
+      { path: 'food/meals', element: <SavedMealsScreen /> },
     ],
   },
   {
@@ -47,7 +48,6 @@ export const routes: RouteObject[] = [
       { path: 'plan', element: <PlanScreen /> },
       { path: 'plan/workouts', element: <ProgramScreen /> },
       { path: 'food', element: <FoodScreen /> },
-      { path: 'food/meals', element: <SavedMealsScreen /> },
       { path: 'progress', element: <ProgressScreen /> },
       { path: 'me', element: <MeScreen /> },
       { path: '*', element: <Navigate to="/" replace /> },
