@@ -60,7 +60,12 @@ describe('ExerciseView3D', () => {
   it('shows the 2D figure for an exercise with no 3D motion yet', () => {
     webgl(true);
     render(
-      <ExerciseView3D exerciseId="pec_deck" name="Pec-deck" primary={['chest']} secondary={[]} />,
+      <ExerciseView3D
+        exerciseId="no_such_move"
+        name="Pec-deck"
+        primary={['chest']}
+        secondary={[]}
+      />,
     );
     expect(createStage).not.toHaveBeenCalled();
   });

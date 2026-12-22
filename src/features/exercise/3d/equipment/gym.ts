@@ -25,7 +25,7 @@ export const LAYOUT = {
   benchHinge: 0.05, // flat/incline bench: where the seat meets the back pad (z)
   seatTop: 0.5,
   backPadZ: -0.17,
-  pullupBarY: 2.25,
+  pullupBarY: 2.42,
   dipBarY: 1.12,
   dipBarX: 0.27,
 } as const;
@@ -76,23 +76,25 @@ function rack(g: THREE.Group, z: number, pins: number, hooks: number): void {
 }
 
 /** A seat and back pad for seated machines; `recline` in degrees from vertical. */
-function seat(g: THREE.Group, recline = 8): void {
+function seat(g: THREE.Group, recline = 8, backPad = true): void {
   const top = LAYOUT.seatTop;
   pad(g, 0.42, 0.09, 0.42, 0, top - 0.045, 0.06);
   const a = (recline * Math.PI) / 180;
-  const back = pad(g, 0.38, 0.75, 0.09, 0, 0, 0);
-  back.position.set(0, top + 0.4 * Math.cos(a), LAYOUT.backPadZ - 0.05 - 0.4 * Math.sin(a));
-  back.rotation.x = -a;
+  if (backPad) {
+    const back = pad(g, 0.38, 0.75, 0.09, 0, 0, 0);
+    back.position.set(0, top + 0.4 * Math.cos(a), LAYOUT.backPadZ - 0.05 - 0.4 * Math.sin(a));
+    back.rotation.x = -a;
+  }
   tube(g, 0.035, MAT.steel, [0, 0.04, 0.05], [0, top - 0.09, 0.05]);
   tube(g, 0.03, MAT.steel, [0, 0.4, -0.28], [0, top + 0.7, -0.28 - 0.6 * Math.sin(a)]);
   box(g, 0.8, 0.05, 1.0, MAT.dark, 0, 0.025, -0.1);
 }
 
 /** A tall machine frame behind the seat with a weight stack. */
-function frame(g: THREE.Group, h = 2.1): void {
-  for (const x of [-0.55, 0.55]) box(g, 0.08, h, 0.08, MAT.steel, x, h / 2, -0.45);
-  box(g, 1.18, 0.08, 0.08, MAT.steel, 0, h, -0.45);
-  weightStack(g, 0, -0.62, h - 0.2);
+function frame(g: THREE.Group, h = 2.1, z = -0.45): void {
+  for (const x of [-0.55, 0.55]) box(g, 0.08, h, 0.08, MAT.steel, x, h / 2, z);
+  box(g, 1.18, 0.08, 0.08, MAT.steel, 0, h, z);
+  weightStack(g, 0, z + Math.sign(z) * 0.17, h - 0.2);
 }
 
 /** Lever arm from a fixed pivot to a moving handle (with a rubber grip). */
@@ -200,8 +202,12 @@ export function buildPiece(spec: EquipmentSpec): Piece {
         ] as const) {
           d.position.set(...gp);
           const fore = new THREE.Vector3(gp[0] - w[0], gp[1] - w[1], gp[2] - w[2]).normalize();
-          const across = new THREE.Vector3(0, 1, 0).cross(fore);
-          if (across.lengthSq() < 1e-4) across.set(1, 0, 0);
+          const across =
+            spec.axis === 'forward'
+              ? new THREE.Vector3(1, 0, 0).cross(fore) // neutral grip: handle front to back
+              : new THREE.Vector3(0, 1, 0).cross(fore);
+          if (across.lengthSq() < 1e-4)
+            across.set(spec.axis === 'forward' ? 0 : 1, 0, spec.axis === 'forward' ? 1 : 0);
           d.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), across.normalize());
         }
       };
@@ -225,12 +231,13 @@ export function buildPiece(spec: EquipmentSpec): Piece {
       update = cable(g, spec);
       break;
     case 'pec_deck': {
-      seat(g, 4);
+      // Reverse: he faces the chest pad, so the tower stands in front of him and the seat has no back.
+      seat(g, 4, !spec.reverse);
       if (spec.reverse) {
         pad(g, 0.34, 0.6, 0.1, 0, 1.05, 0.33); // chest pad in front
         tube(g, 0.03, MAT.steel, [0, 0.5, 0.42], [0, 0.85, 0.42]);
       }
-      frame(g, 2.08);
+      frame(g, 2.08, spec.reverse ? 0.72 : -0.45);
       // Arm from a pivot above the shoulder: down, across, then the vertical handle in the hand.
       const deckArm = () => {
         const down = tube(g, 0.024, MAT.steel);
@@ -263,19 +270,23 @@ export function buildPiece(spec: EquipmentSpec): Piece {
       const l = lever(g);
       const r = lever(g);
       update = (c) => {
-        // Pivots high behind the shoulders; handles in the hands.
+        // Arms pivot on the machine frame, out to the sides; handles in the hands.
         for (const [lv, sh, gp] of [
           [l, c.shoulder_l, c.grip_l],
           [r, c.shoulder_r, c.grip_r],
         ] as const) {
-          lv.place([sh[0] * 1.6, Math.max(sh[1], gp[1]) + 0.35, -0.4], gp, [0, 0.07, 0]);
+          lv.place([Math.sign(sh[0]) * 0.55, gp[1] + 0.2, -0.36], gp, [0, 0.07, 0]);
         }
       };
       break;
     }
     case 'lat_pulldown': {
-      seat(g, 0);
-      frame(g, 2.25);
+      seat(g, 0, false); // no back pad on a pulldown seat
+      // The tower stands in front of the seat, its arm reaching back over the head.
+      for (const x of [-0.3, 0.3]) box(g, 0.08, 2.3, 0.08, MAT.steel, x, 1.15, 0.62);
+      box(g, 0.68, 0.08, 0.08, MAT.steel, 0, 2.3, 0.62);
+      box(g, 0.08, 0.08, 0.55, MAT.steel, 0, 2.28, 0.36);
+      weightStack(g, 0, 0.75, 2.1);
       const thighL = pad(g, 0.14, 0.09, 0.16, 0, 0, 0);
       const thighR = pad(g, 0.14, 0.09, 0.16, 0, 0, 0);
       const pulley: V3 = [0, 2.2, 0.15];
@@ -393,14 +404,14 @@ export function buildPiece(spec: EquipmentSpec): Piece {
     case 'dip_bars': {
       const pull = spec.kind === 'pullup_bar';
       for (const s of [-1, 1]) {
-        box(g, 0.08, 2.35, 0.08, MAT.steel, s * 0.6, 1.175, -0.3);
+        box(g, 0.08, 2.5, 0.08, MAT.steel, s * 0.6, 1.25, -0.3);
         box(g, 0.08, 0.05, 0.9, MAT.dark, s * 0.6, 0.025, -0.1);
       }
       if (pull) {
         tube(g, 0.016, MAT.chrome, [-0.7, LAYOUT.pullupBarY, 0], [0.7, LAYOUT.pullupBarY, 0]);
-        box(g, 1.28, 0.06, 0.06, MAT.steel, 0, 2.35, -0.3);
+        box(g, 1.28, 0.06, 0.06, MAT.steel, 0, 2.5, -0.3);
         for (const s of [-1, 1])
-          tube(g, 0.025, MAT.steel, [s * 0.6, 2.3, -0.3], [s * 0.6, LAYOUT.pullupBarY, 0]);
+          tube(g, 0.025, MAT.steel, [s * 0.6, 2.47, -0.3], [s * 0.6, LAYOUT.pullupBarY, 0]);
       } else {
         for (const s of [-1, 1]) {
           tube(

@@ -40,7 +40,8 @@ export type EquipmentSpec =
   | { kind: 'rack'; z: number; pins: number; hooks: number }
   | { kind: 'barbell'; ez?: boolean }
   /** Dumbbells in both hands, one hand, or one held at the chest in both hands (goblet). */
-  | { kind: 'dumbbells'; hold: 'both' | 'l' | 'r' | 'goblet' }
+  /** `axis`: handle across the body (default) or front to back (neutral grip, palms in). */
+  | { kind: 'dumbbells'; hold: 'both' | 'l' | 'r' | 'goblet'; axis?: 'across' | 'forward' }
   | { kind: 'smith' }
   /** Cable tower with a pulley at `pulley`; the attachment follows the hands. */
   | {
