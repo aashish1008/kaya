@@ -319,3 +319,105 @@ a.list-row {
   color: var(--text-muted);
   font-size: 14px;
 }
+
+.confirm__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Edit day (v0.5.2) */
+.edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--gap-xs);
+  row-gap: 4px;
+  padding: 10px 0;
+}
+
+.edit-row__main {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.edit-row__title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.edit-row__sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.edit-row__actions {
+  display: flex;
+  gap: var(--gap-xs);
+  margin-left: auto;
+}
+
+.icon-btn,
+.text-btn {
+  flex: none;
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-control-sm);
+  background: var(--surface2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn {
+  width: var(--touch-min);
+  color: var(--text);
+}
+
+.text-btn {
+  padding: 0 12px;
+  color: var(--warn);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.icon-btn:disabled,
+.text-btn:disabled,
+.pill:disabled,
+.btn-sm:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.chip-row {
+  align-items: center;
+}
+
+.tag--accent {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+
+.list-card__title {
+  font-family: var(--font-body);
+}
+
+.muted-note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.btn-lg--danger {
+  color: var(--warn);
+}
+
+.nowrap {
+  white-space: nowrap;
+}

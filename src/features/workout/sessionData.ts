@@ -5,6 +5,9 @@ import { currentSchedule, getProfile } from '../../db/repos/profile';
 import { setsForSession, workSetHistory } from '../../db/repos/training';
 import type { Exercise, SetLog, WorkoutSession } from '../../db/schema';
 import { planExercise, type PlannedExercise } from '../../lib/training';
+import { startSession } from '../../db/repos/training';
+import { fittedDayPlan } from '../plan/weekData';
+import type { DayPlan } from '../../db/repos/plan';
 import { weekIndex } from '../../lib/calendar';
 import { targetRir, type RirRange } from '../../domain/progression';
 
@@ -15,6 +18,8 @@ export type SessionState = {
   swaps: Record<string, string>;
   /** exercise id → working weight found with "Find your starting weight". */
   weights: Record<string, number>;
+  /** program_exercise id → sets fitted when the workout started (§17), kept if the length changes. */
+  sets?: Record<string, number>;
 };
 
 export async function getSessionState(db: KayaDB, sessionId: string): Promise<SessionState> {
@@ -51,8 +56,12 @@ export async function loadWorkout(db: KayaDB, sessionId: string): Promise<Workou
   const session = await db.workout_session.get(sessionId);
   const profile = await getProfile(db);
   if (!session || !profile) return null;
-  const plan = session.program_day_id ? await loadDayPlan(db, session.program_day_id) : null;
   const state = await getSessionState(db, sessionId);
+  const plan = session.program_day_id
+    ? state.sets
+      ? await loadDayPlan(db, session.program_day_id)
+      : await fittedDayPlan(db, session.program_day_id, session.date)
+    : null;
   const sets = await setsForSession(db, sessionId);
   const schedule = await currentSchedule(db);
   const week = schedule ? Math.max(1, weekIndex(schedule.start_date, session.date)) : 1;
@@ -68,8 +77,9 @@ export async function loadWorkout(db: KayaDB, sessionId: string): Promise<Workou
       db.exercise_setting.get(exercise.id),
       lastSessionSets(db, exercise.id, sessionId),
     ]);
+    const fitted = state.sets?.[pe.id];
     const base = planExercise({
-      programExercise: pe,
+      programExercise: fitted ? { ...pe, sets: fitted } : pe,
       exercise,
       profile,
       state: exState,
@@ -100,4 +110,17 @@ export async function historyFor(
   sessionId: string,
 ): Promise<SetLog[]> {
   return (await workSetHistory(db, exerciseId)).filter((s) => s.session_id !== sessionId);
+}
+
+/** Start the workout for a (fitted) day plan and remember its set counts for this session. */
+export async function startPlannedSession(db: KayaDB, plan: DayPlan): Promise<WorkoutSession> {
+  const session = await startSession(db, { name: plan.day.name, programDayId: plan.day.id });
+  const existing = await getSessionState(db, session.id);
+  if (!existing.sets) {
+    await updateSessionState(db, session.id, (st) => ({
+      ...st,
+      sets: Object.fromEntries(plan.items.map((i) => [i.pe.id, i.pe.sets])),
+    }));
+  }
+  return session;
 }

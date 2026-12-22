@@ -1,3 +1,4 @@
+import { SESSION_MINUTES } from '../../db/repos/plan';
 import type { Ref } from 'react';
 import { Check } from 'lucide-react';
 import { ChoiceChips } from '../../components/ChoiceChips';
@@ -312,6 +313,14 @@ export function EquipmentStep(p: StepProps) {
         onChange={toggle}
       />
       <InlineError id="onb-equipment-error" message={errorFor(p, 'equipment')} />
+      <ChoiceChips
+        label="How long is one workout?"
+        options={SESSION_MINUTES.map((m) => ({ value: m, label: `${m} min` }))}
+        value={draft.sessionMinutes ?? 60}
+        onChange={(v) => update({ sessionMinutes: v })}
+      />
+      <p className="onb__note">Includes warm-up and rests. We fit your sets to it.</p>
+      <p className="field__label onb__group">Weight jumps</p>
       <p className="onb__note">
         The smallest weight jump for each, used to suggest your next weight.
       </p>

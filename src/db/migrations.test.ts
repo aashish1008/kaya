@@ -86,7 +86,7 @@ describe('schema upgrades (PWA_EDITION "Data safety")', () => {
     db.close();
   });
 
-  it('v1 → v2: adds the Phase 4 tables and sets feel on old workouts', async () => {
+  it('v1 → latest: adds the Phase 4 and v0.5.2 tables and sets feel on old workouts', async () => {
     const v1 = new KayaDB(name, SCHEMA_VERSIONS.slice(0, 1));
     await v1.open();
     await v1.table('workout_session').add({
@@ -107,10 +107,12 @@ describe('schema upgrades (PWA_EDITION "Data safety")', () => {
     await db.open();
     expect((await db.workout_session.get('old'))?.feel).toBeNull();
     expect(await db.schedule_override.count()).toBe(0);
-    expect((await db.backup_snapshots.toArray())[0]).toMatchObject({
-      from_version: 1,
-      to_version: 2,
-    });
+    expect(await db.program_day_custom.count()).toBe(0);
+    const snaps = (await db.backup_snapshots.toArray()).sort((a, b) => a.to_version - b.to_version);
+    expect(snaps.map((x) => [x.from_version, x.to_version])).toEqual([
+      [1, 2],
+      [2, 3],
+    ]);
     db.close();
   });
 });

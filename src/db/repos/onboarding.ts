@@ -10,6 +10,8 @@ export type OnboardingResult = {
   today: LocalDate;
   startDate: LocalDate;
   programId: string;
+  /** Workout length (v0.5.2); default 60. */
+  sessionMinutes?: 45 | 60 | 75 | 90;
   profile: {
     name: string;
     birthDate: LocalDate;
@@ -168,6 +170,7 @@ export async function completeOnboarding(db: KayaDB, r: OnboardingResult): Promi
     [db.profile, db.targets, db.goal, db.weight_log, db.measurement, db.schedule, db.meta],
     async () => {
       await db.profile.put(profile);
+      await db.meta.put({ key: 'session_minutes', value: r.sessionMinutes ?? 60 });
       await db.targets.put(targets);
       if (goals.length) await db.goal.bulkPut(goals);
       const sameDay = await db.weight_log.where('date').equals(r.today).first();

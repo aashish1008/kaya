@@ -118,3 +118,22 @@ export const STEP_TARGET_CAP = 8000;
 export const STEP_TARGET_MAX = 10000;
 export const STEP_BASELINE_DAYS = 7;
 export const STEP_BASELINE_MIN_DAYS = 3;
+
+// §17 Workout length (v0.5.2). † = heuristic judgement calls, not research values.
+/** † Seconds of lifting per work set in the session estimate. */
+export const SET_WORK_SEC = 45;
+/** † Warm-up minutes in the session estimate. */
+export const WARMUP_SEC = 300;
+/** † Grow a suggested day only when it is at least this far under the budget. */
+export const GROW_GAP_SEC = 600;
+/** † Most sets per exercise after growing: compounds / isolation. */
+export const MAX_SETS_COMPOUND = 5;
+export const MAX_SETS_ISOLATION = 4;
+/** † Floor when trimming: compounds / isolation. */
+export const MIN_SETS_COMPOUND = 2;
+export const MIN_SETS_ISOLATION = 1;
+/** † Most direct sets for one muscle in one session after growing, per level. */
+export const MAX_DIRECT_SETS_PER_SESSION = { beginner: 4, intermediate: 6, advanced: 8 } as const;
+/** Helper (secondary) muscles: never trim below the minimum effective dose (Pelland) or grow past the §11 flag. */
+export const SECONDARY_FLOOR = 4;
+export const SECONDARY_CEILING = 25;
