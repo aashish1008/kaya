@@ -18,6 +18,9 @@ const MUSCLES: Record<string, string> = {
 
 export const muscleLabel = (m: string) => MUSCLES[m] ?? m;
 
+/** Display order of muscles (pickers, legends). */
+export const MUSCLE_ORDER = Object.keys(MUSCLES) as (keyof typeof MUSCLES)[];
+
 const EQUIPMENT: Record<string, string> = {
   barbell: 'Barbell',
   bodyweight: 'Bodyweight',

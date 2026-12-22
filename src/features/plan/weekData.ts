@@ -1,4 +1,5 @@
 import type { KayaDB } from '../../db/db';
+import { plannedVolume } from '../../domain/prescription';
 import { loadDayPlan, overridesBetween, type DayPlan } from '../../db/repos/plan';
 import { currentSchedule, getProfile } from '../../db/repos/profile';
 import type { Exercise, Profile, Schedule } from '../../db/schema';
@@ -115,3 +116,28 @@ export async function weekVolume(db: KayaDB, data: WeekData): Promise<MuscleProg
     .filter((m) => m.planned >= 1)
     .sort((a, b) => b.planned - a.planned);
 }
+
+/** §11 planned fractional sets per muscle for the calendar week (each scheduled day counted). */
+export function plannedWeekVolume(data: WeekData): Partial<Record<Muscle, number>> {
+  const times = new Map<string, number>();
+  for (const d of data.week.days) if (d.dayId) times.set(d.dayId, (times.get(d.dayId) ?? 0) + 1);
+  return plannedVolume(
+    [...times].flatMap(([dayId, n]) =>
+      (data.plans.get(dayId)?.items ?? []).map((it) => ({
+        sets: it.pe.sets,
+        times: n,
+        muscles: musclesOf(it.exercise),
+      })),
+    ),
+  );
+}
+
+/** How many times a program day occurs in the week. */
+export function timesInWeek(data: WeekData, dayId: string): number {
+  return data.week.days.filter((d) => d.dayId === dayId).length;
+}
+
+export const musclesOf = (e: Exercise) => ({
+  primary: e.primary_muscle as Muscle,
+  secondary: e.secondary_muscles as Muscle[],
+});

@@ -1,10 +1,21 @@
 import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
-import { clearOverride, moveSession, skipSession } from '../../db/repos/plan';
+import {
+  clearOverride,
+  LastExerciseError,
+  moveInDay,
+  moveSession,
+  removeFromDay,
+  resetDay,
+  skipSession,
+} from '../../db/repos/plan';
+import { ConfirmSheet } from '../../components/ConfirmSheet';
+import { removalWarnings } from '../../domain/prescription';
 import { findInProgress, startSession } from '../../db/repos/training';
 import {
   formatDisplayDate,
@@ -14,8 +25,8 @@ import {
 } from '../../domain/localDate';
 import { today } from '../../lib/clock';
 import { currentWeekIndex, sundayFor } from '../../lib/weekPlan';
-import { estimateMinutes, restLabel, setsReps, weightText } from './labels';
-import { loadWeek } from './weekData';
+import { estimateMinutes, muscleLabel, restLabel, setsReps, weightText } from './labels';
+import { loadWeek, musclesOf, plannedWeekVolume, timesInWeek } from './weekData';
 import '../../components/screen.css';
 
 type Cardio = { kind: string; minutes: [number, number]; modes: string[] };
@@ -26,6 +37,13 @@ export function DayDetailScreen() {
   const navigate = useNavigate();
   const { date: param } = useParams();
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [confirm, setConfirm] = useState<null | {
+    title: string;
+    message: string;
+    label: string;
+    action: () => Promise<unknown>;
+  }>(null);
   const t = today();
   const date = param && isLocalDate(param) ? (param as LocalDate) : null;
   const data = useLiveQuery(async () => {
@@ -86,6 +104,33 @@ export function DayDetailScreen() {
     );
   }
 
+  const dayId = plan.day.id;
+  const inProgressHere = open?.session.program_day_id === dayId && open.session.date === day.date;
+  const askRemove = (it: (typeof plan.items)[number]) => {
+    const warn = removalWarnings(
+      plannedWeekVolume(week),
+      { sets: it.pe.sets, muscles: musclesOf(it.exercise), times: timesInWeek(week, dayId) },
+      week.profile.level,
+    );
+    const remove = () =>
+      removeFromDay(db, dayId, it.exercise.id).catch((e: unknown) => {
+        if (!(e instanceof LastExerciseError)) throw e;
+      });
+    if (!warn.length) return void run(remove);
+    setConfirm({
+      title: `Remove ${it.exercise.name}?`,
+      message: warn
+        .map(
+          (w) =>
+            `${muscleLabel(w.muscle)} drops to ${Math.round(w.sets * 10) / 10} sets this week (aim ${w.band.min}–${w.band.max}).`,
+        )
+        .join(' ')
+        .concat(' Remove anyway?'),
+      label: 'Remove anyway',
+      action: remove,
+    });
+  };
+
   const eyebrow = [
     formatDisplayDate(day.date),
     day.movedFrom ? `moved from ${formatShortDate(day.movedFrom).slice(0, 5)}` : null,
@@ -101,7 +146,25 @@ export function DayDetailScreen() {
       backTo="/plan"
       backLabel="Back to plan"
       actions={
-        day.status === 'moved' || day.status === 'skipped' ? (
+        editing ? (
+          <div className="bottom-actions__row">
+            <button
+              type="button"
+              className="btn-lg btn-lg--secondary"
+              disabled={busy}
+              onClick={() => navigate(`/plan/day/${day.date}/add`)}
+            >
+              Add exercise
+            </button>
+            <button
+              type="button"
+              className="btn-lg btn-lg--primary"
+              onClick={() => setEditing(false)}
+            >
+              Done
+            </button>
+          </div>
+        ) : day.status === 'moved' || day.status === 'skipped' ? (
           <div className="bottom-actions__row">
             <button
               type="button"
@@ -163,20 +226,102 @@ export function DayDetailScreen() {
       }
     >
       {day.status === 'done' ? <p className="hint">Done. Nice work.</p> : null}
-      <ListCard label="Exercises">
-        {plan.items.map((it, i) => (
-          <ListRow
-            key={it.pe.id}
-            title={it.exercise.name}
-            sub={`${setsReps(it.pe)}${it.pe.rest_sec >= 90 ? ` · rest ${restLabel(it.pe.rest_sec)}` : ''}`}
-            value={weightText(it.exercise, states[i]?.current_weight_kg ?? null)}
+      <div className="chip-row">
+        {plan.custom ? <span className="tag">Your version</span> : null}
+        {!editing ? (
+          <button
+            type="button"
+            className="pill"
+            disabled={inProgressHere}
+            onClick={() => setEditing(true)}
+          >
+            Edit day
+          </button>
+        ) : plan.custom ? (
+          <button
+            type="button"
+            className="pill"
+            disabled={busy}
             onClick={() =>
-              navigate(`/exercise/${it.exercise.id}?pe=${encodeURIComponent(it.pe.id)}`)
+              setConfirm({
+                title: 'Reset to suggested',
+                message: 'Go back to the suggested exercises for this day?',
+                label: 'Reset',
+                action: () => resetDay(db, dayId),
+              })
             }
-            label={`${it.exercise.name}, details`}
-          />
-        ))}
-      </ListCard>
+          >
+            Reset to suggested
+          </button>
+        ) : null}
+      </div>
+      {inProgressHere ? <p className="hint">Finish today's workout first.</p> : null}
+      {editing ? (
+        <section className="list-card" aria-label="Exercises">
+          {plan.items.map((it, i) => (
+            <div key={it.pe.id} className="edit-row" role="group" aria-label={it.exercise.name}>
+              <span className="edit-row__main">
+                <span className="edit-row__title">{it.exercise.name}</span>
+                <span className="edit-row__sub">{setsReps(it.pe)}</span>
+              </span>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Move up"
+                disabled={busy || i === 0}
+                onClick={() => void run(() => moveInDay(db, dayId, it.exercise.id, -1))}
+              >
+                <ChevronUp size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Move down"
+                disabled={busy || i === plan.items.length - 1}
+                onClick={() => void run(() => moveInDay(db, dayId, it.exercise.id, 1))}
+              >
+                <ChevronDown size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="text-btn"
+                disabled={busy || plan.items.length === 1}
+                onClick={() => askRemove(it)}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </section>
+      ) : (
+        <ListCard label="Exercises">
+          {plan.items.map((it, i) => (
+            <ListRow
+              key={it.pe.id}
+              title={it.exercise.name}
+              sub={`${setsReps(it.pe)}${it.pe.rest_sec >= 90 ? ` · rest ${restLabel(it.pe.rest_sec)}` : ''}`}
+              value={weightText(it.exercise, states[i]?.current_weight_kg ?? null)}
+              onClick={() =>
+                navigate(`/exercise/${it.exercise.id}?pe=${encodeURIComponent(it.pe.id)}`)
+              }
+              label={`${it.exercise.name}, details`}
+            />
+          ))}
+        </ListCard>
+      )}
+      {confirm ? (
+        <ConfirmSheet
+          title={confirm.title}
+          message={confirm.message}
+          confirmLabel={confirm.label}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            const c = confirm;
+            setConfirm(null);
+            void run(c.action);
+          }}
+        />
+      ) : null}
       {cardio ? (
         <p className="hint">
           Cardio: {cardio.modes.join(' or ')} for {cardio.minutes[0]}–{cardio.minutes[1]} min at an

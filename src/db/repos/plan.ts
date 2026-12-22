@@ -212,9 +212,11 @@ export async function moveInDay(
 ): Promise<void> {
   const items = [...(await startCustomDay(db, programDayId))];
   const i = items.findIndex((x) => x.exercise_id === exerciseId);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= items.length) return;
-  [items[i], items[j]] = [items[j]!, items[i]!];
+  const a = items[i];
+  const b = items[i + dir];
+  if (i < 0 || !a || !b) return;
+  items[i] = b;
+  items[i + dir] = a;
   await saveCustom(db, programDayId, items);
 }
 

@@ -319,3 +319,67 @@ a.list-row {
   color: var(--text-muted);
   font-size: 14px;
 }
+
+.confirm__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Edit day (v0.5.2) */
+.edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 0;
+}
+
+.edit-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.edit-row__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.edit-row__sub {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.text-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface2);
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.text-btn:disabled {
+  opacity: 0.35;
+}

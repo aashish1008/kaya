@@ -1,0 +1,182 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RouterProvider, createMemoryRouter } from 'react-router';
+import { routes } from '../../app/routes';
+import { KayaDB } from '../../db/db';
+import { DbProvider } from '../../db/DbContext';
+import { completeOnboarding } from '../../db/repos/onboarding';
+import { startSession } from '../../db/repos/training';
+import { seedDatabase } from '../../db/seed';
+import { localDate } from '../../domain/localDate';
+import { fixedClock, resetClock, setClock } from '../../lib/clock';
+import { usableWith } from './equipmentFit';
+
+let db: KayaDB;
+beforeEach(async () => {
+  setClock(fixedClock('2026-12-22T07:00', 'Asia/Kolkata')); // Tue, week 2
+  db = new KayaDB(`edit-${crypto.randomUUID()}`);
+  await seedDatabase(db);
+  await completeOnboarding(db, {
+    today: localDate('2026-12-22'),
+    startDate: localDate('2026-12-14'),
+    programId: 'beginner_alt',
+    profile: {
+      name: 'Me',
+      birthDate: localDate('1996-06-01'),
+      heightCm: 175,
+      activityLevel: 2,
+      dietType: 'egg',
+      trainingDays: 6,
+      equipment: ['machines', 'dumbbells', 'cables'],
+      dbIncrementKg: 2.5,
+      bbUpperIncrementKg: 2.5,
+      bbLowerIncrementKg: 5,
+      machineIncrementKg: 5,
+    },
+    body: { weightKg: 80, waistCm: 92, neckCm: 38 },
+    targets: {
+      kcal: 1970,
+      proteinG: 160,
+      carbsG: 210,
+      fatG: 55,
+      fibreG: 30,
+      steps: 8000,
+      tdee: 2405,
+    },
+    goals: { targetWeightKg: null, targetWaistCm: null, strength: null },
+  });
+});
+afterEach(async () => {
+  resetClock();
+  await db.delete();
+});
+
+const renderAt = (path: string) => {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <DbProvider db={db}>
+      <RouterProvider router={router} />
+    </DbProvider>,
+  );
+  return router;
+};
+
+// Mon 14/12/2026 is Full Body A (week 1, full-body week; A runs Mon and Fri).
+const FB_A = '/plan/day/2026-12-14';
+const row = (name: string) => screen.getByRole('group', { name });
+
+describe('Edit day', () => {
+  it('shows Remove and Move buttons and Done', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    const chest = row('Machine chest press');
+    expect(within(chest).getByRole('button', { name: 'Remove' })).toBeInTheDocument();
+    expect(within(chest).getByRole('button', { name: 'Move up' })).toBeDisabled();
+    expect(within(chest).getByRole('button', { name: 'Move down' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add exercise' })).toBeInTheDocument();
+  });
+
+  it('removing machine chest press asks with the chest warning and removes on confirm', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(within(row('Machine chest press')).getByRole('button', { name: 'Remove' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Chest drops to 5 sets this week (aim 6–10).');
+    expect(dialog).toHaveTextContent('Front delts drops to 5.5 sets this week (aim 6–10).');
+    expect(dialog).toHaveTextContent("this week (aim 6–10). Remove anyway?");
+    await u.click(within(dialog).getByRole('button', { name: 'Remove anyway' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: 'Machine chest press' })).toBeNull(),
+    );
+    expect(screen.getByText('Your version')).toBeInTheDocument();
+  });
+
+  it('moves an exercise down', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(within(row('Machine chest press')).getByRole('button', { name: 'Move down' }));
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('group')
+          .map((g) => g.getAttribute('aria-label'))
+          .slice(0, 2),
+      ).toEqual(['Lat pulldown', 'Machine chest press']),
+    );
+  });
+
+  it('Remove is disabled on the last exercise', async () => {
+    const u = userEvent.setup();
+    renderAt('/plan/day/2026-12-15'); // Tue: Cardio + core (dead bug, side plank)
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(within(row('Dead bug')).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Dead bug' })).toBeNull());
+    expect(within(row('Side plank')).getByRole('button', { name: 'Remove' })).toBeDisabled();
+  });
+
+  it('Reset to suggested restores the list', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(within(row('Plank')).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Plank' })).toBeNull());
+    await u.click(screen.getByRole('button', { name: 'Reset to suggested' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Go back to the suggested exercises for this day?');
+    await u.click(within(dialog).getByRole('button', { name: 'Reset' }));
+    expect(await screen.findByRole('group', { name: 'Plank' })).toBeInTheDocument();
+    expect(screen.queryByText('Your version')).toBeNull();
+  });
+
+  it("Edit day is disabled while today's workout for this day is in progress", async () => {
+    await startSession(db, { name: 'Back + Biceps', programDayId: 'split_back_bi' });
+    renderAt('/plan/day/2026-12-22');
+    expect(await screen.findByRole('button', { name: 'Edit day' })).toBeDisabled();
+    expect(screen.getByText("Finish today's workout first.")).toBeInTheDocument();
+  });
+});
+
+describe('Add exercise', () => {
+  it('lists Suggested first and hides exercises already in the day and ones needing missing equipment', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(screen.getByRole('button', { name: 'Add exercise' }));
+    const headings = (await screen.findAllByRole('heading', { level: 2 })).map(
+      (h) => h.textContent,
+    );
+    expect(headings[0]).toBe('Suggested');
+    expect(screen.queryByRole('button', { name: /^Machine chest press/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Barbell bench press/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Pull-up/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Cable fly/ }).length).toBeGreaterThan(0);
+  });
+
+  it('adding cable fly returns to the day with it last and Your version shown', async () => {
+    const u = userEvent.setup();
+    const router = renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(screen.getByRole('button', { name: 'Add exercise' }));
+    await u.click((await screen.findAllByRole('button', { name: /^Cable fly/ }))[0]!);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/plan/day/2026-12-14'));
+    const rows = await screen.findAllByRole('button', { name: /, details$/ });
+    expect(rows.at(-1)).toHaveAccessibleName('Cable fly, details');
+    expect(screen.getByText('Your version')).toBeInTheDocument();
+  });
+});
+
+describe('usableWith', () => {
+  const ex = (id: string, equipment: string) => ({ id, equipment }) as never;
+  it('maps exercise equipment to what the user has', () => {
+    const owned = ['machines', 'dumbbells', 'cables'] as const;
+    expect(usableWith(ex('cable_fly', 'cable'), [...owned])).toBe(true);
+    expect(usableWith(ex('bb_bench_press', 'barbell'), [...owned])).toBe(false);
+    expect(usableWith(ex('pushup', 'bodyweight'), [...owned])).toBe(true);
+    expect(usableWith(ex('pullup', 'bodyweight'), [...owned])).toBe(false);
+    expect(usableWith(ex('pullup', 'bodyweight'), ['pullup_bar'])).toBe(true);
+  });
+});
