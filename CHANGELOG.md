@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Morning weigh-in from Today and Progress: step by 0.1 kg (pounds accepted), see the trend before and after, and get asked "Is 86.0 kg right?" when a weight is more than 3 % away from your trend
+- Progress tab: Weight (trend line over daily dots and your goal line), Waist, Body fat and Strength (estimated 1-rep max for your most-logged lifts), for 4 weeks, 12 weeks or all time
+- Measurement grid: waist, neck, chest, arm, thigh and hips with the change since your first measurement, plus your top lift's estimated max
+- Add measurements: each spot twice, the app keeps the average and asks you to measure again when the two readings are more than 2 cm apart; cm or inches
+- Nice work: your measurements against your start, the body-fat estimate (always shown as ± 3–4 %, likely low for South Asians), and waist-to-height and waist against their aims
+- Progress photos: front, side and back by date with the camera or your library, kept only on your iPhone; compare two dates side by side with weight, waist and days between; delete with Undo
+
 ## 0.6.0 (22/12/2026)
 
 - Food tab: today's calories against your target with what's left (never red when over), protein, carbs, fat and fibre bars, and your meals (Breakfast, Lunch, Snack, Dinner, plus your own); look back at earlier days
