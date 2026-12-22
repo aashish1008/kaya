@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+## 0.5.1 (22/12/2026)
+
 - Exercise animations: a line figure shows one rep of every exercise (up in about 1 s, down in about 2 s) with its equipment; pause it any time, and with Reduce Motion it shows the start and finish positions instead
 - Full how-to for all 70 exercises: set up, step by step, breathing, common mistakes and where you should feel it
 - How to do it button on the workout screen opens the animation and how-to without leaving the workout
 - Chest days now start with the pec-deck, then the incline press, then the flat press (dumbbells on the first chest day, barbell on the second)
+- Fix: in the installed iPhone app the tab bar floated above the bottom edge on Today, Food, Progress and Me
 
 ## 0.5.0 (22/12/2026)
 
