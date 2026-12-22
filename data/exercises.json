@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "exercises": [
   {
    "id": "knee_pushup",
@@ -140,7 +140,8 @@
     "breathe": "Breathe in as you lower, breathe out as you press.",
     "mistakes": [
      "Elbows flaring straight out to 90°.",
-     "Bouncing the dumbbells off the bottom."
+     "Bouncing the dumbbells off the bottom.",
+     "Dropping the dumbbells out wide to finish; bring them to your chest and sit up."
     ],
     "feel": "Chest, front of the shoulders and triceps."
    }
@@ -166,7 +167,7 @@
    "load": "external",
    "howto": {
     "setup": [
-     "Lie with your eyes under the bar; set the safety pins just below chest height (or have a spotter).",
+     "Lie with your eyes under the bar; set the safety pins just below where the bar touches your chest (or have a spotter).",
      "Grip slightly wider than your shoulders, feet flat, shoulder blades pinched together."
     ],
     "steps": [
@@ -176,9 +177,10 @@
     "breathe": "Take a breath and hold it as you lower; breathe out near the top.",
     "mistakes": [
      "Bouncing the bar off your chest.",
-     "Lifting your hips off the bench."
+     "Lifting your hips off the bench.",
+     "Pressing to failure without pins or a spotter."
     ],
-    "feel": "Chest, front of the shoulders and triceps. Never push to failure without pins or a spotter."
+    "feel": "Chest, front of the shoulders and triceps."
    }
   },
   {
@@ -284,7 +286,8 @@
     "breathe": "Breathe in as you lower, breathe out as you press.",
     "mistakes": [
      "Bench set too steep, which turns it into a shoulder press.",
-     "Dumbbells drifting down over your belly."
+     "Dumbbells drifting down over your belly.",
+     "Dropping the dumbbells out wide to finish; bring them to your chest and sit up."
     ],
     "feel": "Upper chest, front of the shoulders and triceps."
    }
@@ -310,7 +313,7 @@
    "load": "external",
    "howto": {
     "setup": [
-     "Set the bench to 30–45° and the safety pins just above your chest (or use a spotter).",
+     "Set the bench to 30–45° and the safety pins a few cm below where the bar touches your upper chest (or use a spotter). No safety arms on the incline station? Use a rack with an adjustable bench, or do the dumbbell version.",
      "Grip slightly wider than your shoulders, shoulder blades pinched."
     ],
     "steps": [
@@ -320,9 +323,10 @@
     "breathe": "Take a breath and hold it as you lower; breathe out near the top.",
     "mistakes": [
      "Lowering to your lower chest or belly.",
-     "Lifting your hips to make it easier."
+     "Lifting your hips to make it easier.",
+     "Pressing to failure without pins or a spotter."
     ],
-    "feel": "Upper chest and front shoulders. Keep the pins set."
+    "feel": "Upper chest and the front of your shoulders."
    }
   },
   {
@@ -808,7 +812,8 @@
     "breathe": "Breathe out as you pull, breathe in as you return.",
     "mistakes": [
      "Rounding your back.",
-     "Standing up taller with every rep."
+     "Standing up taller with every rep.",
+     "Grinding out reps once your back starts to round; end the set there."
     ],
     "feel": "Whole back; your lower back works to hold the position."
    }
@@ -1417,7 +1422,8 @@
     "breathe": "Breathe out as you straighten your arms, breathe in as you return.",
     "mistakes": [
      "Elbows flaring out.",
-     "Moving your upper arms."
+     "Moving your upper arms.",
+     "Going to failure with the bar over your face; stop 1–2 reps short or use a spotter."
     ],
     "feel": "Triceps."
    }
@@ -1478,11 +1484,12 @@
    "howto": {
     "setup": [
      "Sit with your lower back flat against the pad. Feet shoulder-width in the middle of the platform.",
-     "Release the safety handles."
+     "Release the safety handles.",
+     "Lock the safety handles again before you get out."
     ],
     "steps": [
      "Lower the platform until your knees are around 90°, without your hips lifting off the seat.",
-     "Press back up through your whole foot; don't lock your knees hard."
+     "Press back up through your whole foot, keeping a slight bend in your knees at the top; never snap them straight."
     ],
     "breathe": "Breathe in on the way down, breathe out as you push up.",
     "mistakes": [
@@ -1589,10 +1596,11 @@
      "Brace, then squat down until your thighs are at least parallel, knees in line with your toes.",
      "Drive up through your whole foot, chest up."
     ],
-    "breathe": "Breathe in and brace before you lower, breathe out as you stand.",
+    "breathe": "Breathe in and brace before each rep, hold it through the hardest part, breathe out at the top.",
     "mistakes": [
      "Knees caving in.",
-     "Chest dropping forward. Never grind to failure without pins."
+     "Chest dropping forward.",
+     "Grinding to failure without the safety pins set."
     ],
     "feel": "Thighs, glutes and your whole trunk."
    }
@@ -1617,14 +1625,14 @@
    "load": "external",
    "howto": {
     "setup": [
-     "Set the safety pins. Bar on the front of your shoulders, elbows high.",
+     "Set the safety pins just below your squat depth. Bar on the front of your shoulders, elbows high.",
      "Feet shoulder-width."
     ],
     "steps": [
      "Brace and squat down with an upright torso until your thighs are about parallel.",
      "Drive up, keeping your elbows high."
     ],
-    "breathe": "Breathe in and brace before you lower, breathe out as you stand.",
+    "breathe": "Breathe in and brace before each rep, hold it through the hardest part, breathe out at the top.",
     "mistakes": [
      "Elbows dropping, so the bar rolls forward.",
      "Rounding the upper back."
@@ -1696,10 +1704,11 @@
      "Push your hips back, bar close to your legs, back flat, until your hamstrings stretch.",
      "Drive your hips forward to stand."
     ],
-    "breathe": "Breathe in and brace before you lower, breathe out as you stand.",
+    "breathe": "Breathe in and brace before each rep, hold it through the hardest part, breathe out at the top.",
     "mistakes": [
      "Bar drifting away from the legs.",
-     "Rounding the back to go lower."
+     "Rounding the back to go lower.",
+     "Grinding out reps once your back starts to round; end the set there."
     ],
     "feel": "Hamstrings and glutes."
    }
@@ -1727,16 +1736,17 @@
    "howto": {
     "setup": [
      "Bar over the middle of your feet. Grip just outside your legs.",
-     "Hips down, chest up, back flat, arms straight."
+     "Shins touching the bar, hips between your knees and shoulders, back flat, arms straight."
     ],
     "steps": [
      "Brace and push the floor away, keeping the bar close to your legs.",
      "Stand tall with your glutes, then lower under control."
     ],
-    "breathe": "Breathe in and brace before you lower, breathe out as you stand.",
+    "breathe": "Breathe in and brace before you pull, hold it through the lift, breathe out at the top.",
     "mistakes": [
      "Rounding the back.",
-     "Jerking the bar off the floor."
+     "Jerking the bar off the floor.",
+     "Grinding out reps once your back starts to round; end the set there."
     ],
     "feel": "Back of the legs, glutes and the whole back."
    }
@@ -1770,7 +1780,7 @@
     ],
     "breathe": "Breathe in on the way down, breathe out as you push up.",
     "mistakes": [
-     "Stance too short, so the front knee shoots forward.",
+     "Front heel lifting.",
      "Leaning far forward."
     ],
     "feel": "Front thigh and glute of the front leg."
@@ -2369,7 +2379,7 @@
     "breathe": "Breathe in as you roll out, breathe out as you pull back.",
     "mistakes": [
      "Lower back arching.",
-     "Going back to this before the knees version is easy."
+     "Moving up to this before the knees version is easy."
     ],
     "feel": "Abs. Go back to the knees version if your back arches."
    }

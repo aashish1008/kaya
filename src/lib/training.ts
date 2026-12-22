@@ -117,8 +117,9 @@ export function planExercise(input: {
   const incrementKg = incrementFor(ex, profile);
   const loaded = isLoaded(ex);
   const needsStartingWeight = needsStartingFlow(ex) && !state;
+  // Progress is shared per exercise: keep a saved rep target inside this session's range.
   const reps = state
-    ? state.current_rep_target
+    ? Math.min(pe.rep_max, Math.max(pe.rep_min, state.current_rep_target))
     : pe.progression === 'linear'
       ? linearRepTarget(prescription)
       : prescription.repMin;

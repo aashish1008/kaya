@@ -127,11 +127,11 @@ export const exerciseSchema = z.object({
   load: z.enum(['external', 'bodyweight', 'added', 'assisted', 'time']),
   howto: z
     .object({
-      setup: z.array(z.string().max(200)),
-      steps: z.array(z.string().max(200)),
-      breathe: z.string().max(200),
-      mistakes: z.array(z.string().max(200)),
-      feel: z.string().max(200),
+      setup: z.array(z.string().max(300)),
+      steps: z.array(z.string().max(300)),
+      breathe: z.string().max(300),
+      mistakes: z.array(z.string().max(300)),
+      feel: z.string().max(300),
     })
     .nullable(),
 });

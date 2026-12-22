@@ -29,6 +29,12 @@ export function HowTo({ howto }: Props) {
       <div className="howto-part">
         <h3 className="howto-part__title">Breathing</h3>
         <p className="howto-text">{howto.breathe}</p>
+        {/hold/i.test(howto.breathe) ? (
+          <p className="howto-text howto-text--muted">
+            If you have high blood pressure, breathe out steadily through the effort instead of
+            holding your breath.
+          </p>
+        ) : null}
       </div>
       <div className="howto-part">
         <h3 className="howto-part__title">Common mistakes</h3>

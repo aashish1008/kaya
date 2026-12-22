@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "programs": [
   {
    "id": "beginner_alt",
@@ -143,7 +143,7 @@
        "rep_max": 12,
        "target_rir": 2,
        "rest_sec": 120,
-       "progression": "linear"
+       "progression": "double"
       },
       {
        "exercise_id": "rope_pushdown",
@@ -356,7 +356,7 @@
        "rep_max": 12,
        "target_rir": 2,
        "rest_sec": 150,
-       "progression": "linear"
+       "progression": "double"
       },
       {
        "exercise_id": "assisted_dip",

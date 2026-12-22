@@ -359,3 +359,26 @@ describe('load types (domain review)', () => {
     expect(e1rmHistory(rows, () => '2026-12-21')).toEqual([{ date: '2026-12-21', e1rm: 33.3 }]);
   });
 });
+
+describe('shared progress across sessions', () => {
+  it("a saved rep target stays inside this session's rep range", () => {
+    const state = {
+      exercise_id: 'bb_bench_press',
+      current_weight_kg: 50,
+      current_rep_target: 10,
+      consecutive_stalls: 0,
+      consecutive_misses: 0,
+      mode: 'linear' as const,
+      updated_at: 1,
+    };
+    const p = planExercise({
+      programExercise: pe({ rep_min: 5, rep_max: 8 }),
+      exercise: ex({ id: 'bb_bench_press', equipment: 'barbell' }),
+      profile,
+      state,
+      setting: undefined,
+      lastSets: [],
+    });
+    expect(p.reps).toBe(8);
+  });
+});

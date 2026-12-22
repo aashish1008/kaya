@@ -160,3 +160,8 @@
   border-radius: var(--radius-control);
   padding: 10px 12px;
 }
+
+.howto-text--muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
