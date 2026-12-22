@@ -170,3 +170,8 @@ This is a personal project, built one phase at a time ([`docs/BUILD_PLAN.md`](do
 
 ## Disclaimer
 Kaya is for personal tracking and is not medical advice. If you have a health condition, an injury or take regular medication, check the calorie and training targets with a doctor.
+
+## Credits
+
+- 3D man: built with [MPFB 2](https://github.com/makehumancommunity/mpfb2) (build tool only) from the [MakeHuman](http://www.makehumancommunity.org/) system assets, released under **CC0**. How to rebuild: `tools/3d/README.md`.
+- 3D rendering: [three.js](https://threejs.org/) (MIT), including its Draco decoder, served from the app itself.
