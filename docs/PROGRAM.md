@@ -10,16 +10,18 @@ Weeks 1–4: RIR 3–4, learn technique, machines first. Weeks 5–12: RIR 1–3
 | Full-body week (3, 7, 11…) | Full Body B | Cardio + core | Full Body A | Cardio + core | Full Body B | Arms + abs (light) |
 | Split week (2, 4, 6…) | Chest + Triceps | Back + Biceps | Legs + Abs | Shoulders + Abs | Chest + Triceps (2) | Back + Biceps (2) |
 
+**Chest order on split weeks (user's choice, 22/12/2026):** fly first (pec-deck), then the incline press, then the flat press; dumbbells on the first chest day, barbell (safety pins set) on the second. Doing the fly first pre-tires the chest, so press weights start a little lower; set counts are unchanged.
+
 Weekly fractional sets (indirect = 0.5), computed from programs.json — full-body week (A-B-A): chest 11, back 10.5, biceps 15.5, triceps 15.5, front delts 8.5, quads 6, hamstrings 3, abs 24. Split week: chest 20, back 18, biceps 17, triceps 15.5, front delts 9, rear delts 9, quads 5, hamstrings 5, calves 3, abs 9. Two-week average: chest ~15, arms ~16, back ~14 — above the beginner 6–10 band, matching the user's chest/arms priority. Legs are deliberately low (quads ~5.5, hamstrings ~4); the app should show this and offer adding a leg exercise. Keep RIR ≥ 2 on split weeks and cut one set per exercise if sleep, soreness or performance drops (deload rule §13).
 
 ### Split week sessions
 | Session | Exercises (sets × reps, rest) |
 |---|---|
-| Chest + Triceps | Machine chest press 3×8–12 (2:00) · Incline DB press 3×8–12 (2:00) · Pec-deck 3×12–15 (1:15) · Rope pushdown 3×10–15 (1:15) · Overhead cable extension 2×10–15 (1:15) |
+| Chest + Triceps | Pec-deck 3×12–15 (1:15) · Incline DB press 3×8–12 (2:00) · Flat DB bench press 3×8–12 (2:00) · Rope pushdown 3×10–15 (1:15) · Overhead cable extension 2×10–15 (1:15) |
 | Back + Biceps | Lat pulldown 3×8–12 · Seated cable row 3×8–12 · One-arm DB row 2×10–12 · Cable curl 3×10–15 · Hammer curl 2×10–15 |
 | Legs + Abs | Leg press 3×8–12 · DB RDL 3×8–12 · Leg extension 2×12–15 · Leg curl 2×12–15 · Calf raise 3×10–15 · Captain's-chair knee raise 3×8–15 |
 | Shoulders + Abs | Seated DB shoulder press 3×8–12 · DB lateral raise 3×12–20 · Face pull 3×15–20 · Cable crunch 3×10–15 · Plank 3×20–40 s |
-| Chest + Triceps (2) | DB bench press 3×8–12 · Incline machine press 3×8–12 · Cable fly 3×12–15 · Assisted dip 2×8–12 · Overhead cable extension 2×10–15 |
+| Chest + Triceps (2) | Pec-deck 3×12–15 · Incline barbell press 3×8–12 (2:30) · Flat barbell bench press 3×8–12 (2:30) · Assisted dip 2×8–12 · Overhead cable extension 2×10–15 |
 | Back + Biceps (2) | Assisted pull-up 3×6–10 · Chest-supported row 3×8–12 · Reverse pec-deck 2×15–20 · Incline DB curl 3×10–15 · EZ-bar curl 2×8–12 |
 
 ### Full-body week extras

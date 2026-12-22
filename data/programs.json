@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "programs": [
   {
    "id": "beginner_alt",
@@ -119,13 +119,13 @@
      "name": "Chest + Triceps",
      "exercises": [
       {
-       "exercise_id": "machine_chest_press",
+       "exercise_id": "pec_deck",
        "sets": 3,
-       "rep_min": 8,
-       "rep_max": 12,
+       "rep_min": 12,
+       "rep_max": 15,
        "target_rir": 2,
-       "rest_sec": 120,
-       "progression": "linear"
+       "rest_sec": 75,
+       "progression": "double"
       },
       {
        "exercise_id": "incline_db_press",
@@ -137,13 +137,13 @@
        "progression": "double"
       },
       {
-       "exercise_id": "pec_deck",
+       "exercise_id": "db_bench_press",
        "sets": 3,
-       "rep_min": 12,
-       "rep_max": 15,
+       "rep_min": 8,
+       "rep_max": 12,
        "target_rir": 2,
-       "rest_sec": 75,
-       "progression": "double"
+       "rest_sec": 120,
+       "progression": "linear"
       },
       {
        "exercise_id": "rope_pushdown",
@@ -332,31 +332,31 @@
      "name": "Chest + Triceps (2)",
      "exercises": [
       {
-       "exercise_id": "db_bench_press",
-       "sets": 3,
-       "rep_min": 8,
-       "rep_max": 12,
-       "target_rir": 2,
-       "rest_sec": 120,
-       "progression": "double"
-      },
-      {
-       "exercise_id": "incline_machine_press",
-       "sets": 3,
-       "rep_min": 8,
-       "rep_max": 12,
-       "target_rir": 2,
-       "rest_sec": 120,
-       "progression": "double"
-      },
-      {
-       "exercise_id": "cable_fly",
+       "exercise_id": "pec_deck",
        "sets": 3,
        "rep_min": 12,
        "rep_max": 15,
        "target_rir": 2,
        "rest_sec": 75,
        "progression": "double"
+      },
+      {
+       "exercise_id": "incline_bb_press",
+       "sets": 3,
+       "rep_min": 8,
+       "rep_max": 12,
+       "target_rir": 2,
+       "rest_sec": 150,
+       "progression": "double"
+      },
+      {
+       "exercise_id": "bb_bench_press",
+       "sets": 3,
+       "rep_min": 8,
+       "rep_max": 12,
+       "target_rir": 2,
+       "rest_sec": 150,
+       "progression": "linear"
       },
       {
        "exercise_id": "assisted_dip",
