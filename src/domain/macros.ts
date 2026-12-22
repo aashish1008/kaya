@@ -31,8 +31,8 @@ export type CalorieTarget = {
   kcal: number;
   /** Actual deficit vs TDEE after floors (never above 500). */
   deficit: number;
-  /** Set when a floor raised the target (RELIABILITY.md §3). */
-  floor: 'bmr' | 'minimum' | null;
+  /** Set when a floor raised the target (RELIABILITY.md §3): BMR, 1,500 kcal, or the 500 kcal deficit cap. */
+  floor: 'bmr' | 'minimum' | 'max_deficit' | null;
 };
 
 /**
@@ -49,7 +49,9 @@ export function calorieTarget(input: {
     DEFICIT_MIN_KCAL,
     DEFICIT_MAX_KCAL,
   );
-  return applyFloors(round10(input.tdee - deficit), input.tdee, input.bmr);
+  const target = applyFloors(round10(input.tdee - deficit), input.tdee, input.bmr);
+  // The deficit here is already ≤ 500; a cap raise can only come from round10, so it isn't a reason to show.
+  return target.floor === 'max_deficit' ? { ...target, floor: null } : target;
 }
 
 /** Raise a kcal target to the floors and report the resulting deficit. */
@@ -66,7 +68,10 @@ export function applyFloors(kcal: number, tdee: number, bmr: number): CalorieTar
     floor = 'bmr';
   }
   const tdeeFloor = Math.round(tdee) - DEFICIT_MAX_KCAL;
-  if (value < tdeeFloor) value = round10(Math.ceil(tdeeFloor / 10) * 10);
+  if (value < tdeeFloor) {
+    value = round10(Math.ceil(tdeeFloor / 10) * 10);
+    floor = 'max_deficit';
+  }
   return { kcal: value, deficit: Math.max(0, Math.round(tdee) - value), floor };
 }
 

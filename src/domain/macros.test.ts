@@ -1,5 +1,6 @@
 import {
   adjustMacros,
+  applyFloors,
   calorieTarget,
   deficitPct,
   isLowProteinMeal,
@@ -40,6 +41,18 @@ describe('calorie target (§2 + floors)', () => {
       deficit: 300,
       floor: 'minimum',
     });
+  });
+
+  it('an edited target more than 500 below TDEE is raised, and says why', () => {
+    expect(applyFloors(1400, 2405, 1749)).toEqual({
+      kcal: 1910,
+      deficit: 495,
+      floor: 'max_deficit',
+    });
+    // Any raise by the cap is reported, however small.
+    expect(applyFloors(1900, 2405, 1749).floor).toBe('max_deficit');
+    // Plain rounding of a capped deficit is not reported as a raise.
+    expect(calorieTarget({ tdee: 2504, bmr: 1800, estBfPct: 30 }).floor).toBeNull();
   });
 
   it('never goes below BMR', () => {
