@@ -99,6 +99,8 @@ The PWA implements every table above in `src/db/` with the same names and fields
 **Added in Phase 4 (schema version 2, 22/12/2026)**
 - `workout_session.feel` ('easy'|'right'|'hard', null): the "How did it feel?" answer on the workout summary.
 - `exercise.cues` is filled from `exercises.json` (`cues`: short how-to steps, newline-separated).
+- `exercise.load` ('external'|'bodyweight'|'added'|'assisted'|'time'): how the exercise is loaded, explicit in `exercises.json` rather than guessed from `equipment`. `external` = a weight you choose (starting-weight flow); `bodyweight` = reps only (captain's chair and ab wheel included); `added` = weight added to bodyweight, starting at 0 kg (weighted dip and pull-up); `assisted` = machine help, where progress means less help and the starting flow begins at the most help; `time` = holds in seconds.
+- `exercise_setting.lightest_kg` is the starting setting: the lightest weight for `external` exercises, the **most help** for `assisted` ones.
 ```
 schedule_override(id PK, date date, kind 'moved'|'skipped', program_day_id FK, to_date date null, created_at)
     -- a session moved to Sunday of the same week (to_date) or skipped; one row per original date

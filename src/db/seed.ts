@@ -32,6 +32,7 @@ type RawExercise = {
   is_time_based?: boolean;
   /** Short how-to steps. */
   cues?: string[];
+  load: 'external' | 'bodyweight' | 'added' | 'assisted' | 'time';
 };
 type RawProgramExercise = {
   exercise_id: string;
@@ -98,6 +99,7 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
       cues: (e.cues ?? []).join('\n'),
       is_custom: 0,
       is_time_based: flag(e.is_time_based),
+      load: e.load,
     }),
   );
   const exerciseIds = new Set(exercises.map((e) => e.id));

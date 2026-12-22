@@ -121,6 +121,7 @@ export const exerciseSchema = z.object({
   cues: z.string().max(2000),
   is_custom: flag,
   is_time_based: flag,
+  load: z.enum(['external', 'bodyweight', 'added', 'assisted', 'time']),
 });
 
 export const programSchema = z.object({
