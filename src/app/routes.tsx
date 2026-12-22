@@ -18,6 +18,10 @@ import { SavedMealsScreen } from '../features/food/SavedMealsScreen';
 import { CustomFoodScreen } from '../features/food/CustomFoodScreen';
 import { QuickAddScreen } from '../features/food/QuickAddScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
+import { AddMeasurementScreen } from '../features/progress/AddMeasurementScreen';
+import { MeasurementSavedScreen } from '../features/progress/MeasurementSavedScreen';
+import { PhotosScreen } from '../features/progress/PhotosScreen';
+import { CompareScreen } from '../features/progress/CompareScreen';
 import { MeScreen } from '../features/me/MeScreen';
 import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
 
@@ -39,6 +43,10 @@ export const routes: RouteObject[] = [
       { path: 'food/custom', element: <CustomFoodScreen /> },
       { path: 'food/quick', element: <QuickAddScreen /> },
       { path: 'food/meals', element: <SavedMealsScreen /> },
+      { path: 'progress/measure', element: <AddMeasurementScreen /> },
+      { path: 'progress/saved/:id', element: <MeasurementSavedScreen /> },
+      { path: 'progress/photos', element: <PhotosScreen /> },
+      { path: 'progress/compare', element: <CompareScreen /> },
     ],
   },
   {
