@@ -18,6 +18,9 @@ const flag = z.union([z.literal(0), z.literal(1)]);
 const deletedAt = epoch.nullable();
 const json = z.unknown();
 
+/** set_log.set_idx ranges: work sets, warm-ups added in the session, starting-weight tries. */
+export const SET_IDX = { work: 0, warmup: 50, startingTry: 100, max: 149 } as const;
+
 export const LIMITS = {
   weightKg: [30, 250],
   heightCm: [120, 230],
@@ -182,7 +185,8 @@ export const setLogSchema = z.object({
   id,
   session_id: id,
   exercise_id: id,
-  set_idx: z.number().int().min(0).max(50),
+  // 0–49 work sets, 50–99 warm-ups, 100–149 starting-weight tries (see SET_IDX).
+  set_idx: z.number().int().min(0).max(149),
   is_warmup: flag,
   weight_kg: range(LIMITS.setWeightKg),
   reps: z.number().int().min(LIMITS.reps[0]).max(LIMITS.reps[1]).nullable(),

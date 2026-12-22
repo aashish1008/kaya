@@ -45,6 +45,10 @@ describe('workout logging (RELIABILITY §2)', () => {
     const s = await startSession(db, { name: 'X', programDayId: null });
     await expect(saveSet(db, set(s.id, 0, { reps: 101 }))).rejects.toThrow('reps');
     await expect(saveSet(db, set(s.id, 0, { weight_kg: 501 }))).rejects.toThrow('weight_kg');
+    // Warm-ups (50+) and starting-weight tries (100+) are valid set numbers.
+    await expect(saveSet(db, set(s.id, 51, { is_warmup: 1 }))).resolves.toBeTruthy();
+    await expect(saveSet(db, set(s.id, 102, { is_warmup: 1 }))).resolves.toBeTruthy();
+    await expect(saveSet(db, set(s.id, 150))).rejects.toThrow('set_idx');
   });
 
   it('an unfinished workout from the last 12 h is offered for resume with its sets', async () => {
