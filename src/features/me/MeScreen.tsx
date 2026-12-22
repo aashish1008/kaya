@@ -1,6 +1,13 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ChoiceChips } from '../../components/ChoiceChips';
 import { Placeholder } from '../../components/Placeholder';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { useDb } from '../../db/DbContext';
+import { getUnits, setUnits } from '../../db/repos/plan';
+import { METRIC, type LengthUnit, type WeightUnit } from '../../domain/units';
 import { usePwaStore } from '../../stores/pwaStore';
+import { ResetApp } from './ResetApp';
+import './me.css';
 
 const STORAGE_LABEL = {
   unknown: 'Checking…',
@@ -10,11 +17,48 @@ const STORAGE_LABEL = {
 } as const;
 
 export function MeScreen() {
+  const db = useDb();
   const storage = usePwaStore((s) => s.storagePersistence);
+  const units = useLiveQuery(() => getUnits(db), [db]) ?? METRIC;
   return (
     <>
       <ScreenHeader title="Goals" />
-      <Placeholder>Targets, goals, level and settings will appear here.</Placeholder>
+      <Placeholder>Targets, goals and level will appear here.</Placeholder>
+
+      <section className="me-section" aria-labelledby="units-title">
+        <h2 id="units-title" className="me-section__title">
+          Units for typing
+        </h2>
+        <p className="me-section__text">
+          Type measurements in the unit you like. Kaya always stores and shows them in cm and kg.
+        </p>
+        <ChoiceChips
+          label="Body measurements"
+          options={[
+            { value: 'cm', label: 'cm' },
+            { value: 'in', label: 'inches' },
+          ]}
+          value={units.length}
+          onChange={(v) => void setUnits(db, { ...units, length: v as LengthUnit })}
+        />
+        <ChoiceChips
+          label="Weights"
+          options={[
+            { value: 'kg', label: 'kg' },
+            { value: 'lb', label: 'lb' },
+          ]}
+          value={units.weight}
+          onChange={(v) => void setUnits(db, { ...units, weight: v as WeightUnit })}
+        />
+      </section>
+
+      <section className="me-section" aria-labelledby="testing-title">
+        <h2 id="testing-title" className="me-section__title">
+          Start over
+        </h2>
+        <ResetApp />
+      </section>
+
       <p className="me-storage" aria-live="polite">
         Storage: {STORAGE_LABEL[storage]}
       </p>

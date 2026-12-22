@@ -1,0 +1,79 @@
+/* design/source/Main.dc.html — the lime workout card */
+.today-card {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--radius-card);
+  padding: var(--card-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.today-card--rest {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.today-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-sm);
+}
+
+.today-card__eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.today-card__title {
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.today-card__list {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.today-card--rest .today-card__list {
+  color: var(--text-muted);
+}
+
+.today-card__btn {
+  margin-top: 6px;
+  height: var(--button-height);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.today-card__link {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  color: inherit;
+}
+
+.today-card--rest .today-card__link {
+  color: var(--accent);
+}
+
+.today-card__done {
+  margin: 0;
+  font-weight: 700;
+}

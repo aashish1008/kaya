@@ -1,7 +1,15 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { AppLayout } from './AppLayout';
+import { ProfileGate } from './ProfileGate';
 import { TodayScreen } from '../features/today/TodayScreen';
 import { PlanScreen } from '../features/plan/PlanScreen';
+import { ProgramScreen } from '../features/plan/ProgramScreen';
+import { DayDetailScreen } from '../features/plan/DayDetailScreen';
+import { ExerciseDetailScreen } from '../features/plan/ExerciseDetailScreen';
+import { ReplaceScreen } from '../features/plan/ReplaceScreen';
+import { WorkoutScreen } from '../features/workout/WorkoutScreen';
+import { SummaryScreen } from '../features/workout/SummaryScreen';
+import { NextReadyScreen } from '../features/workout/NextReadyScreen';
 import { FoodScreen } from '../features/food/FoodScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { MeScreen } from '../features/me/MeScreen';
@@ -10,10 +18,23 @@ import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
 export const routes: RouteObject[] = [
   { path: 'onboarding', element: <OnboardingFlow /> },
   {
+    // Full-screen pages without the tab bar (app-flow.png).
+    element: <ProfileGate />,
+    children: [
+      { path: 'plan/day/:date', element: <DayDetailScreen /> },
+      { path: 'exercise/:id', element: <ExerciseDetailScreen /> },
+      { path: 'exercise/:id/replace', element: <ReplaceScreen /> },
+      { path: 'workout', element: <WorkoutScreen /> },
+      { path: 'workout/summary', element: <SummaryScreen /> },
+      { path: 'workout/next/:sessionId', element: <NextReadyScreen /> },
+    ],
+  },
+  {
     element: <AppLayout />,
     children: [
       { index: true, element: <TodayScreen /> },
       { path: 'plan', element: <PlanScreen /> },
+      { path: 'plan/workouts', element: <ProgramScreen /> },
       { path: 'food', element: <FoodScreen /> },
       { path: 'progress', element: <ProgressScreen /> },
       { path: 'me', element: <MeScreen /> },
