@@ -30,6 +30,8 @@ type RawExercise = {
   easier_id: string | null;
   harder_id: string | null;
   is_time_based?: boolean;
+  /** Short how-to steps. */
+  cues?: string[];
 };
 type RawProgramExercise = {
   exercise_id: string;
@@ -93,7 +95,7 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
       mechanic: e.mechanic,
       easier_id: e.easier_id,
       harder_id: e.harder_id,
-      cues: '',
+      cues: (e.cues ?? []).join('\n'),
       is_custom: 0,
       is_time_based: flag(e.is_time_based),
     }),

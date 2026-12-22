@@ -12,6 +12,7 @@ describe('seed data', () => {
   it('maps every seed file into valid rows with stable ids', () => {
     const rows = buildSeedRows();
     expect(rows.exercises).toHaveLength(70);
+    expect(rows.exercises.every((e) => e.cues.split('\n').length === 3)).toBe(true);
     expect(rows.programs.map((p) => p.id)).toEqual([
       'beginner_alt',
       'intermediate_ul',
@@ -37,7 +38,7 @@ describe('seed data', () => {
     expect(await db.exercise.count()).toBe(70);
     expect(await db.food.count()).toBe(32);
     expect(await db.program_day.where('program_id').equals('beginner_alt').count()).toBe(10);
-    expect(await getMeta(db, 'seed_version')).toBe('exercises@1+programs@1+foods@1');
+    expect(await getMeta(db, 'seed_version')).toBe('exercises@2+programs@1+foods@1');
     expect(await seedDatabase(db)).toBe('up_to_date');
     expect(await db.food.count()).toBe(32);
   });
