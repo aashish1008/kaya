@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 __pycache__/
+
+# Personal Claude Code settings
+.claude/settings.local.json

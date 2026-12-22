@@ -29,6 +29,7 @@ import type {
   ScheduleOverride,
   ProgramExerciseOverride,
   ExerciseSetting,
+  ProgramDayCustom,
 } from './schema';
 
 export type Stores = Partial<Record<TableName, string | null>>;
@@ -92,6 +93,11 @@ export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [
         });
     },
   },
+  {
+    // v0.5.2: the user's own version of a program day.
+    version: 3,
+    stores: { program_day_custom: 'program_day_id' },
+  },
 ];
 
 export const SCHEMA_VERSION = SCHEMA_VERSIONS[SCHEMA_VERSIONS.length - 1]?.version ?? 1;
@@ -128,6 +134,7 @@ export class KayaDB extends Dexie {
   schedule_override!: Table<ScheduleOverride, string>;
   program_exercise_override!: Table<ProgramExerciseOverride, string>;
   exercise_setting!: Table<ExerciseSetting, string>;
+  program_day_custom!: Table<ProgramDayCustom, string>;
 
   constructor(name = 'kaya', versions: readonly SchemaVersion[] = SCHEMA_VERSIONS) {
     super(name);
@@ -154,13 +161,20 @@ export async function snapshotBeforeUpgrade(
   to: number,
 ): Promise<void> {
   const data: Record<string, unknown[]> = {};
-  for (const table of tx.db.tables) {
-    if (SNAPSHOT_SKIP.has(table.name)) continue;
-    const rows = await tx.table(table.name).toArray();
-    data[table.name] =
-      table.name === 'photo'
-        ? rows.map((r: Record<string, unknown>) => ({ ...r, bytes: null }))
-        : rows;
+  // Only the stores that exist at this step: in a multi-step upgrade, later versions'
+  // tables are not part of the earlier steps' transaction.
+  for (const name of tx.storeNames) {
+    if (SNAPSHOT_SKIP.has(name)) continue;
+    let table;
+    try {
+      table = tx.table(name);
+    } catch (e) {
+      if ((e as Error).name === 'NotFoundError') continue; // created by a later step
+      throw e;
+    }
+    const rows = await table.toArray();
+    data[name] =
+      name === 'photo' ? rows.map((r: Record<string, unknown>) => ({ ...r, bytes: null })) : rows;
   }
   const snapshots = tx.table<BackupSnapshot, string>('backup_snapshots');
   await snapshots.add({

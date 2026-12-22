@@ -1,4 +1,5 @@
 import type { Exercise, ProgramExercise } from '../../db/schema';
+import { sessionSeconds } from '../../domain/sessionFit';
 
 const MUSCLES: Record<string, string> = {
   chest: 'Chest',
@@ -17,6 +18,9 @@ const MUSCLES: Record<string, string> = {
 };
 
 export const muscleLabel = (m: string) => MUSCLES[m] ?? m;
+
+/** Display order of muscles (pickers, legends). */
+export const MUSCLE_ORDER = Object.keys(MUSCLES) as (keyof typeof MUSCLES)[];
 
 const EQUIPMENT: Record<string, string> = {
   barbell: 'Barbell',
@@ -71,6 +75,6 @@ export function weightText(ex: Exercise, kg: number | null): string {
 
 /** Rough session length: work sets × (45 s + rest) + 5 min warm-up, to the nearest 5 min. */
 export function estimateMinutes(pes: Pick<ProgramExercise, 'sets' | 'rest_sec'>[]): number {
-  const sec = pes.reduce((t, pe) => t + pe.sets * (45 + pe.rest_sec), 300);
+  const sec = sessionSeconds(pes);
   return Math.max(10, Math.round(sec / 60 / 5) * 5);
 }

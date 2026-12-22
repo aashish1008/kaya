@@ -12,7 +12,7 @@ Open app → see today's workout and calories left → train (log sets) → log 
 ## Screens (see the design canvas, `docs/DESIGN.md`)
 
 ### 0. Onboarding (first launch only)
-- Inputs: program start date (a Monday; default the coming Monday), name, date of birth, height (cm), current weight (kg), waist at navel (cm), neck (cm), activity level (5 options), diet type (veg / egg / non-veg), training days per week (3 default), gym equipment (machines, dumbbells, barbell, cables, pull-up bar — multi-select), dumbbell jump (default 2.5 kg).
+- Inputs: program start date (a Monday; default the coming Monday), name, date of birth, height (cm), current weight (kg), waist at navel (cm), neck (cm), activity level (5 options), diet type (veg / egg / non-veg), training days per week (3 default), gym equipment (machines, dumbbells, barbell, cables, pull-up bar — multi-select), workout length (45 / 60 / 75 / 90 min, default 60, includes warm-up and rests), dumbbell jump (default 2.5 kg).
 - Output: calculated BMR, TDEE, calorie target, macro targets, starting level = Beginner, program = Full Body A/B. Show the numbers with "starting estimate" label; allow edit.
 - Goals step: target weight, target waist, optional strength goal (exercise + kg × reps). App shows ETA from ALGORITHMS.md.
 - Disclaimer screen: not medical advice; consult a doctor if you have a condition.
@@ -40,6 +40,9 @@ Open app → see today's workout and calories left → train (log sets) → log 
 - Settings: training days (default Mon–Sat), week pattern (alternating / full body only / split only).
 - Current week number; 7-day list with session names, status (done / today / upcoming / missed). A missed session can be moved to Sunday.
 - Tap a day → session detail (exercises, sets, reps); edit/swap exercises.
+- **Edit day** (any session in any program): remove, add (suggested first, then by muscle, only exercises the user's equipment allows) and reorder exercises; "Reset to suggested". Removing warns when a muscle drops below its weekly minimum. Changes apply to every occurrence of that session; locked while that session's workout is in progress.
+- Suggested sessions are fitted to the workout length (ALGORITHMS.md §17); the day shows "≈ m of N min".
+- Exercise detail shows a 3D person doing one rep with the real equipment, the worked muscles highlighted (main red, helpers orange) and a legend; drag to turn him. Falls back to the 2D figure without WebGL; Reduce Motion shows start and finish.
 - Weekly volume panel: fractional sets per muscle vs target band (chest, back, shoulders, biceps, triceps, quads, hamstrings, glutes, calves, abs).
 - Deload weeks shown when scheduled or triggered.
 
@@ -64,7 +67,7 @@ Open app → see today's workout and calories left → train (log sets) → log 
 - Goals with progress bars and ETA; edit goals.
 - Level and level-up checklist (weeks trained, attendance %, stalls, form self-check).
 - Weekly check-in history (weight change, avg kcal, adherence, estimated TDEE, adjustment made).
-- Settings: units fixed metric, check-in day, reminders (workout, weigh-in, log meals), equipment & increments, diet type, export data (JSON + CSV), import, reset.
+- Settings: units fixed metric, check-in day, reminders (workout, weigh-in, log meals), equipment & increments, workout length, diet type, export data (JSON + CSV), import, reset.
 
 ## Weekly check-in (every 7 days)
 Computes from ALGORITHMS.md: trend change %/week, avg logged kcal, logging adherence, back-calculated TDEE, recommendation (keep / −150 kcal / +150 kcal / "recomposition, no change" / "log more first"). User accepts or skips; snapshot saved.

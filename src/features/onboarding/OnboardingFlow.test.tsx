@@ -4,6 +4,7 @@ import { RouterProvider, createMemoryRouter } from 'react-router';
 import { routes } from '../../app/routes';
 import { KayaDB } from '../../db/db';
 import { DbProvider } from '../../db/DbContext';
+import { getSessionMinutes } from '../../db/repos/plan';
 import { getProfile, targetsOn } from '../../db/repos/profile';
 import { loadDraft } from '../../db/repos/onboarding';
 import { seedDatabase } from '../../db/seed';
@@ -79,8 +80,10 @@ describe('onboarding', () => {
     expect(card).toHaveTextContent('1,970 kcal');
     await next(u);
 
-    // 4–6: keep the defaults.
+    // 4–6: keep the defaults, but train 75 min a workout.
     await next(u);
+    expect(screen.getByRole('radio', { name: '60 min' })).toHaveAttribute('aria-checked', 'true');
+    await u.click(screen.getByRole('radio', { name: '75 min' }));
     await next(u);
     await u.type(screen.getByLabelText('Target weight, kg'), '75');
     expect(screen.getByText(/Around 01\/03\/2027 – 29\/03\/2027/)).toBeInTheDocument();
@@ -95,6 +98,7 @@ describe('onboarding', () => {
     expect(router.state.location.pathname).toBe('/');
     expect(await getProfile(db)).toMatchObject({ name: 'Me', level_started_on: '2026-12-14' });
     expect((await targetsOn(db, localDate('2026-12-21')))?.kcal).toBe(1970);
+    expect(await getSessionMinutes(db)).toBe(75);
   });
 
   it('resumes at the same step after the app is closed', async () => {

@@ -44,7 +44,9 @@ export default defineConfig({
       },
       workbox: {
         // Precache everything so the app works with zero network after first load.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,webmanifest,json}'],
+        // v0.5.2: the 3D man (glb) and the local Draco decoder (wasm) work offline too.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,webmanifest,json,glb,wasm}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
       },

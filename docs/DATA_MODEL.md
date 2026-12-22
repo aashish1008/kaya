@@ -109,6 +109,7 @@ program_exercise_override(program_exercise_id PK, exercise_id FK, created_at)
     -- "Always use this in the plan" swaps; the plan shows exercise_id instead of the original
 exercise_setting(exercise_id PK, lightest_kg real, updated_at)
     -- the lightest setting on the machine / smallest dumbbell, asked once per exercise
+program_day_custom(program_day_id PK, items json, updated_at)        -- v0.5.2: the user's own version of a day
 ```
 `meta.units` = `{length: 'cm'|'in', weight: 'kg'|'lb'}` (entry only; storage and display stay metric).
 `meta.rest_timer` = `{session_id, exercise_id, ends_at, total_sec}` so the rest timer survives the app closing.
@@ -127,3 +128,7 @@ backup_snapshots(id PK, created_at, from_version int, to_version int, data json)
 - Photos: `kaya-photos-YYYY-MM-DD.zip` with one JPEG per photo plus `photos.json` (the photo rows).
 - CSV: `kaya-weight-…`, `kaya-measurements-…`, `kaya-sets-…` and `kaya-food-…`, each with dates as YYYY-MM-DD.
 - Import checks the app name, schema version and every row (zod) before it touches the database, then replaces all user tables in one transaction. Seed rows come back from the file too.
+
+**v0.5.2 (22/12/2026), schema version 3**
+- `program_day_custom`: the user's own version of a program day. `items` is the ordered list `[{exercise_id, sets, rep_min, rep_max, target_rir, rest_sec, progression, is_time_based}]` (1–15 items, sets 1–6). When a row exists it replaces that day's seeded `program_exercise` rows everywhere; re-seeding never touches it; Reset deletes it. Exported and imported with backups; older backups simply have none.
+- `meta.session_minutes`: workout length, 45 | 60 | 75 | 90 (default 60). Suggested days are fitted to it (ALGORITHMS §17); customised days are not.

@@ -342,6 +342,24 @@ export const programExerciseOverrideSchema = z.object({
   created_at: epoch,
 });
 
+export const customItemSchema = z.object({
+  exercise_id: id,
+  sets: z.number().int().min(1).max(6),
+  rep_min: z.number().int().min(1).max(120),
+  rep_max: z.number().int().min(1).max(120),
+  target_rir: z.number().int().min(0).max(5),
+  rest_sec: z.number().int().min(0).max(600),
+  progression: z.enum(['linear', 'double']),
+  is_time_based: flag,
+});
+
+/** v0.5.2: the user's own version of a program day (replaces its seeded rows). */
+export const programDayCustomSchema = z.object({
+  program_day_id: id,
+  items: z.array(customItemSchema).min(1).max(15),
+  updated_at: epoch,
+});
+
 export const exerciseSettingSchema = z.object({
   exercise_id: id,
   lightest_kg: range(LIMITS.setWeightKg),
@@ -416,6 +434,7 @@ export const TABLES = {
   schedule_override: scheduleOverrideSchema,
   program_exercise_override: programExerciseOverrideSchema,
   exercise_setting: exerciseSettingSchema,
+  program_day_custom: programDayCustomSchema,
 } as const;
 
 export type TableName = keyof typeof TABLES;
@@ -448,6 +467,8 @@ export type BackupSnapshot = Row<'backup_snapshots'>;
 export type ScheduleOverride = Row<'schedule_override'>;
 export type ProgramExerciseOverride = Row<'program_exercise_override'>;
 export type ExerciseSetting = Row<'exercise_setting'>;
+export type ProgramDayCustom = Row<'program_day_custom'>;
+export type CustomItem = z.infer<typeof customItemSchema>;
 
 /** Tables that never leave the phone through export (snapshots are internal). */
 export const NOT_EXPORTED: readonly TableName[] = ['backup_snapshots'];

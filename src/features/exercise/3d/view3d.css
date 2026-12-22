@@ -1,0 +1,63 @@
+/* 3D exercise view (v0.5.2) */
+.ev3__view {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  max-height: min(360px, 45svh);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: radial-gradient(var(--track), var(--surface));
+  /* Horizontal drag turns him; vertical swipes still scroll the page. */
+  touch-action: pan-y;
+}
+
+.ev3__view--hidden {
+  position: absolute;
+  width: 300px;
+  height: 315px;
+  left: -10000px;
+}
+
+.ev3__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ev3__still {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-control-sm);
+  background: radial-gradient(var(--track), var(--surface));
+}
+
+.ev3__legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.ev3__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ev3__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.ev3__dot--main {
+  background: var(--muscle-main);
+}
+
+.ev3__dot--help {
+  background: var(--muscle-help);
+}

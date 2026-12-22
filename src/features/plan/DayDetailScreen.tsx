@@ -1,11 +1,22 @@
 import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
-import { clearOverride, moveSession, skipSession } from '../../db/repos/plan';
-import { findInProgress, startSession } from '../../db/repos/training';
+import {
+  clearOverride,
+  LastExerciseError,
+  moveInDay,
+  moveSession,
+  removeFromDay,
+  resetDay,
+  skipSession,
+} from '../../db/repos/plan';
+import { ConfirmSheet } from '../../components/ConfirmSheet';
+import { removalWarnings } from '../../domain/prescription';
+import { findInProgress } from '../../db/repos/training';
 import {
   formatDisplayDate,
   formatShortDate,
@@ -14,9 +25,11 @@ import {
 } from '../../domain/localDate';
 import { today } from '../../lib/clock';
 import { currentWeekIndex, sundayFor } from '../../lib/weekPlan';
-import { estimateMinutes, restLabel, setsReps, weightText } from './labels';
-import { loadWeek } from './weekData';
+import { estimateMinutes, muscleLabel, restLabel, setsReps, weightText } from './labels';
+import { startPlannedSession } from '../workout/sessionData';
+import { loadWeek, musclesOf, plannedWeekVolume, timesInWeek } from './weekData';
 import '../../components/screen.css';
+import './plan.css';
 
 type Cardio = { kind: string; minutes: [number, number]; modes: string[] };
 
@@ -26,6 +39,17 @@ export function DayDetailScreen() {
   const navigate = useNavigate();
   const { date: param } = useParams();
   const [busy, setBusy] = useState(false);
+  const [sp, setSp] = useSearchParams();
+  const editing = sp.get('edit') === '1';
+  const setEditing = (on: boolean) => setSp(on ? { edit: '1' } : {}, { replace: true });
+  const [announce, setAnnounce] = useState('');
+  const [confirm, setConfirm] = useState<null | {
+    title: string;
+    message: string;
+    label: string;
+    destructive: boolean;
+    action: () => Promise<unknown>;
+  }>(null);
   const t = today();
   const date = param && isLocalDate(param) ? (param as LocalDate) : null;
   const data = useLiveQuery(async () => {
@@ -73,7 +97,7 @@ export function DayDetailScreen() {
   const start = (p: NonNullable<typeof plan>) =>
     run(
       async () => {
-        if (!open) await startSession(db, { name: p.day.name, programDayId: p.day.id });
+        if (!open) await startPlannedSession(db, p);
       },
       () => navigate('/workout'),
     );
@@ -86,10 +110,44 @@ export function DayDetailScreen() {
     );
   }
 
+  const dayId = plan.day.id;
+  // Edits change every date of this day, so any open workout of the same day locks them.
+  const inProgressHere = open?.session.program_day_id === dayId;
+  const isEditing = editing && !inProgressHere;
+  const fitted = Object.fromEntries(plan.items.map((i) => [i.exercise.id, i.pe.sets]));
+  const askRemove = (it: (typeof plan.items)[number]) => {
+    const warn = removalWarnings(
+      plannedWeekVolume(week),
+      { sets: it.pe.sets, muscles: musclesOf(it.exercise), times: timesInWeek(week, dayId) },
+      week.profile.level,
+    );
+    const remove = () =>
+      removeFromDay(db, dayId, it.exercise.id, fitted).then(
+        () => setAnnounce(`${it.exercise.name} removed`),
+        (e: unknown) => {
+          if (!(e instanceof LastExerciseError)) throw e;
+        },
+      );
+    if (!warn.length) return void run(remove);
+    setConfirm({
+      title: `Remove ${it.exercise.name}?`,
+      message: warn
+        .map(
+          (w) =>
+            `${muscleLabel(w.muscle)}: down to ${Math.round(w.sets * 10) / 10} sets this week (aim ${w.band.min}\u2060–\u2060${w.band.max}).`,
+        )
+        .join(' ')
+        .concat(' Remove anyway?'),
+      label: 'Remove anyway',
+      destructive: true,
+      action: remove,
+    });
+  };
+
   const eyebrow = [
     formatDisplayDate(day.date),
     day.movedFrom ? `moved from ${formatShortDate(day.movedFrom).slice(0, 5)}` : null,
-    `≈ ${minutes} min`,
+    plan.custom ? `≈ ${minutes} min` : `≈ ${minutes} of ${week.budgetMin} min`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -101,7 +159,25 @@ export function DayDetailScreen() {
       backTo="/plan"
       backLabel="Back to plan"
       actions={
-        day.status === 'moved' || day.status === 'skipped' ? (
+        isEditing ? (
+          <div className="bottom-actions__row">
+            <button
+              type="button"
+              className="btn-lg btn-lg--secondary"
+              disabled={busy}
+              onClick={() => navigate(`/plan/day/${day.date}/add`)}
+            >
+              Add exercise
+            </button>
+            <button
+              type="button"
+              className="btn-lg btn-lg--primary"
+              onClick={() => setEditing(false)}
+            >
+              Done
+            </button>
+          </div>
+        ) : day.status === 'moved' || day.status === 'skipped' ? (
           <div className="bottom-actions__row">
             <button
               type="button"
@@ -163,27 +239,142 @@ export function DayDetailScreen() {
       }
     >
       {day.status === 'done' ? <p className="hint">Done. Nice work.</p> : null}
-      <ListCard label="Exercises">
-        {plan.items.map((it, i) => (
-          <ListRow
-            key={it.pe.id}
-            title={it.exercise.name}
-            sub={`${setsReps(it.pe)}${it.pe.rest_sec >= 90 ? ` · rest ${restLabel(it.pe.rest_sec)}` : ''}`}
-            value={weightText(it.exercise, states[i]?.current_weight_kg ?? null)}
-            onClick={() =>
-              navigate(`/exercise/${it.exercise.id}?pe=${encodeURIComponent(it.pe.id)}`)
-            }
-            label={`${it.exercise.name}, details`}
-          />
-        ))}
-      </ListCard>
-      {cardio ? (
+      {plan.custom || !isEditing ? (
+        <div className="chip-row">
+          {plan.custom ? <span className="tag tag--accent">Your version</span> : null}
+          {!isEditing ? (
+            <button
+              type="button"
+              className="btn-sm"
+              disabled={inProgressHere}
+              aria-describedby={inProgressHere ? 'edit-locked' : undefined}
+              onClick={() => setEditing(true)}
+            >
+              Edit day
+            </button>
+          ) : plan.custom ? (
+            <button
+              type="button"
+              className="btn-sm"
+              disabled={busy}
+              onClick={() =>
+                setConfirm({
+                  title: 'Reset to suggested',
+                  message: 'Go back to the suggested exercises for this day?',
+                  label: 'Reset',
+                  destructive: true,
+                  action: () => resetDay(db, dayId),
+                })
+              }
+            >
+              Reset to suggested
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {inProgressHere ? (
+        <p id="edit-locked" className="hint">
+          Finish the {plan.day.name} workout in progress first.
+        </p>
+      ) : null}
+      {isEditing ? (
+        <p className="muted-note">Changes apply to every {plan.day.name} in your plan.</p>
+      ) : null}
+      <p className="visually-hidden" aria-live="polite">
+        {announce}
+      </p>
+      {isEditing ? (
+        <section className="list-card" aria-label="Exercises">
+          {plan.items.map((it, i) => (
+            <div key={it.pe.id} style={{ display: 'contents' }}>
+              {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
+              <div className="edit-row" role="group" aria-label={it.exercise.name}>
+                <span className="edit-row__main">
+                  <span className="edit-row__title">{it.exercise.name}</span>
+                  <span className="edit-row__sub">{setsReps(it.pe)}</span>
+                </span>
+                <span className="edit-row__actions">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Move ${it.exercise.name} up`}
+                    disabled={busy || i === 0}
+                    onClick={() =>
+                      void run(async () => {
+                        await moveInDay(db, dayId, it.exercise.id, -1, fitted);
+                        setAnnounce(`${it.exercise.name} moved to ${i} of ${plan.items.length}`);
+                      })
+                    }
+                  >
+                    <ChevronUp size={20} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={`Move ${it.exercise.name} down`}
+                    disabled={busy || i === plan.items.length - 1}
+                    onClick={() =>
+                      void run(async () => {
+                        await moveInDay(db, dayId, it.exercise.id, 1, fitted);
+                        setAnnounce(
+                          `${it.exercise.name} moved to ${i + 2} of ${plan.items.length}`,
+                        );
+                      })
+                    }
+                  >
+                    <ChevronDown size={20} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    aria-label={`Remove ${it.exercise.name}`}
+                    disabled={busy || plan.items.length === 1}
+                    onClick={() => askRemove(it)}
+                  >
+                    Remove
+                  </button>
+                </span>
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : (
+        <ListCard label="Exercises">
+          {plan.items.map((it, i) => (
+            <ListRow
+              key={it.pe.id}
+              title={it.exercise.name}
+              sub={`${setsReps(it.pe)}${it.pe.rest_sec >= 90 ? ` · rest ${restLabel(it.pe.rest_sec)}` : ''}`}
+              value={weightText(it.exercise, states[i]?.current_weight_kg ?? null)}
+              onClick={() =>
+                navigate(`/exercise/${it.exercise.id}?pe=${encodeURIComponent(it.pe.id)}`)
+              }
+              label={`${it.exercise.name}, details`}
+            />
+          ))}
+        </ListCard>
+      )}
+      {confirm ? (
+        <ConfirmSheet
+          title={confirm.title}
+          message={confirm.message}
+          confirmLabel={confirm.label}
+          destructive={confirm.destructive}
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            const c = confirm;
+            setConfirm(null);
+            void run(c.action);
+          }}
+        />
+      ) : null}
+      {cardio && !isEditing ? (
         <p className="hint">
           Cardio: {cardio.modes.join(' or ')} for {cardio.minutes[0]}–{cardio.minutes[1]} min at an
           easy pace, then the core work above.
         </p>
       ) : null}
-      {sunday && day.status !== 'done' ? (
+      {sunday && day.status !== 'done' && !isEditing ? (
         <p className="hint">
           Gym closed or plans that day? Move this to Sunday {formatShortDate(sunday).slice(0, 5)}{' '}
           and the week stays complete.

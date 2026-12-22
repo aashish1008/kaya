@@ -4,10 +4,11 @@ import { logDiagnostic } from '../../db/repos/meta';
 import { Play } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
-import { findInProgress, startSession } from '../../db/repos/training';
+import { findInProgress } from '../../db/repos/training';
 import { today } from '../../lib/clock';
 import { estimateMinutes } from '../plan/labels';
 import { loadWeek } from '../plan/weekData';
+import { startPlannedSession } from '../workout/sessionData';
 import './today.css';
 
 /** Today's workout card (mockup Main): day n of 6, exercises, Start or Resume. */
@@ -19,16 +20,16 @@ export function TodayWorkoutCard() {
   const data = useLiveQuery(async () => {
     const week = await loadWeek(db, null, t);
     const open = await findInProgress(db);
-    if (!week) return { open, day: null, plan: null, n: 0, total: 0 };
+    if (!week) return { open, day: null, plan: null, n: 0, total: 0, budget: 60 };
     const sessions = week.week.days.filter((d) => d.dayId != null && d.status !== 'rest');
     const day = week.week.days.find((d) => d.date === t) ?? null;
     const plan = day?.dayId ? (week.plans.get(day.dayId) ?? null) : null;
     const n = day ? sessions.findIndex((d) => d.date === day.date) + 1 : 0;
-    return { open, day, plan, n, total: sessions.length };
+    return { open, day, plan, n, total: sessions.length, budget: week.budgetMin };
   }, [db, t]);
 
   if (!data) return null;
-  const { open, day, plan, n, total } = data;
+  const { open, day, plan, n, total, budget } = data;
 
   if (open) {
     return (
@@ -64,7 +65,7 @@ export function TodayWorkoutCard() {
     if (starting) return;
     setStarting(true);
     try {
-      await startSession(db, { name: plan.day.name, programDayId: plan.day.id });
+      await startPlannedSession(db, plan);
       navigate('/workout');
     } catch (e) {
       await logDiagnostic(db, e, { screen: 'today' });
@@ -78,7 +79,8 @@ export function TodayWorkoutCard() {
           Workout · Day {n} of {total}
         </span>
         <span className="today-card__eyebrow">
-          ≈ {estimateMinutes(plan.items.map((i) => i.pe))} min
+          ≈ {estimateMinutes(plan.items.map((i) => i.pe))}
+          {plan.custom ? '' : ` of ${budget}`} min
         </span>
       </div>
       <h2 className="today-card__title">{plan.day.name}</h2>

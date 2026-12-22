@@ -93,6 +93,7 @@ Each completed work set counts 1 for `primary_muscle`, 0.5 for each `secondary_m
 RIR: weeks 1–4 = 3–4; weeks 5–12 = 1–3; intermediate compounds 1–2, isolation 0–1; advanced block RIR 3 → 0.
 Rest: compound 120–180 s, isolation 60–90 s. Reps: compounds 5–10, accessories 8–15, arms 10–20, abs 8–20 or 20–60 s.
 Warm-up for first compound: 50 % × 8, 70 % × 5, 85 % × 2–3.
+**Exercises the user adds to a day (v0.5.2, `defaultPrescription`).** Matched to how PROGRAM.md trains similar lifts: compounds 3 × 6–10, rest 120 s; barbell compounds 3 × 5–8, rest 180 s; other leg compounds rest 150 s; isolation 3 × 10–15, rest 75 s; rear delts 3 × 15–20 and side delts 3 × 12–20, rest 60 s; arms 2 × 10–15, rest 60 s; abs 3 × 8–15 reps or 20–40 s, rest 60 s. Linear progression only for beginner compounds with external load; everything else double. Target RIR is stored as 2; the workout uses the week's RIR. Removing an exercise warns when a muscle newly drops below its §11 band minimum for the calendar week being edited.
 
 ## 13. Deload
 - Beginner: reactive only → suggest when e1RM falls on the same lift in 2 consecutive sessions, or user flags joint pain / poor sleep.
@@ -107,6 +108,13 @@ Weekly streak = weeks where planned sessions done ≥ planned − 1 and ≥ 5 da
 
 ## 16. Steps & cardio
 Step target ramps from baseline (first 7-day average) +1,000–2,000 per week until 8,000–10,000. LISS 2 × 30–45 min. Optional bike HIIT 6–10 × 30 s/90 s from intermediate.
+
+## 17. Workout length (v0.5.2, `src/domain/sessionFit.ts`)
+Session estimate = 5 min warm-up † + each work set × (45 s † + its rest). The user picks 45 / 60 / 75 / 90 min (default 60). Suggested days are fitted for the calendar week they fall in, counting every scheduled day; customised days are counted but never changed. † marks heuristics (values in `constants.ts`), not research numbers.
+- **Trim (over budget):** remove one set at a time: abs, then arm isolation, then other isolation, then compounds after the first (last exercise in the day first). Never the day's first compound; compounds keep ≥ 2 sets †, isolation ≥ 1; never take the exercise's **main** muscle below its §11 band minimum, or a **helper** muscle below 4 sets a week (Pelland's minimum effective dose). If nothing more can go, the day stays over and shows "≈ 68 of 60 min".
+- **Grow (at least 10 min † under budget):** one set per day per pass across the week (so no day takes all the spare volume), compounds before isolation, to the main muscle with the lowest share of its band middle. Never abs. Limits: main muscle within its band maximum, helpers ≤ 25 sets a week (the §11 flag), ≤ 5 sets per compound and ≤ 4 per isolation †, and at most 4 / 6 / 8 direct sets for one muscle in one session (beginner / intermediate / advanced) †.
+- **No growing** in beginner weeks 1–4 (RIR 3–4 learning weeks), for a 45 min budget, or on cardio and light days (trim only). Deload weeks are not fitted: when deloads are applied (§13), the halving happens after fitting. Cardio minutes are not part of the estimate.
+- Why: see RESEARCH.md, "Fitting sessions to the time available".
 
 ## Implementation decisions (Phase 1, 21/12/2026)
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.

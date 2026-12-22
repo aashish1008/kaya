@@ -18,6 +18,8 @@ export const colors = {
   fat: '#F27BBF',
   fibre: '#7EE2A8',
   warn: '#FFA94D',
+  muscleMain: '#E5352B',
+  muscleHelp: '#F5A033',
 } as const;
 
 export type ColorToken = keyof typeof colors;

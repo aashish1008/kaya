@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.5.2 (22/12/2026)
+
+- Edit any day in any plan: remove exercises, add new ones (suggested first, then by muscle, only what your gym has) and change their order; Reset to suggested brings the original back. Removing an exercise warns you if a muscle would drop below its weekly minimum
+- Workout length: setup and the Me tab ask how long one workout is (45, 60, 75 or 90 min, default 60); suggested days are trimmed or grown to fit, and each day shows about how long it takes
+- 3D demonstrations for all 70 exercises: a realistic person does one rep with the real machine, bench, rack, cable, barbell or dumbbells, and the muscles it works light up (main red, helpers orange); drag to turn him, pause any time. Works offline; without 3D support it shows the line figure
+- Front delts now count as a helper muscle on flyes and dips (like on presses), so weekly sets per muscle change slightly
+- Note: 0.5.2 adds features, not only fixes; it ships as a patch release by choice to keep the v0.5 line together
+
 ## 0.5.1 (22/12/2026)
 
 - Exercise animations: a line figure shows one rep of every exercise (up in about 1 s, down in about 2 s) with its equipment; pause it any time, and with Reduce Motion it shows the start and finish positions instead
