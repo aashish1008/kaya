@@ -166,7 +166,7 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
                 <span className="list-row__title">Trend weight</span>
                 <span className="list-row__sub">Smoothed over ~10 days</span>
               </span>
-              <span className="list-row__value tone-good">
+              <span className="list-row__value">
                 {trendBefore.toFixed(1)} → {(newTrend ?? trendBefore).toFixed(1)} kg
               </span>
             </div>
