@@ -74,7 +74,8 @@ describe('tab routes', () => {
     const router = renderAt('/');
     await userEvent.click(await screen.findByRole('link', { name: 'Food' }));
     expect(router.state.location.pathname).toBe('/food');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Food');
+    // The Food tab draws once its day has loaded from IndexedDB.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Food' })).toBeInTheDocument();
   });
 
   it('redirects unknown paths to Today', async () => {
