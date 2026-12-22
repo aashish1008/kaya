@@ -137,3 +137,16 @@ export const MAX_DIRECT_SETS_PER_SESSION = { beginner: 4, intermediate: 6, advan
 /** Helper (secondary) muscles: never trim below the minimum effective dose (Pelland) or grow past the §11 flag. */
 export const SECONDARY_FLOOR = 4;
 export const SECONDARY_CEILING = 25;
+
+// ---- Food log (ALGORITHMS §18) -------------------------------------------------------------
+
+/**
+ * † Create food: kcal is checked against the general Atwater factors (4 kcal/g protein and
+ * carbohydrate, 9 kcal/g fat; FAO 2003, "Food energy: methods of analysis and conversion
+ * factors"). Within 12 % counts as consistent; fibre-rich foods can sit lower. A hint only.
+ */
+export const ATWATER = { protein: 4, carbs: 4, fat: 9 } as const;
+export const ATWATER_TOLERANCE = 0.12;
+
+/** Standard meals, in the order the day shows them. */
+export const STANDARD_MEALS = ['breakfast', 'lunch', 'snack', 'dinner'] as const;

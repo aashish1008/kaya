@@ -116,6 +116,22 @@ Session estimate = 5 min warm-up † + each work set × (45 s † + its rest). T
 - **No growing** in beginner weeks 1–4 (RIR 3–4 learning weeks), for a 45 min budget, or on cardio and light days (trim only). Deload weeks are not fitted: when deloads are applied (§13), the halving happens after fitting. Cardio minutes are not part of the estimate.
 - Why: see RESEARCH.md, "Fitting sessions to the time available".
 
+
+## 18. Food log (v0.6.0)
+```ts
+// Totals: kcal rounded to whole kcal, grams to 0.1 g; "left" = target − eaten, shown neutral
+// (no red when over).
+// Meals: breakfast, lunch, snack, dinner always (in that order), then custom meal names by first
+// entry. A meal with entries is flagged when protein < perMealProteinMin (20 g, §3).
+proteinPer100kcal = round1(protein_g / kcal * 100)          // protein-density tag
+// Create food check (hint only, never blocks saving)          †
+atwater = round(4*protein_g + 4*carbs_g + 9*fat_g)
+consistent = |atwater − kcal| ≤ 0.12 * kcal                   // fibre-rich foods may sit lower
+// Portions: units = grams, then the food's units[], then serving_name/serving_g if not listed
+grams = round1(unit.g * qty)
+```
+**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Favourites and recent foods −1. Ties keep database order. Top 50.
+
 ## Implementation decisions (Phase 1, 21/12/2026)
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.
 
