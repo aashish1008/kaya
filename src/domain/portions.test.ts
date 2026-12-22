@@ -1,4 +1,4 @@
-import { gramsFor, unitsFor } from './portions';
+import { gramsFor, rawCookedPartner, unitsFor } from './portions';
 
 const paneer = {
   basis: 'per100g' as const,
@@ -40,5 +40,17 @@ describe('portions', () => {
     expect(gramsFor({ name: 'grams', g: 1 }, 150)).toBe(150);
     expect(gramsFor({ name: 'tsp', g: 5 }, 1.5)).toBe(7.5);
     expect(gramsFor({ name: 'x', g: 33.33 }, 1)).toBe(33.3);
+  });
+
+  it('finds the raw or cooked version of the same food', () => {
+    const foods = [
+      { id: 'r', name: 'Rice', state: 'raw' as const },
+      { id: 'rc', name: 'Rice, cooked', state: 'cooked' as const },
+      { id: 'm', name: 'Moong dal', state: 'raw' as const },
+      { id: 'b', name: 'Basmati rice, cooked', state: 'cooked' as const },
+    ];
+    expect(rawCookedPartner(foods[0]!, foods)?.id).toBe('rc');
+    expect(rawCookedPartner(foods[1]!, foods)?.id).toBe('r');
+    expect(rawCookedPartner(foods[2]!, foods)).toBeNull();
   });
 });

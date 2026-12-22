@@ -23,3 +23,22 @@ export function unitsFor(food: HasUnits): Unit[] {
 export function gramsFor(unit: Unit, qty: number): number {
   return Math.round(unit.g * qty * 10) / 10;
 }
+
+type Stateful = { id: string; name: string; state: 'raw' | 'cooked' | 'na' };
+
+const baseName = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/\s*\((raw|cooked|dry)\)\s*$/, '')
+    .replace(/,\s*(raw|cooked|dry)$/, '')
+    .trim();
+
+/** The same food in the other state (raw ↔ cooked), for the raw/cooked toggle; null if none. */
+export function rawCookedPartner<T extends Stateful>(food: T, foods: readonly T[]): T | null {
+  if (food.state === 'na') return null;
+  const want = food.state === 'raw' ? 'cooked' : 'raw';
+  const base = baseName(food.name);
+  return (
+    foods.find((f) => f.id !== food.id && f.state === want && baseName(f.name) === base) ?? null
+  );
+}

@@ -1,5 +1,6 @@
 import { nowMs, timeZone } from '../../lib/clock';
 import type { LocalDate } from '../../domain/localDate';
+import { sumNutrients } from '../../domain/nutrition';
 import { newId, type KayaDB } from '../db';
 import {
   validate,
@@ -126,12 +127,13 @@ export async function saveMealTemplate(
   items: { foodId: string; grams: number }[],
 ): Promise<MealTemplate> {
   const template = validate('meal_template', { id: newId(), name });
-  const rows: MealTemplateItem[] = items.map((i) =>
+  const rows: MealTemplateItem[] = items.map((i, position) =>
     validate('meal_template_item', {
       id: newId(),
       template_id: template.id,
       food_id: i.foodId,
       grams: i.grams,
+      position,
     }),
   );
   await db.transaction('rw', db.meal_template, db.meal_template_item, async () => {
@@ -149,7 +151,9 @@ export async function logMealTemplate(
   meal: string,
 ): Promise<FoodLog[]> {
   return db.transaction('rw', db.meal_template_item, db.food, db.food_log, async () => {
-    const items = await db.meal_template_item.where('template_id').equals(templateId).toArray();
+    const items = (
+      await db.meal_template_item.where('template_id').equals(templateId).toArray()
+    ).sort((a, b) => a.position - b.position);
     const foods = await db.food.bulkGet(items.map((i) => i.food_id));
     const now = nowMs();
     const zone = timeZone();
@@ -165,7 +169,7 @@ export async function logMealTemplate(
           name_snapshot: food.name,
           grams: item.grams,
           ...nutrientsFor(food, item.grams),
-          logged_at: now,
+          logged_at: now + i, // keeps the saved order
           tz: zone,
           deleted_at: null,
         }),
@@ -173,5 +177,114 @@ export async function logMealTemplate(
     });
     await db.food_log.bulkPut(logs);
     return logs;
+  });
+}
+
+// ---- v0.6.0: recents, copy, undo, saved meals from the log --------------------------------
+
+/** Foods logged most recently, each once, with the last amount used (quick-adds excluded). */
+export async function recentFoods(
+  db: KayaDB,
+  limit = 20,
+): Promise<{ food: Food; grams: number; meal: string }[]> {
+  // Newest days through the date index, then newest entries first within them.
+  const rows = (await db.food_log.orderBy('date').reverse().limit(600).toArray())
+    .filter((r) => alive(r) && r.food_id)
+    .sort((a, b) => b.logged_at - a.logged_at);
+  const seen = new Map<string, FoodLog>();
+  for (const r of rows) {
+    if (r.food_id && !seen.has(r.food_id)) seen.set(r.food_id, r);
+    if (seen.size >= limit) break;
+  }
+  const last = [...seen.values()];
+  const foods = await db.food.bulkGet(last.map((r) => r.food_id as string));
+  return last.flatMap((r, i) => {
+    const f = foods[i];
+    return f ? [{ food: f, grams: r.grams, meal: r.meal }] : [];
+  });
+}
+
+/** Copy one meal from a day to another (e.g. yesterday's breakfast), in one transaction. */
+export async function copyMeal(
+  db: KayaDB,
+  from: LocalDate,
+  to: LocalDate,
+  meal: string,
+): Promise<FoodLog[]> {
+  return db.transaction('rw', db.food_log, async () => {
+    const src = (await foodLogFor(db, from)).filter((r) => r.meal === meal);
+    const now = nowMs();
+    const zone = timeZone();
+    const rows = src.map((r, i) =>
+      validate('food_log', {
+        ...r,
+        id: newId(),
+        date: to,
+        logged_at: now + i, // keeps the original order
+        tz: zone,
+        deleted_at: null,
+      }),
+    );
+    await db.food_log.bulkPut(rows);
+    return rows;
+  });
+}
+
+/** Undo an add: remove every row it created, in one transaction. */
+export async function undoLogs(db: KayaDB, ids: readonly string[]): Promise<void> {
+  const at = nowMs();
+  await db.transaction('rw', db.food_log, async () => {
+    for (const id of ids) await db.food_log.update(id, { deleted_at: at });
+  });
+}
+
+/** "Save as meal": the foods logged in one meal of a day (quick-adds have no food to save). */
+export async function saveMealFromLog(
+  db: KayaDB,
+  name: string,
+  date: LocalDate,
+  meal: string,
+): Promise<MealTemplate> {
+  const items = (await foodLogFor(db, date)).filter((r) => r.meal === meal && r.food_id);
+  if (!items.length) throw new Error('No foods in this meal to save');
+  return saveMealTemplate(
+    db,
+    name,
+    items.map((r) => ({ foodId: r.food_id as string, grams: r.grams })),
+  );
+}
+
+export type SavedMeal = {
+  template: MealTemplate;
+  items: { food: Food; grams: number }[];
+  totals: Nutrients;
+};
+
+/** Saved meals with their foods and totals (at today's food values), by name. */
+export async function mealTemplatesWithItems(db: KayaDB): Promise<SavedMeal[]> {
+  const templates = (await db.meal_template.toArray()).sort((a, b) => a.name.localeCompare(b.name));
+  const all = await db.meal_template_item.toArray();
+  const foods = new Map(
+    (await db.food.bulkGet([...new Set(all.map((i) => i.food_id))]))
+      .filter((f): f is Food => Boolean(f))
+      .map((f) => [f.id, f]),
+  );
+  return templates.map((template) => {
+    const items = all
+      .filter((i) => i.template_id === template.id)
+      .sort((a, b) => a.position - b.position)
+      .flatMap((i) => {
+        const food = foods.get(i.food_id);
+        return food ? [{ food, grams: i.grams }] : [];
+      });
+    const parts = items.map((i) => nutrientsFor(i.food, i.grams));
+    return { template, items, totals: sumNutrients(parts) };
+  });
+}
+
+export async function deleteMealTemplate(db: KayaDB, id: string): Promise<void> {
+  await db.transaction('rw', db.meal_template, db.meal_template_item, async () => {
+    await db.meal_template_item.where('template_id').equals(id).delete();
+    await db.meal_template.delete(id);
   });
 }

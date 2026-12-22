@@ -262,6 +262,8 @@ export const mealTemplateItemSchema = z.object({
   template_id: id,
   food_id: id,
   grams: range(LIMITS.foodGrams),
+  /** v0.6.0: order within the meal (older rows: 0, then by id). */
+  position: z.number().int().min(0).max(100).default(0),
 });
 
 export const foodLogSchema = z.object({

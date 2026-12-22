@@ -135,4 +135,4 @@ backup_snapshots(id PK, created_at, from_version int, to_version int, data json)
 
 **v0.6.0 (food logging)**
 - `food.units` (json list `[{name, g}]`, 0–8, default empty): household units for the portion screen, e.g. paneer `cube 20 g`, `katori 100 g`; raw dal `1 katori cooked ≈ 30 g`. Grams per one unit. Seeded from `foods.json` (`units`), editable on custom foods. Not indexed, so no schema version bump; older rows and backups read as an empty list. The portion screen always offers grams first, then these units, then `serving_name`/`serving_g` if not already listed (ALGORITHMS §18).
-
+- `meal_template_item.position` (int, default 0): order of the foods within a saved meal, so it logs and shows in the order it was saved. Not indexed; older rows read as 0.
