@@ -401,3 +401,10 @@
   justify-content: center;
   cursor: pointer;
 }
+
+.food-search > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
