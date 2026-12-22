@@ -37,12 +37,25 @@ export function CustomFoodScreen() {
   const check = macrosIn
     ? atwaterCheck({ kcal, protein_g: protein, carbs_g: carbs, fat_g: fat })
     : null;
+  // Values as per 100 g, to check them against what any food can hold.
+  const scale = perServing ? (servingG && servingG > 0 ? 100 / servingG : null) : 1;
+  const kcal100 = kcal != null && scale ? kcal * scale : null;
+  const macro100 = Math.max(protein ?? 0, carbs ?? 0, fat ?? 0, fibre ?? 0) * (scale ?? 1);
+  const problem =
+    kcal100 != null && kcal100 > LIMITS.kcalPer100g[1]
+      ? `That's more than any food can have: up to ${LIMITS.kcalPer100g[1]} kcal in 100 g.`
+      : macro100 > 100
+        ? "Protein, carbs, fat or fibre can't be more than 100 g in 100 g of food."
+        : perServing && servingG != null && servingG > LIMITS.foodGrams[1]
+          ? `A serving can be up to ${LIMITS.foodGrams[1]} g.`
+          : null;
   const ready =
     name.trim() !== '' &&
     kcal != null &&
     protein != null &&
     carbs != null &&
     fat != null &&
+    problem == null &&
     (!perServing || (servingName.trim() !== '' && servingG != null && servingG > 0));
 
   const save = async () => {
@@ -67,7 +80,7 @@ export function CustomFoodScreen() {
       navigate(`/food/portion/${food.id}?${query}`, { replace: true, state: { fromAdd: true } });
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'custom_food' });
-      setError(e instanceof Error ? e.message : 'Could not save this food.');
+      setError("Couldn't save this food. Check the values and try again.");
       setBusy(false);
     }
   };
@@ -75,6 +88,7 @@ export function CustomFoodScreen() {
   const per = perServing ? 'per serving' : 'per 100 g';
   return (
     <SubScreen
+      historyBack
       title="Create food"
       eyebrow="Saved to your foods"
       actions={
@@ -102,6 +116,7 @@ export function CustomFoodScreen() {
         />
       </div>
       <ChoiceChips
+        solid
         label="Values are"
         options={[
           { value: 'per100g', label: 'Per 100 g' },
@@ -158,9 +173,9 @@ export function CustomFoodScreen() {
             : `Check: 4×protein + 4×carbs + 9×fat = ${check.computed} kcal, but you entered ${kcal}. Fibre-rich foods can be a little lower; otherwise check the label.`
           : `Enter values ${per}. Use a label or IFCT values where you can.`}
       </p>
-      {kcal != null && kcal > LIMITS.kcalPer100g[1] && !perServing ? (
-        <p className="field__error">
-          That's more than any food per 100 g ({LIMITS.kcalPer100g[1]} kcal).
+      {problem ? (
+        <p className="field__error" role="alert">
+          {problem}
         </p>
       ) : null}
       {error ? (

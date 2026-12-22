@@ -12,6 +12,8 @@ type Props<T extends string | number> = {
   multiple?: boolean;
   /** Stack options as full-width rows (for options with descriptions). */
   stacked?: boolean;
+  /** White fill when selected, like the mockups' chip rows (food screens). */
+  solid?: boolean;
 };
 
 /** Pill choices (radio or checkbox semantics), ≥ 44 px tall. */
@@ -22,6 +24,7 @@ export function ChoiceChips<T extends string | number>({
   onChange,
   multiple = false,
   stacked = false,
+  solid = false,
 }: Props<T>) {
   const id = useId();
   const selected = (v: T) => (Array.isArray(value) ? value.includes(v) : value === v);
@@ -41,7 +44,7 @@ export function ChoiceChips<T extends string | number>({
             type="button"
             role={multiple ? 'checkbox' : 'radio'}
             aria-checked={selected(o.value)}
-            className={`choice${selected(o.value) ? ' choice--on' : ''}${stacked ? ' choice--row' : ''}`}
+            className={`choice${selected(o.value) ? ' choice--on' : ''}${stacked ? ' choice--row' : ''}${solid ? ' choice--solid' : ''}`}
             onClick={() => onChange(o.value)}
           >
             <span className="choice__label">{o.label}</span>

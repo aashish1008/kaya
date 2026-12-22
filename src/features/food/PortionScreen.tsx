@@ -43,7 +43,7 @@ export function PortionScreen() {
   if (foods === undefined) return null;
   if (!food) {
     return (
-      <SubScreen title="Food not found" backTo={`/food?date=${date}`}>
+      <SubScreen historyBack title="Food not found" backTo={`/food?date=${date}`}>
         <p className="empty">This food is no longer in your list.</p>
       </SubScreen>
     );
@@ -59,9 +59,13 @@ export function PortionScreen() {
   const defaultQty = unit.g === 1 ? (startG ?? food.serving_g ?? 100) : 1;
   const qty = qtyText == null ? defaultQty : (parseNumber(qtyText) ?? 0);
   const grams = gramsFor(unit, qty);
-  const valid = grams > 0 && grams <= LIMITS.foodGrams[1];
+  const full = nutrientsFor(food, grams);
+  const tooMuch = full.kcal > LIMITS.logKcal[1];
+  const valid = grams > 0 && grams <= LIMITS.foodGrams[1] && !tooMuch;
   const n = nutrientsFor(food, valid ? grams : 0);
-  const density = proteinPer100Kcal(nutrientsFor(food, 100));
+  const per100 = nutrientsFor(food, 100);
+  // Protein density only matters for foods with some protein (not oil, ghee or sugar).
+  const density = per100.protein_g >= 1 ? proteinPer100Kcal(per100) : null;
   const partner = rawCookedPartner(food, foods);
   const chosenMeal = meal === OTHER ? other.trim() : meal;
   const step = unit.g === 1 ? 10 : 1;
@@ -80,6 +84,7 @@ export function PortionScreen() {
       else navigate(fromAdd ? -2 : -1);
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'portion' });
+      show("Couldn't save. Try again.");
       setBusy(false);
     }
   };
@@ -91,6 +96,7 @@ export function PortionScreen() {
 
   return (
     <SubScreen
+      historyBack
       title={food.name}
       eyebrow={sourceLine(food)}
       backTo={`/food/add?date=${date}&meal=${encodeURIComponent(startMeal)}`}
@@ -117,7 +123,7 @@ export function PortionScreen() {
         </button>
         <label className="portion-qty">
           <input
-            aria-label="Amount"
+            aria-label={`Amount in ${unit.g === 1 ? 'grams' : unit.name}`}
             inputMode="decimal"
             type="text"
             value={qtyText ?? fmt(defaultQty)}
@@ -135,12 +141,19 @@ export function PortionScreen() {
         </button>
       </div>
       {unit.g !== 1 ? <p className="portion-grams">= {fmt(grams)} g</p> : null}
-      {!valid && qty > 0 ? (
-        <p className="field__error">Up to {LIMITS.foodGrams[1]} g at a time.</p>
+      {tooMuch ? (
+        <p className="field__error" role="alert">
+          That's too much for one entry. Log it in smaller parts.
+        </p>
+      ) : grams > LIMITS.foodGrams[1] ? (
+        <p className="field__error" role="alert">
+          Up to {LIMITS.foodGrams[1]} g at a time.
+        </p>
       ) : null}
 
       {units.length > 1 ? (
         <ChoiceChips
+          solid
           label="Unit"
           options={units.map((u) => ({
             value: u.name,
@@ -156,6 +169,7 @@ export function PortionScreen() {
 
       {partner ? (
         <ChoiceChips
+          solid
           label="Weighed"
           options={[
             { value: 'raw', label: 'Raw' },
@@ -200,6 +214,7 @@ export function PortionScreen() {
       ) : null}
 
       <ChoiceChips
+        solid
         label="Meal"
         options={mealOptions}
         value={isStandardMeal(meal) ? meal : OTHER}

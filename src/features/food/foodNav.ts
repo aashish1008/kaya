@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
 import { STANDARD_MEALS } from '../../domain/constants';
-import { isLocalDate, isoWeekday, type LocalDate } from '../../domain/localDate';
+import { isLocalDate, type LocalDate } from '../../domain/localDate';
 import { mealForHour } from '../../domain/nutrition';
 import { formatTime, nowMs, timeZone, today } from '../../lib/clock';
 
@@ -26,7 +26,9 @@ export function defaultMeal(date: LocalDate): string {
 export function useFoodParams(): { date: LocalDate; meal: string; query: string } {
   const [sp] = useSearchParams();
   const raw = sp.get('date') ?? '';
-  const date = isLocalDate(raw) ? raw : today();
+  const t = today();
+  // No logging into the future: a later date in the link falls back to today.
+  const date = isLocalDate(raw) && raw <= t ? raw : t;
   const meal = sp.get('meal')?.trim() || defaultMeal(date);
   return { date, meal, query: `date=${date}&meal=${encodeURIComponent(meal)}` };
 }
@@ -36,6 +38,3 @@ const n0 = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 export const kcalText = (n: number) => n0.format(Math.round(n));
 export const gText = (n: number) => `${Math.round(n * 10) / 10} g`;
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-/** "Monday" for a local date. */
-export const weekdayLong = (d: LocalDate) => WEEKDAYS[isoWeekday(d) - 1] ?? '';

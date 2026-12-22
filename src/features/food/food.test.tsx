@@ -157,7 +157,7 @@ describe('Add food', () => {
     expect(await screen.findByRole('heading', { name: 'Chapati / roti' })).toBeInTheDocument();
     await u.click(screen.getByRole('radio', { name: /1 medium/ }));
     await u.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.getByLabelText('Amount')).toHaveValue('2');
+    expect(screen.getByLabelText('Amount in 1 medium')).toHaveValue('2');
     await u.click(screen.getByRole('radio', { name: 'Lunch' }));
     await u.click(screen.getByRole('button', { name: 'Add to Lunch' }));
     await waitFor(async () =>
@@ -171,7 +171,11 @@ describe('Add food', () => {
     const u = userEvent.setup();
     renderAt('/food/add?date=2026-12-21&meal=dinner');
     expect(await screen.findByRole('button', { name: /Moong dal/ })).toBeInTheDocument();
-    await u.click(screen.getByRole('tab', { name: 'Favourites' }));
+    await u.click(screen.getByRole('button', { name: 'Favourites' }));
+    expect(screen.getByRole('button', { name: 'Favourites' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(await screen.findByRole('button', { name: /Whey protein/ })).toBeInTheDocument();
   });
 
@@ -200,6 +204,81 @@ describe('Add food', () => {
         food_id: null,
       }),
     );
+  });
+});
+
+describe('Review fixes', () => {
+  it('Back goes back in history, so the next add lands on Food with one entry', async () => {
+    const u = userEvent.setup();
+    const router = renderAt('/food');
+    await u.click(await screen.findByRole('link', { name: 'Add food' }));
+    await u.type(await screen.findByRole('searchbox', { name: 'Search foods' }), 'paneer');
+    await u.click(await screen.findByRole('button', { name: /Paneer, full-fat/ }));
+    await u.click(await screen.findByRole('button', { name: 'Back' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/food/add'));
+    expect(router.state.historyAction).toBe('POP');
+    await u.clear(await screen.findByRole('searchbox', { name: 'Search foods' }));
+    await u.type(screen.getByRole('searchbox', { name: 'Search foods' }), 'roti');
+    await u.click(await screen.findByRole('button', { name: /Chapati/ }));
+    await u.click(await screen.findByRole('button', { name: /^Add to Dinner/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/food'));
+    expect((await foodLogFor(db, TODAY)).map((r) => r.name_snapshot)).toEqual(['Chapati / roti']);
+  });
+
+  it('blocks an entry with more calories than one entry can hold', async () => {
+    const u = userEvent.setup();
+    renderAt(`/food/portion/${seedFoodId('Ghee')}?date=2026-12-21&meal=dinner`);
+    const amount = await screen.findByLabelText(/^Amount/);
+    await u.clear(amount);
+    await u.type(amount, '2000');
+    expect(screen.getByText(/too much for one entry/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Add to Dinner/ })).toBeDisabled();
+  });
+
+  it('logged foods whose values are being checked show ≈ and "check value"', async () => {
+    await logFood(db, {
+      date: TODAY,
+      meal: 'lunch',
+      food: await food('Paneer, full-fat'),
+      grams: 100,
+    });
+    await logFood(db, {
+      date: TODAY,
+      meal: 'lunch',
+      food: await food('Chicken breast'),
+      grams: 100,
+    });
+    renderAt('/food');
+    const lunch = await screen.findByRole('region', { name: 'Lunch' });
+    expect(within(lunch).getByRole('button', { name: /Paneer/ })).toHaveTextContent(
+      /check value.*≈ 305 kcal/,
+    );
+    expect(within(lunch).getByRole('button', { name: /Chicken breast/ })).not.toHaveTextContent(
+      /≈|check value/,
+    );
+  });
+
+  it('Create food explains values it cannot save, in plain words', async () => {
+    const u = userEvent.setup();
+    renderAt('/food/custom?date=2026-12-21&meal=dinner');
+    await u.type(await screen.findByRole('textbox', { name: 'Name' }), 'Odd bar');
+    await u.type(screen.getByRole('textbox', { name: /^Calories/ }), '400');
+    await u.type(screen.getByRole('textbox', { name: /^Protein/ }), '120');
+    await u.type(screen.getByRole('textbox', { name: /^Carbs/ }), '10');
+    await u.type(screen.getByRole('textbox', { name: /^Fat/ }), '5');
+    expect(screen.getByText(/can't be more than 100 g in 100 g/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save food' })).toBeDisabled();
+  });
+
+  it('a saved meal can be deleted', async () => {
+    await saveMealTemplate(db, 'Post-workout', [{ foodId: seedFoodId('Banana'), grams: 118 }]);
+    const u = userEvent.setup();
+    renderAt('/food/meals?date=2026-12-21&meal=snack');
+    await u.click(await screen.findByRole('button', { name: 'Delete Post-workout' }));
+    await u.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }),
+    );
+    await waitFor(async () => expect(await db.meal_template.count()).toBe(0));
   });
 });
 

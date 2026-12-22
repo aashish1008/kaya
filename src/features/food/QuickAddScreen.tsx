@@ -5,6 +5,7 @@ import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { quickAdd, undoLogs } from '../../db/repos/food';
 import { logDiagnostic } from '../../db/repos/meta';
+import { LIMITS } from '../../db/schema';
 import { useToastStore } from '../../stores/toastStore';
 import { kcalText, mealLabel, useFoodParams } from './foodNav';
 import '../../components/screen.css';
@@ -25,7 +26,8 @@ export function QuickAddScreen() {
   const [fat, setFat] = useState<Num>(null);
   const [busy, setBusy] = useState(false);
 
-  const ready = kcal != null && kcal > 0 && kcal <= 5000;
+  const tooMuch = kcal != null && kcal > LIMITS.logKcal[1];
+  const ready = kcal != null && kcal > 0 && !tooMuch;
   const add = async () => {
     if (!ready) return;
     setBusy(true);
@@ -43,15 +45,18 @@ export function QuickAddScreen() {
       show(`Added to ${mealLabel(meal)} · +${kcalText(row.kcal)} kcal`, () =>
         undoLogs(db, [row.id]),
       );
-      navigate(`/food?date=${date}`);
+      navigate(`/food?date=${date}`, { replace: true });
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'quick_add' });
+      show("Couldn't save. Try again.");
       setBusy(false);
     }
   };
 
   return (
     <SubScreen
+      historyBack
+      backTo={`/food?date=${date}`}
       title="Quick add"
       eyebrow={`Adding to ${mealLabel(meal)}`}
       actions={
@@ -94,6 +99,11 @@ export function QuickAddScreen() {
         <NumberField label="Carbs" unit="g" value={carbs} onChange={setCarbs} decimals={1} />
         <NumberField label="Fat" unit="g" value={fat} onChange={setFat} decimals={1} />
       </div>
+      {tooMuch ? (
+        <p className="field__error" role="alert">
+          Up to {LIMITS.logKcal[1].toLocaleString('en-GB')} kcal at a time.
+        </p>
+      ) : null}
       <p className="muted-note">
         Quick adds count toward your day but aren't saved as a food. If you eat it often, create the
         food instead.

@@ -77,6 +77,7 @@ export function AddFoodScreen() {
 
   return (
     <SubScreen
+      historyBack
       title="Add food"
       eyebrow={`Adding to ${mealLabel(meal)}`}
       backTo={`/food?date=${date}`}
@@ -108,7 +109,7 @@ export function AddFoodScreen() {
         </>
       ) : (
         <>
-          <div className="chip-row" role="tablist" aria-label="Lists">
+          <div className="chip-row" role="group" aria-label="Show">
             {(
               [
                 ['recent', 'Recent'],
@@ -119,10 +120,8 @@ export function AddFoodScreen() {
               <button
                 key={k}
                 type="button"
-                role="tab"
                 className="chip"
-                aria-selected={tab === k}
-                aria-checked={tab === k}
+                aria-pressed={tab === k}
                 onClick={() => setTab(k)}
               >
                 {label}

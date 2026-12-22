@@ -14,11 +14,11 @@
   gap: 6px;
   min-height: var(--touch-min);
   padding: 0 16px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-control-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 600;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -30,8 +30,6 @@
 }
 .food-daypick .icon-btn {
   background: none;
-  width: 36px;
-  min-width: var(--touch-min);
 }
 .food-daypick__label {
   flex: 1;
@@ -89,7 +87,7 @@
 .food-macros {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--gap-md);
+  gap: var(--gap-xs);
 }
 .food-macro {
   display: flex;
@@ -98,15 +96,15 @@
   min-width: 0;
 }
 .food-macro__bar {
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 3px;
   background: var(--track);
   overflow: hidden;
 }
 .food-macro__bar > span {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 .food-macro__label {
   font-size: 12px;
@@ -163,7 +161,8 @@
 }
 .food-meal__title {
   margin: 0;
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
   font-weight: 700;
 }
 .food-meal__total {
@@ -222,6 +221,7 @@
 }
 .food-meal--empty {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   padding-top: 6px;
@@ -287,7 +287,7 @@
   height: 52px;
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--surface2);
+  background: var(--field);
   color: var(--text);
   display: inline-flex;
   align-items: center;
@@ -312,7 +312,7 @@
   background: none;
   color: var(--text);
   font-family: var(--font-heading);
-  font-size: 44px;
+  font-size: 48px;
   font-weight: 700;
   text-align: right;
 }
@@ -322,7 +322,7 @@
 }
 .portion-unit {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: 18px;
   max-width: 10ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -347,6 +347,12 @@
 .portion-tiles .stat-tile {
   padding: 10px 12px;
 }
+/* iPhone SE and other 320 pt screens: two tiles per row so 4-digit values fit. */
+@media (max-width: 359px) {
+  .portion-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .portion-fav {
   align-self: flex-start;
   display: inline-flex;
@@ -367,16 +373,28 @@
 }
 .saved-meal {
   flex-direction: row;
+  gap: var(--gap-xs);
+  border-radius: 16px;
+  padding: 12px 14px;
   align-items: center;
   justify-content: space-between;
 }
 .saved-meal__main {
   min-width: 0;
 }
+.saved-meal__main {
+  flex: 1;
+}
 .saved-meal__title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.saved-meal__del {
+  flex: none;
+  background: none;
+  color: var(--text-muted);
 }
 .saved-meal__items {
   margin: 2px 0;

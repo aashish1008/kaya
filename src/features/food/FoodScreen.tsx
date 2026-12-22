@@ -17,7 +17,6 @@ import { logDiagnostic } from '../../db/repos/meta';
 import { targetsOn } from '../../db/repos/profile';
 import type { FoodLog } from '../../db/schema';
 import { addDays, formatDisplayDate } from '../../domain/localDate';
-import { weekdayLong } from './foodNav';
 import { isLowProteinMeal, mealsOfDay, sumNutrients } from '../../domain/nutrition';
 import { MEAL_PROTEIN_MIN_G } from '../../domain/constants';
 import { today } from '../../lib/clock';
@@ -50,11 +49,19 @@ export function FoodScreen() {
       foodLogFor(db, addDays(date, -1)),
       targetsOn(db, date),
     ]);
-    return { rows, yesterday, targets };
+    const ids = [...new Set(rows.flatMap((r) => (r.food_id ? [r.food_id] : [])))];
+    const foods = await db.food.bulkGet(ids);
+    // Foods whose values are still being checked are never shown as exact.
+    const unverified = new Set(foods.flatMap((f) => (f && !f.verified ? [f.id] : [])));
+    return { rows, yesterday, targets, unverified };
   }, [db, date]);
   if (!data) return null;
-  const { rows, yesterday, targets } = data;
-  const fail = (e: unknown) => void logDiagnostic(db, e, { screen: 'food' });
+  const { rows, yesterday, targets, unverified } = data;
+  const fail = (e: unknown) => {
+    void logDiagnostic(db, e, { screen: 'food' });
+    show("Couldn't save. Try again.");
+  };
+  const approx = (r: FoodLog) => (r.food_id != null && unverified.has(r.food_id) ? '≈ ' : '');
   const totals = sumNutrients(rows);
   const meals = mealsOfDay(rows);
   const isToday = date === t;
@@ -92,7 +99,7 @@ export function FoodScreen() {
     setMealName('');
     try {
       await saveMealFromLog(db, name, date, meal);
-      show(`Saved "${name}" to My meals`);
+      show(`Saved “${name}” to My meals`);
     } catch (e) {
       fail(e);
     }
@@ -107,11 +114,7 @@ export function FoodScreen() {
         title="Food"
         eyebrow={formatDisplayDate(date)}
         action={
-          <Link
-            className="btn-sm btn-sm--primary food-add"
-            to={addLink(defaultMeal(date))}
-            aria-label="Add food"
-          >
+          <Link className="food-add" to={addLink(defaultMeal(date))} aria-label="Add food">
             <Plus size={16} aria-hidden="true" /> Add food
           </Link>
         }
@@ -130,7 +133,7 @@ export function FoodScreen() {
             <span className="food-daypick__label">Today</span>
           ) : (
             <button type="button" className="text-btn food-daypick__label" onClick={() => go(t)}>
-              {date === addDays(t, -1) ? 'Yesterday' : weekdayLong(date)} · back to today
+              Back to today
             </button>
           )}
           <button
@@ -212,24 +215,29 @@ export function FoodScreen() {
                   key={r.id}
                   type="button"
                   className="food-item"
-                  aria-label={`${r.name_snapshot}, ${r.food_id ? gText(r.grams) : 'quick add'}, ${kcalText(r.kcal)} kcal`}
+                  aria-label={`${r.name_snapshot}, ${r.food_id ? gText(r.grams) : 'quick add'}, ${approx(r) ? 'about ' : ''}${kcalText(r.kcal)} kcal`}
                   onClick={() => setItem(r)}
                 >
                   <span className="food-item__main">
                     <span className="food-item__name">{r.name_snapshot}</span>
                     <span className="food-item__qty">
                       {r.food_id ? gText(r.grams) : 'Quick add'}
+                      {approx(r) ? ' · check value' : ''}
                     </span>
                   </span>
                   <span className="food-item__vals">
-                    <span className="food-item__kcal">{kcalText(r.kcal)} kcal</span>
+                    <span className="food-item__kcal">
+                      {approx(r)}
+                      {kcalText(r.kcal)} kcal
+                    </span>
                     <span className="food-item__p">{Math.round(r.protein_g)} g P</span>
                   </span>
                 </button>
               ))}
               {isLowProteinMeal(m.totals) ? (
                 <p className="food-meal__note">
-                  Under {MEAL_PROTEIN_MIN_G} g protein. Curd, paneer, eggs or dal would help.
+                  Under {MEAL_PROTEIN_MIN_G} g protein. Adding curd, eggs, dal or another protein
+                  would help.
                 </p>
               ) : null}
               <div className="food-meal__actions">
@@ -237,8 +245,13 @@ export function FoodScreen() {
                   + Add
                 </Link>
                 {!m.items.length && yesterdayHas ? (
-                  <button type="button" className="text-btn" onClick={() => void copy(m.meal)}>
-                    Copy yesterday's {label}
+                  <button
+                    type="button"
+                    className="text-btn"
+                    aria-label={`Copy yesterday's ${label}`}
+                    onClick={() => void copy(m.meal)}
+                  >
+                    Copy yesterday
                   </button>
                 ) : null}
                 {hasFoods ? (
@@ -285,7 +298,13 @@ export function FoodScreen() {
             setMealName('');
           }}
         >
-          <div className="field">
+          <form
+            className="field"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveMeal();
+            }}
+          >
             <label className="field__label" htmlFor="meal-name">
               Name
             </label>
@@ -294,10 +313,11 @@ export function FoodScreen() {
               className="text-field"
               type="text"
               maxLength={80}
+              enterKeyHint="done"
               value={mealName}
               onChange={(e) => setMealName(e.target.value)}
             />
-          </div>
+          </form>
         </ConfirmSheet>
       ) : null}
     </>

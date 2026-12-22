@@ -36,6 +36,8 @@ export const LIMITS = {
   rir: [0, 10],
   foodGrams: [1, 3000],
   kcalPer100g: [0, 950],
+  /** One food_log row (a portion or a quick add). */
+  logKcal: [0, 10000],
   steps: [0, 100000],
 } as const;
 
@@ -273,7 +275,7 @@ export const foodLogSchema = z.object({
   food_id: id.nullable(),
   name_snapshot: z.string().min(1).max(120),
   grams: range(LIMITS.foodGrams),
-  kcal: z.number().min(0).max(10000),
+  kcal: range(LIMITS.logKcal),
   protein_g: z.number().min(0).max(1000),
   carbs_g: z.number().min(0).max(2000),
   fat_g: z.number().min(0).max(1000),
