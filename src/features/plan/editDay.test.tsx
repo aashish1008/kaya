@@ -86,7 +86,7 @@ describe('Edit day', () => {
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Chest drops to 5 sets this week (aim 6–10).');
     expect(dialog).toHaveTextContent('Front delts drops to 5.5 sets this week (aim 6–10).');
-    expect(dialog).toHaveTextContent("this week (aim 6–10). Remove anyway?");
+    expect(dialog).toHaveTextContent('this week (aim 6–10). Remove anyway?');
     await u.click(within(dialog).getByRole('button', { name: 'Remove anyway' }));
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'Machine chest press' })).toBeNull(),
