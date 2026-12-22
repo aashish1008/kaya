@@ -41,10 +41,13 @@
   --gap-xl: 16px;
   --radius-card: 24px;
   --radius-card-sm: 20px;
+  --radius-card-xs: 18px; /* inner cards (onboarding estimate) */
   --radius-control: 14px;
   --radius-control-sm: 12px;
   --radius-pill: 999px;
   --button-height: 48px;
+  --button-height-lg: 52px; /* full-width bottom actions (onboarding mockup) */
+  --field-height: 48px;
   --touch-min: 44px;
 
   /* layout */
