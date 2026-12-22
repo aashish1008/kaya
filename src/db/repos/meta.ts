@@ -2,7 +2,8 @@ import { nowMs } from '../../lib/clock';
 import { newId, type KayaDB } from '../db';
 import type { Diagnostic } from '../schema';
 
-export type MetaKey = 'seed_version' | 'last_backup_at' | 'storage_persisted' | 'last_purge_at';
+export type MetaKey =
+  'seed_version' | 'last_backup_at' | 'storage_persisted' | 'last_purge_at' | 'onboarding_draft';
 
 export async function getMeta<T = unknown>(db: KayaDB, key: MetaKey): Promise<T | undefined> {
   return (await db.meta.get(key))?.value as T | undefined;
