@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { SubScreen } from '../../components/SubScreen';
+import { useDb } from '../../db/DbContext';
+import { logDiagnostic } from '../../db/repos/meta';
+import { alwaysUse } from '../../db/repos/plan';
+import type { Exercise } from '../../db/schema';
+import { equipmentLabel, muscleLabel } from './labels';
+import '../../components/screen.css';
+
+const FILTERS = ['all', 'machine', 'dumbbell', 'barbell', 'cable'] as const;
+type Filter = (typeof FILTERS)[number];
+
+function relation(current: Exercise, e: Exercise): string {
+  if (current.easier_id === e.id) return 'Easier';
+  if (current.harder_id === e.id) return 'Harder';
+  if (e.mechanic === 'isolation' && current.mechanic === 'compound') return 'Isolation';
+  if (e.equipment === 'machine') return 'Stable';
+  return 'Same muscle';
+}
+
+/** Replace (mockup Replace): pick a same-muscle exercise to use in the plan from now on. */
+export function ReplaceScreen() {
+  const db = useDb();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [search] = useSearchParams();
+  const pe = search.get('pe');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [picked, setPicked] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const data = useLiveQuery(async () => {
+    const current = id ? await db.exercise.get(id) : undefined;
+    if (!current) return null;
+    const options = (
+      await db.exercise.where('primary_muscle').equals(current.primary_muscle).toArray()
+    )
+      .filter((e) => e.id !== current.id)
+      .sort((a, b) => {
+        const rank = (e: Exercise) =>
+          e.id === current.easier_id ? 0 : e.id === current.harder_id ? 1 : 2;
+        return rank(a) - rank(b) || a.name.localeCompare(b.name);
+      });
+    return { current, options };
+  }, [db, id]);
+
+  if (!data) return null;
+  const { current, options } = data;
+  const shown = options.filter((e) => filter === 'all' || e.equipment === filter);
+  const choice = options.find((e) => e.id === picked);
+
+  const use = async () => {
+    if (!pe || !choice) return;
+    try {
+      await alwaysUse(db, pe, choice.id);
+      navigate(-2);
+    } catch (e) {
+      await logDiagnostic(db, e, { screen: 'replace' });
+      setError('Could not save. Please try again.');
+    }
+  };
+
+  return (
+    <SubScreen
+      eyebrow={`Replacing ${current.name.toLowerCase()}`}
+      title="Pick a replacement"
+      actions={
+        <div className="bottom-actions__row">
+          <button
+            type="button"
+            className="btn-lg btn-lg--primary"
+            disabled={!choice || !pe}
+            onClick={() => void use()}
+          >
+            {choice ? `Use ${choice.name.toLowerCase()}` : 'Pick an exercise'}
+          </button>
+        </div>
+      }
+    >
+      <div className="chip-row" role="radiogroup" aria-label="Equipment">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            type="button"
+            role="radio"
+            aria-checked={filter === f}
+            className="chip"
+            onClick={() => setFilter(f)}
+          >
+            {f === 'all' ? 'All' : equipmentLabel(f)}
+          </button>
+        ))}
+      </div>
+      <div className="list-card" role="radiogroup" aria-label="Replacement">
+        {shown.length === 0 ? (
+          <p className="empty">Nothing for this muscle with that equipment.</p>
+        ) : null}
+        {shown.map((e, i) => (
+          <div key={e.id} style={{ display: 'contents' }}>
+            {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={picked === e.id}
+              className={`list-row${picked === e.id ? ' tone-accent' : ''}`}
+              onClick={() => setPicked(e.id)}
+            >
+              <span className="list-row__main">
+                <span className="list-row__title">{e.name}</span>
+                <span className="list-row__sub">
+                  {muscleLabel(e.primary_muscle)} · {equipmentLabel(e.equipment)}
+                </span>
+              </span>
+              <span className="list-row__value tone-muted">{relation(current, e)}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="hint">
+        Keeps your sets and reps. Weights start from your first logged session with the new
+        exercise.
+      </p>
+      {!pe ? <p className="empty">Open this from a day in your plan to replace it there.</p> : null}
+      {error ? <p className="field__error">{error}</p> : null}
+    </SubScreen>
+  );
+}
