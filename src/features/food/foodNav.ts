@@ -37,4 +37,3 @@ const n0 = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 /** 1,545 (grouping as in the mockups). */
 export const kcalText = (n: number) => n0.format(Math.round(n));
 export const gText = (n: number) => `${Math.round(n * 10) / 10} g`;
-
