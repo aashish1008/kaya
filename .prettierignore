@@ -9,3 +9,7 @@ docs
 data
 .claude
 *.md
+
+# Generated or vendored 3D assets (rebuilt by tools/3d, copied from three.js)
+public/draco/
+public/models/
