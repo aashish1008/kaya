@@ -3,10 +3,12 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1.05;
+  max-height: min(360px, 45svh);
   border-radius: var(--radius-control);
   overflow: hidden;
-  background: radial-gradient(#2a2e35, #15171a);
-  touch-action: none;
+  background: radial-gradient(var(--track), var(--surface));
+  /* Horizontal drag turns him; vertical swipes still scroll the page. */
+  touch-action: pan-y;
 }
 
 .ev3__view--hidden {
@@ -26,7 +28,7 @@
   display: block;
   width: 100%;
   border-radius: var(--radius-control-sm);
-  background: radial-gradient(#2a2e35, #15171a);
+  background: radial-gradient(var(--track), var(--surface));
 }
 
 .ev3__legend {
@@ -53,9 +55,9 @@
 }
 
 .ev3__dot--main {
-  background: #e5352b;
+  background: var(--muscle-main);
 }
 
 .ev3__dot--help {
-  background: #f08a5d;
+  background: var(--muscle-help);
 }

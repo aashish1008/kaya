@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Muscle } from '../../../domain/volume';
+import { colors } from '../../../theme/colors';
 
 /** Muscle outlines from `man.zones.json` (front view, metres, x = |x|, z up). */
 export type Zones = {
@@ -17,6 +18,8 @@ export type MuscleUniforms = {
   uReg: { value: THREE.Vector4[] };
   uRegCount: { value: number };
   uSqueeze: { value: number };
+  uMain: { value: THREE.Color };
+  uHelp: { value: THREE.Color };
 };
 
 export function createMuscleUniforms(): MuscleUniforms {
@@ -25,6 +28,9 @@ export function createMuscleUniforms(): MuscleUniforms {
     uReg: { value: Array.from({ length: MAX_REGIONS }, () => new THREE.Vector4()) },
     uRegCount: { value: 0 },
     uSqueeze: { value: 0 },
+    // Same colours as the legend dots (tokens), converted to linear for the shader.
+    uMain: { value: new THREE.Color(colors.muscleMain) },
+    uHelp: { value: new THREE.Color(colors.muscleHelp) },
   };
 }
 
@@ -60,6 +66,8 @@ uniform vec2 uPts[${MAX_POINTS}];
 uniform vec4 uReg[${MAX_REGIONS}];
 uniform int uRegCount;
 uniform float uSqueeze;
+uniform vec3 uMain;
+uniform vec3 uHelp;
 varying vec4 vKz;
 varying vec3 vRest;
 float kSeg(vec2 p, vec2 a, vec2 b) {
@@ -111,8 +119,8 @@ export function patchSkinMaterial(material: THREE.Material, u: MuscleUniforms): 
           if (g.w > 0.75) kMain = max(kMain, k); else kHelp = max(kHelp, k);
         }
         float glow = 0.55 + 0.45 * uSqueeze;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.42, 0.16), clamp(kHelp * glow * 0.8, 0.0, 0.8));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.04, 0.02), clamp(kMain * glow, 0.0, 0.92));`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHelp, clamp(kHelp * glow, 0.0, 0.9));
+        diffuseColor.rgb = mix(diffuseColor.rgb, uMain, clamp(kMain * glow, 0.0, 0.95));`,
       )
       .replace(
         '#include <emissivemap_fragment>',

@@ -36,16 +36,16 @@ export function MeScreen() {
         <h2 id="length-title" className="me-section__title">
           Training
         </h2>
-        <p className="me-section__text">
-          Includes warm-up and rests. Suggested days are fitted to it; days you edited stay as they
-          are.
-        </p>
         <ChoiceChips
           label="Workout length"
           options={SESSION_MINUTES.map((m) => ({ value: m, label: `${m} min` }))}
           value={minutes}
           onChange={(v) => void setSessionMinutes(db, v)}
         />
+        <p className="me-section__text">
+          Includes warm-up and rests. Suggested days are fitted to it; days you edited stay as they
+          are.
+        </p>
       </section>
 
       <section className="me-section" aria-labelledby="units-title">

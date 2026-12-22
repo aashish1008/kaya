@@ -140,7 +140,7 @@ export default function ExerciseView3D({ exerciseId, name, primary, secondary }:
     <section className="ea ev3" aria-labelledby="ev3-title">
       <div className="ea__head">
         <span id="ev3-title" className="list-card__title">
-          Movement
+          {motion?.hold ? 'Position' : 'Movement'}
         </span>
         {!still && !motion?.hold ? (
           <button
@@ -150,26 +150,36 @@ export default function ExerciseView3D({ exerciseId, name, primary, secondary }:
             onClick={() => setPaused((p) => !p)}
           >
             {paused ? (
-              <Play size={20} aria-hidden="true" />
+              <Play size={18} aria-hidden="true" />
             ) : (
-              <Pause size={20} aria-hidden="true" />
+              <Pause size={18} aria-hidden="true" />
             )}
           </button>
         ) : null}
       </div>
-      <div ref={wrap} className={`ev3__view${stills ? ' ev3__view--hidden' : ''}`}>
+      <div
+        ref={wrap}
+        className={`ev3__view${stills ? ' ev3__view--hidden' : ''}`}
+        aria-hidden={stills ? true : undefined}
+      >
         <canvas ref={canvas} className="ev3__canvas" role="img" aria-label={label} />
       </div>
       {stills ? (
         <div className="ea__pair">
-          <figure>
-            <img className="ev3__still" src={stills.start} alt={`${name}: start position`} />
-            <figcaption>Start</figcaption>
+          <figure className="ea__still">
+            <img
+              className="ev3__still"
+              src={stills.start}
+              alt={`${name}: ${motion?.hold ? 'position' : 'start position'}`}
+            />
+            {motion?.hold ? null : <figcaption>Start</figcaption>}
           </figure>
-          <figure>
-            <img className="ev3__still" src={stills.finish} alt={`${name}: finish position`} />
-            <figcaption>Finish</figcaption>
-          </figure>
+          {motion?.hold ? null : (
+            <figure className="ea__still">
+              <img className="ev3__still" src={stills.finish} alt={`${name}: finish position`} />
+              <figcaption>Finish</figcaption>
+            </figure>
+          )}
         </div>
       ) : null}
       <ul className="ev3__legend" aria-label="Muscles worked">
@@ -190,8 +200,9 @@ export default function ExerciseView3D({ exerciseId, name, primary, secondary }:
       </ul>
       <p className="ea__note">
         {motion?.hold
-          ? 'Hold still and breathe. Drag to turn him around.'
-          : 'Up in about 1 second, a short pause, then down slowly in about 2 seconds. Drag to turn him around.'}
+          ? 'Hold still and breathe.'
+          : 'Up in about 1 second, a short pause, then down slowly in about 2 seconds.'}
+        {stills ? null : ' Drag sideways to turn him around.'}
       </p>
     </section>
   );

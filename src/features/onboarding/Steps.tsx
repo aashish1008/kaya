@@ -320,6 +320,7 @@ export function EquipmentStep(p: StepProps) {
         onChange={(v) => update({ sessionMinutes: v })}
       />
       <p className="onb__note">Includes warm-up and rests. We fit your sets to it.</p>
+      <p className="field__label onb__group">Weight jumps</p>
       <p className="onb__note">
         The smallest weight jump for each, used to suggest your next weight.
       </p>

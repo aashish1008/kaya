@@ -84,9 +84,9 @@ function seat(g: THREE.Group, recline = 8, backPad = true): void {
     const back = pad(g, 0.38, 0.75, 0.09, 0, 0, 0);
     back.position.set(0, top + 0.4 * Math.cos(a), LAYOUT.backPadZ - 0.05 - 0.4 * Math.sin(a));
     back.rotation.x = -a;
+    tube(g, 0.03, MAT.steel, [0, 0.4, -0.28], [0, top + 0.7, -0.28 - 0.6 * Math.sin(a)]);
   }
   tube(g, 0.035, MAT.steel, [0, 0.04, 0.05], [0, top - 0.09, 0.05]);
-  tube(g, 0.03, MAT.steel, [0, 0.4, -0.28], [0, top + 0.7, -0.28 - 0.6 * Math.sin(a)]);
   box(g, 0.8, 0.05, 1.0, MAT.dark, 0, 0.025, -0.1);
 }
 

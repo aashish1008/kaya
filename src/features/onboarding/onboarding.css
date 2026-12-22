@@ -245,3 +245,8 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* Separates a new group of fields on the same step (e.g. weight jumps after workout length). */
+.onb__group {
+  margin-top: var(--gap-lg, 16px);
+}

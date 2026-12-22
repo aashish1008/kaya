@@ -72,8 +72,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   controls.enablePan = false;
   controls.enableZoom = false;
   controls.enableDamping = true;
-  controls.minPolarAngle = 0.9;
-  controls.maxPolarAngle = 1.8;
+  // Turn only (no tilt), so a vertical swipe scrolls the page instead of the camera.
+  canvas.style.touchAction = 'pan-y';
 
   return {
     renderer,

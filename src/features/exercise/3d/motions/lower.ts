@@ -76,8 +76,8 @@ const goblet = (p: Pose): Pose => ({
 });
 
 const legCam: CameraSpec = { yaw: 70, height: 1.3, dist: 4.2, target: [0, 0.75, 0.05] };
-/** Squats in a rack: a little more from the front, between the uprights. */
-const rackCam: CameraSpec = { yaw: 48, height: 1.35, dist: 4.3, target: [0, 0.85, 0.05] };
+/** Squats in a rack: slightly turned front view, so the quads show and the near plate sits off to the side. */
+const rackCam: CameraSpec = { yaw: 22, height: 1.5, dist: 4.7, target: [0, 0.9, 0.05] };
 
 export const LOWER: Record<string, Motion3D> = {
   // ---- Legs --------------------------------------------------------------------------------
