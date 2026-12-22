@@ -90,7 +90,7 @@ export const LOWER: Record<string, Motion3D> = {
       spine,
       facing,
       hands: { l: [0.3, 0.5, -0.02], r: [-0.3, 0.5, -0.02] },
-      feet: feet(0.17, 0.72, 0.36),
+      feet: feet(0.17, 0.8, 0.48), // knees about 90° at the bottom
       knees: [0.2, 1, 0.2],
       toes: [0, 0.7, 0.7],
       palms: [-1, 0, 0],
@@ -119,8 +119,11 @@ export const LOWER: Record<string, Motion3D> = {
   back_squat: m(
     [{ kind: 'rack', z: 0.3, pins: 0.88, hooks: 1.4 }, { kind: 'barbell' }],
     rackCam,
-    barOnBack(standing({ feet: feet(0.2, BODY.ankle, 0.04), toes: [0.25, 0, 1] })),
-    barOnBack(squat(0.56, 30)),
+    // Bar stays over mid-foot (about z 0); thighs at least parallel at the bottom.
+    barOnBack(
+      standing({ hip: [0, 0.95, 0.05], feet: feet(0.2, BODY.ankle, -0.06), toes: [0.25, 0, 1] }),
+    ),
+    barOnBack(squat(0.47, 35, { hip: [0, 0.47, -0.2], feet: feet(0.2, BODY.ankle, -0.06) })),
   ),
   front_squat: m(
     [{ kind: 'rack', z: 0.3, pins: 0.95, hooks: 1.4 }, { kind: 'barbell' }],
@@ -136,7 +139,7 @@ export const LOWER: Record<string, Motion3D> = {
         hangArms(standing(), 0.06),
         hangArms(
           squat(0.84, 70, {
-            hip: [0, 0.84, -0.2],
+            hip: [0, 0.84, -0.36], // hips back so the weight stays over mid-foot
             feet: feet(0.14, BODY.ankle, 0.04),
             knees: FORWARD,
             toes: [0, 0, 1],
@@ -319,7 +322,8 @@ export const LOWER: Record<string, Motion3D> = {
       [{ kind: 'mat' }],
       CAM.sideLow,
       chest(base),
-      chest({ ...base, spine: [0, 0.45, -0.89], facing: [0, 0.89, 0.45] }),
+      // Shoulder blades just off the floor; lower back stays down (a crunch, not a sit-up).
+      chest({ ...base, spine: [0, 0.26, -0.97], facing: [0, 0.97, 0.26] }),
       { grip: 'open' },
     );
   })(),
@@ -361,7 +365,8 @@ export const LOWER: Record<string, Motion3D> = {
       [{ kind: 'cable', pulley: [0, 2.05, 0.8], attach: 'rope', hand: 'both' }, { kind: 'mat' }],
       CAM.side,
       kneel([0, 0.52, 0.22], [0, 0.97, 0.24], [0, -0.24, 0.97]),
-      kneel([0, 0.5, 0.16], [0, 0.36, 0.93], [0, -0.93, 0.36]),
+      // About 35° from upright: the spine curls, the hips barely move.
+      kneel([0, 0.51, 0.2], [0, 0.82, 0.57], [0, -0.57, 0.82]),
     );
   })(),
   captains_chair_knee_raise: (() => {
@@ -377,9 +382,13 @@ export const LOWER: Record<string, Motion3D> = {
       elbows: [0, -1, -0.3],
       palms: [-1, 0, 0],
     };
+    // Knees up and the hips curl: pelvis tips forward, upper back stays on the pad.
     return m([{ kind: 'captains_chair' }], CAM.side, base, {
       ...base,
-      feet: feet(0.1, 0.66, 0.42),
+      hip: add(hip, [0, 0.06, 0.08]),
+      spine: [0, 0.94, -0.34],
+      facing: [0, 0.34, 0.94],
+      feet: feet(0.1, 0.72, 0.42),
     });
   })(),
   ...(() => {
@@ -388,7 +397,14 @@ export const LOWER: Record<string, Motion3D> = {
       return m([{ kind: 'pullup_bar' }], CAM.hang, p, finish(p));
     };
     return {
-      hanging_knee_raise: raise((p) => ({ ...p, feet: feet(0.1, p.hip[1] - 0.05, 0.45) })),
+      hanging_knee_raise: raise((p) => ({
+        ...p,
+        // Hips curl up, not just the knees.
+        hip: add(p.hip, [0, 0.06, 0.08]),
+        spine: [0, 0.94, -0.34],
+        facing: [0, 0.34, 0.94],
+        feet: feet(0.1, p.hip[1] - 0.05, 0.5),
+      })),
       hanging_leg_raise: raise((p) => ({
         ...p,
         feet: feet(0.1, p.hip[1] - 0.06, 0.84),
@@ -396,9 +412,10 @@ export const LOWER: Record<string, Motion3D> = {
       })),
       toes_to_bar: raise((p) => ({
         ...p,
-        hip: add(p.hip, [0, 0.08, -0.12]),
-        spine: [0, 0.95, -0.3],
-        feet: feet(0.1, 1.98, 0.36),
+        hip: add(p.hip, [0, 0.1, 0.1]),
+        spine: [0, 0.8, -0.6],
+        facing: [0, 0.6, 0.8],
+        feet: feet(0.1, LAYOUT.pullupBarY - 0.06, 0.08), // toes touch the bar
         knees: [0, 1, 0],
       })),
     };

@@ -85,7 +85,8 @@ describe('Edit day', () => {
     await u.click(screen.getByRole('button', { name: 'Remove Machine chest press' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent(/Chest: down to 5 sets this week \(aim 6\u2060–\u206010\)\./);
-    expect(dialog).toHaveTextContent(/Front delts: down to 5\.5 sets this week/);
+    // The pec-deck on the same day also works the front delts, so they stay above their minimum.
+    expect(dialog).not.toHaveTextContent(/Front delts/);
     expect(dialog).toHaveTextContent(/Remove anyway\?/);
     await u.click(within(dialog).getByRole('button', { name: 'Remove anyway' }));
     await waitFor(() =>

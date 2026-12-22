@@ -46,6 +46,8 @@ const PALMS_IN: V3 = [-1, 0, 0];
 const PALMS_DOWN: V3 = [0, -1, 0];
 const PALMS_UP_CURL: V3 = [0, 1, -0.2];
 const ELBOWS_OUT: V3 = [1, -0.5, -0.2];
+/** Overhead press: elbows slightly in front of the body, easier on the shoulders. */
+const ELBOWS_PRESS: V3 = [1, -0.5, 0.3];
 const ELBOWS_BACK: V3 = [0.15, -0.4, -1];
 
 const benchCam: CameraSpec = { yaw: 40, height: 1.55, dist: 3.4, target: [0, 0.6, -0.1] };
@@ -55,7 +57,11 @@ const seatBehind: CameraSpec = { yaw: 160, height: 1.55, dist: 3.8, target: [0, 
 // ---- Chest -----------------------------------------------------------------------------------
 
 const supineBench = supine();
-const benchPress = (width: number): Motion3D =>
+/** Elbows about 45° from the body (bench press); tucked closer for the close-grip press. */
+const ELBOWS_45: V3 = [0.6, -0.6, 0.8];
+const ELBOWS_TUCKED: V3 = [0.25, -0.6, 1];
+/** Bar touches the lower chest at the bottom, same grip all the way up. */
+const benchPress = (width: number, elbows: V3 = ELBOWS_45): Motion3D =>
   m(
     [
       { kind: 'bench', angle: 0 },
@@ -63,25 +69,19 @@ const benchPress = (width: number): Motion3D =>
       { kind: 'barbell' },
     ],
     benchCam,
-    withPose(armsAt(supineBench, [0.19, 0.03, width]), {
-      palms: PALMS_FWD,
-      elbows: [1, -0.6, 0.3],
-    }),
-    withPose(armsAt(supineBench, [0.5, 0.02, width * 0.6]), {
-      palms: PALMS_FWD,
-      elbows: [1, -0.6, 0.3],
-    }),
+    withPose(armsAt(supineBench, [0.13, -0.1, width]), { palms: PALMS_FWD, elbows }),
+    withPose(armsAt(supineBench, [0.5, 0.0, width]), { palms: PALMS_FWD, elbows }),
   );
 
 const inclineBench = incline(35);
 const deck = seated();
 
 export const UPPER: Record<string, Motion3D> = {
-  pushup: m([{ kind: 'mat' }], CAM.sideLow, prone('toes', 0.52, -0.5), prone('toes', 0.17, -0.5)),
+  pushup: m([{ kind: 'mat' }], CAM.sideLow, prone('toes', 0.6, -0.5), prone('toes', 0.17, -0.5)),
   knee_pushup: m(
     [{ kind: 'mat' }],
     CAM.sideLow,
-    prone('knees', 0.5, -0.42),
+    prone('knees', 0.58, -0.42),
     prone('knees', 0.17, -0.42),
   ),
   machine_chest_press: m(
@@ -96,12 +96,12 @@ export const UPPER: Record<string, Motion3D> = {
       { kind: 'dumbbells', hold: 'both' },
     ],
     benchCam,
-    withPose(armsAt(supineBench, [0.14, 0.02, 0.14]), { palms: PALMS_FWD, elbows: [1, -0.6, 0.3] }),
-    withPose(armsAt(supineBench, [0.52, 0.02, 0.0]), { palms: PALMS_FWD, elbows: [1, -0.6, 0.3] }),
+    withPose(armsAt(supineBench, [0.12, -0.08, 0.14]), { palms: PALMS_FWD, elbows: ELBOWS_45 }),
+    withPose(armsAt(supineBench, [0.52, 0.02, 0.0]), { palms: PALMS_FWD, elbows: ELBOWS_45 }),
   ),
-  bb_bench_press: benchPress(0.24),
-  paused_bench_press: benchPress(0.24),
-  close_grip_bench: benchPress(0.02),
+  bb_bench_press: benchPress(0.08),
+  paused_bench_press: benchPress(0.08),
+  close_grip_bench: benchPress(0.0, ELBOWS_TUCKED),
   incline_machine_press: m(
     [{ kind: 'press_machine', angle: 30 }],
     seatCam,
@@ -138,8 +138,8 @@ export const UPPER: Record<string, Motion3D> = {
       { kind: 'barbell' },
     ],
     benchCam,
-    withPose(armsAt(inclineBench, [0.19, 0.0, 0.24]), { palms: PALMS_FWD, elbows: [1, -0.6, 0.2] }),
-    withPose(armsAt(inclineBench, [0.5, 0.02, 0.15]), { palms: PALMS_FWD, elbows: [1, -0.6, 0.2] }),
+    withPose(armsAt(inclineBench, [0.13, -0.08, 0.08]), { palms: PALMS_FWD, elbows: ELBOWS_45 }),
+    withPose(armsAt(inclineBench, [0.5, 0.02, 0.08]), { palms: PALMS_FWD, elbows: ELBOWS_45 }),
   ),
   pec_deck: m(
     [{ kind: 'pec_deck' }],
@@ -154,12 +154,12 @@ export const UPPER: Record<string, Motion3D> = {
     });
     return m(
       [
-        { kind: 'cable', pulley: [0.95, 1.95, -0.05], attach: 'handle', hand: 'l' },
-        { kind: 'cable', pulley: [-0.95, 1.95, -0.05], attach: 'handle', hand: 'r' },
+        { kind: 'cable', pulley: [0.95, 1.5, -0.05], attach: 'handle', hand: 'l' },
+        { kind: 'cable', pulley: [-0.95, 1.5, -0.05], attach: 'handle', hand: 'r' },
       ],
       CAM.front,
       withPose(armsAt(p, [0.06, 0.08, 0.48]), { palms: PALMS_FWD, elbows: [0, -1, -0.3] }),
-      withPose(armsAt(p, [0.42, -0.24, -0.12]), { palms: PALMS_IN, elbows: [0.4, -1, 0] }),
+      withPose(armsAt(p, [0.42, -0.08, -0.12]), { palms: PALMS_IN, elbows: [0.4, -1, 0] }),
     );
   })(),
   db_fly: m(
@@ -177,13 +177,14 @@ export const UPPER: Record<string, Motion3D> = {
         l: [LAYOUT.dipBarX, LAYOUT.dipBarY + 0.03, 0.04] as V3,
         r: [-LAYOUT.dipBarX, LAYOUT.dipBarY + 0.03, 0.04] as V3,
       };
-      const pose = (shoulderY: number, lean: number): Pose => {
+      /** Shoulders at height `shoulderY`, `shoulderZ` in front of the bars, torso leaning `lean`°. */
+      const pose = (shoulderY: number, lean: number, shoulderZ: number): Pose => {
         const a = deg(lean);
         const spine: V3 = [0, Math.cos(a), Math.sin(a)];
         const hip: V3 = [
           0,
           shoulderY - BODY.shoulderUp * Math.cos(a),
-          0.02 - BODY.shoulderUp * Math.sin(a),
+          shoulderZ - BODY.shoulderUp * Math.sin(a),
         ];
         return {
           hip,
@@ -200,8 +201,9 @@ export const UPPER: Record<string, Motion3D> = {
       return m(
         [{ kind: 'dip_bars', assisted }],
         { yaw: 55, height: 1.5, dist: 4.0, target: [0, 1.05, 0] },
-        pose(LAYOUT.dipBarY + 0.5, 6),
-        pose(LAYOUT.dipBarY + 0.12, 22),
+        // Arms straight at the top; at the bottom upper arms about level with the floor (90° elbows).
+        pose(LAYOUT.dipBarY + 0.55, 6, 0.04),
+        pose(LAYOUT.dipBarY + 0.28, 22, 0.25),
       );
     };
     return { assisted_dip: bars(true), dip: bars(false), weighted_dip: bars(false) };
@@ -214,7 +216,7 @@ export const UPPER: Record<string, Motion3D> = {
       [{ kind: 'lat_pulldown' }],
       seatBehind,
       withPose(armsAt(p, [0.06, 0.47, 0.22]), { palms: PALMS_FWD, elbows: [0.6, -0.4, -0.4] }),
-      withPose(armsAt(p, [0.16, 0.03, 0.28]), { palms: PALMS_FWD, elbows: [0.3, -1, -0.5] }),
+      withPose(armsAt(p, [0.16, 0.03, 0.22]), { palms: PALMS_FWD, elbows: [0.3, -1, -0.5] }),
     );
   })(),
   ...(() => {
@@ -340,8 +342,8 @@ export const UPPER: Record<string, Motion3D> = {
   machine_shoulder_press: m(
     [{ kind: 'press_machine', angle: 5 }],
     seatCam,
-    withPose(armsAt(deck, [0.06, 0.1, 0.14]), { palms: PALMS_FWD, elbows: ELBOWS_OUT }),
-    withPose(armsAt(deck, [0.06, 0.51, 0.06]), { palms: PALMS_FWD, elbows: ELBOWS_OUT }),
+    withPose(armsAt(deck, [0.06, 0.1, 0.14]), { palms: PALMS_FWD, elbows: ELBOWS_PRESS }),
+    withPose(armsAt(deck, [0.06, 0.51, 0.06]), { palms: PALMS_FWD, elbows: ELBOWS_PRESS }),
   ),
   seated_db_ohp: (() => {
     const p = seated({
@@ -355,8 +357,8 @@ export const UPPER: Record<string, Motion3D> = {
         { kind: 'dumbbells', hold: 'both' },
       ],
       CAM.front,
-      withPose(armsAt(p, [0.06, 0.1, 0.16]), { palms: PALMS_FWD, elbows: ELBOWS_OUT }),
-      withPose(armsAt(p, [0.06, 0.51, 0.06]), { palms: PALMS_FWD, elbows: ELBOWS_OUT }),
+      withPose(armsAt(p, [0.06, 0.1, 0.16]), { palms: PALMS_FWD, elbows: ELBOWS_PRESS }),
+      withPose(armsAt(p, [0.06, 0.51, 0.06]), { palms: PALMS_FWD, elbows: ELBOWS_PRESS }),
     );
   })(),
   bb_ohp: m(
@@ -374,8 +376,11 @@ export const UPPER: Record<string, Motion3D> = {
   db_lateral_raise: m(
     [{ kind: 'dumbbells', hold: 'both' }],
     CAM.front,
-    withPose(armsAt(standing(), [0.06, -0.5, 0.08]), { palms: PALMS_IN }),
-    withPose(armsAt(standing(), [0.08, -0.02, 0.51]), { palms: PALMS_DOWN, elbows: [0, -1, -0.3] }),
+    withPose(armsAt(standing({ spine: [0, 1, 0.08] }), [0.06, -0.5, 0.08]), { palms: PALMS_IN }),
+    withPose(armsAt(standing({ spine: [0, 1, 0.08] }), [0.08, -0.02, 0.51]), {
+      palms: PALMS_DOWN,
+      elbows: [0, -1, -0.3],
+    }),
   ),
   cable_lateral_raise: m(
     [{ kind: 'cable', pulley: [-0.32, 0.2, 0.05], attach: 'handle', hand: 'l' }],
@@ -421,7 +426,7 @@ export const UPPER: Record<string, Motion3D> = {
           palms: palms === PALMS_IN ? PALMS_IN : PALMS_FWD,
           elbows: ELBOWS_BACK,
         }),
-        withPose(armsAt(standing(), [0.26, -0.12, width]), {
+        withPose(armsAt(standing(), [0.2, -0.04, width]), {
           palms: palms === PALMS_IN ? PALMS_IN : PALMS_UP_CURL,
           elbows: ELBOWS_BACK,
         }),
@@ -504,7 +509,7 @@ export const UPPER: Record<string, Motion3D> = {
       [{ kind: 'cable', pulley: [0, 1.55, -0.7], attach: 'rope', hand: 'both' }],
       CAM.side,
       withPose(armsAt(p, [-0.12, 0.26, -0.08]), { palms: PALMS_IN, elbows: [0, 1, 0.3] }),
-      withPose(armsAt(p, [0.28, 0.38, -0.08]), { palms: PALMS_IN, elbows: [0, 1, 0.3] }),
+      withPose(armsAt(p, [0.29, 0.41, -0.08]), { palms: PALMS_IN, elbows: [0, 1, 0.3] }),
     );
   })(),
   skull_crusher: m(
