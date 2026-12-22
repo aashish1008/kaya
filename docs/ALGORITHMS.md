@@ -109,6 +109,12 @@ Weekly streak = weeks where planned sessions done ≥ planned − 1 and ≥ 5 da
 ## 16. Steps & cardio
 Step target ramps from baseline (first 7-day average) +1,000–2,000 per week until 8,000–10,000. LISS 2 × 30–45 min. Optional bike HIIT 6–10 × 30 s/90 s from intermediate.
 
+## 17. Workout length (v0.5.2, `src/domain/sessionFit.ts`)
+Session estimate = 5 min warm-up + each work set × (45 s + its rest). The user picks 45 / 60 / 75 / 90 min (default 60). Each **suggested** day is fitted for the calendar week it falls in, counting every scheduled day (and customised days, which are never changed):
+- **Over budget:** remove one set at a time, first from abs, then arm isolation, then other isolation, then compounds after the first (last exercise in the day first). Never the day's first compound, never below 1 set, never taking a muscle below its §11 band minimum. If nothing more can go, the day stays over and shows "≈ 68 of 60 min".
+- **At least 10 min under budget:** add one set at a time to the exercise whose main muscle is furthest below the middle of its §11 band (isolation before compound, then day order), only while every muscle it trains stays within the band maximum, at most 5 sets per exercise, and while the set still fits.
+- Why: ACSM 2026 puts consistency first and asks for each muscle twice a week; Pelland's dose-response shows diminishing returns per extra weekly set. So a short session drops accessory volume before main lifts, and a long one fills muscles that are below the middle of their band (RESEARCH.md, Training volume).
+
 ## Implementation decisions (Phase 1, 21/12/2026)
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.
 
