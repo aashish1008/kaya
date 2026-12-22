@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Plan tab: this week Monday to Sunday with done, today, missed, moved and skipped sessions, the full-body / split switch, and sets per muscle this week
+- All workouts: every program, session, exercise, sets × reps and rest (higher levels shown as a preview)
+- Day detail: start, skip or move a session to Sunday of the same week
+- Exercise detail with how-to steps for all 70 exercises, an estimated-max chart and history; Replace an exercise in the plan
+- Workout session: pre-filled sets saved on every tap, rest timer (±15 s, beep, screen stays on), warm-up sets, easier / harder swaps for today or always; resumes after the app is closed
+- Find your starting weight: the first time on an exercise, start at the lightest setting and add one step at a time (assisted machines start at the most help)
+- Workout complete with personal bests and "How did it feel?", then Next session ready with tomorrow's weights
+- Progression now starts from the weight you actually lifted
+- Today shows today's workout with Start or Resume
+- Type measurements in cm or inches, and weights in kg or pounds; everything is still stored and shown in metric
+- Reset app on the Me tab (offers a backup first, then type RESET) to start over
+- The tab bar sits low like a native iPhone tab bar
+- Fix: warm-up sets and starting-weight tries were not saved
+
 ## 0.4.0 (22/12/2026)
 
 - Onboarding on first launch: welcome and disclaimer, then 6 steps (program start Monday, about you, your body, activity and diet, equipment and weight jumps, goals) and a summary

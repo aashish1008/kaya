@@ -1,0 +1,116 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import './screen.css';
+
+type Props = {
+  title: string;
+  eyebrow?: string | undefined;
+  /** Where Back goes; default: browser back. */
+  backTo?: string | undefined;
+  backLabel?: string;
+  /** Sticky bottom buttons. */
+  actions?: ReactNode;
+  children: ReactNode;
+};
+
+/** A pushed screen (no tab bar): back button, eyebrow, 26 px title, sticky bottom actions. */
+export function SubScreen({
+  title,
+  eyebrow,
+  backTo,
+  backLabel = 'Back',
+  actions,
+  children,
+}: Props) {
+  const navigate = useNavigate();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [title]);
+  return (
+    <div className="sub">
+      <main className="sub__body">
+        <div className="sub__head">
+          <button
+            type="button"
+            className="back-btn"
+            aria-label={backLabel}
+            onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
+          >
+            <ChevronLeft size={22} aria-hidden="true" />
+          </button>
+          <div className="sub__head-text">
+            {eyebrow ? <p className="sub__eyebrow">{eyebrow}</p> : null}
+            <h1 className="sub__title" ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+          </div>
+        </div>
+        {children}
+      </main>
+      {actions ? <div className="bottom-actions">{actions}</div> : null}
+    </div>
+  );
+}
+
+type RowProps = {
+  title: ReactNode;
+  sub?: ReactNode;
+  value?: ReactNode;
+  tone?: 'accent' | 'good' | 'muted' | undefined;
+  onClick?: (() => void) | undefined;
+  label?: string;
+};
+
+/** A row in a list card: title + sub on the left, value on the right (mockup pattern). */
+export function ListRow({ title, sub, value, tone, onClick, label }: RowProps) {
+  const body = (
+    <>
+      <span className="list-row__main">
+        <span className="list-row__title">{title}</span>
+        {sub ? <span className="list-row__sub">{sub}</span> : null}
+      </span>
+      {value != null ? (
+        <span className={`list-row__value${tone ? ` tone-${tone}` : ''}`}>{value}</span>
+      ) : null}
+    </>
+  );
+  return onClick ? (
+    <button type="button" className="list-row" onClick={onClick} aria-label={label}>
+      {body}
+    </button>
+  ) : (
+    <div className="list-row">{body}</div>
+  );
+}
+
+/** List card with dividers between rows. */
+export function ListCard({
+  title,
+  children,
+  accent = false,
+  label,
+}: {
+  title?: string;
+  children: ReactNode[];
+  accent?: boolean;
+  label?: string;
+}) {
+  const rows = children.filter(Boolean);
+  return (
+    <section
+      className={`list-card${accent ? ' list-card--accent' : ''}`}
+      aria-label={label ?? title}
+    >
+      {title ? <span className="list-card__title">{title}</span> : null}
+      {rows.map((row, i) => (
+        <div key={i} style={{ display: 'contents' }}>
+          {/* Plain lists have dividers; titled summary cards (e.g. "This week so far") don't. */}
+          {i > 0 && !title ? <div className="list-card__divider" aria-hidden="true" /> : null}
+          {row}
+        </div>
+      ))}
+    </section>
+  );
+}
