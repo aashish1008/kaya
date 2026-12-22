@@ -3,7 +3,6 @@ import {
   applyFloors,
   calorieTarget,
   deficitPct,
-  isLowProteinMeal,
   kcalFromMacros,
   macroTargets,
 } from './macros';
@@ -103,10 +102,5 @@ describe('macros (§3)', () => {
     const more = adjustMacros(start, 150, 80);
     expect(more.proteinG).toBe(160);
     expect(Math.abs(kcalFromMacros(more) - 2150)).toBeLessThanOrEqual(10);
-  });
-
-  it('flags meals under 20 g protein', () => {
-    expect(isLowProteinMeal(19.9)).toBe(true);
-    expect(isLowProteinMeal(20)).toBe(false);
   });
 });

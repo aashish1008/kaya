@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Food tab: today's calories against your target with what's left (never red when over), protein, carbs, fat and fibre bars, and your meals (Breakfast, Lunch, Snack, Dinner, plus your own); look back at earlier days
+- Add food: fuzzy search that forgives typos ("panner" finds paneer), Recent and Favourites, and My meals
+- Portion: pick the amount with − and +, in grams or household units (katori, piece, cube, tsp…), raw or cooked where both exist, and see the macros and protein per 100 kcal before adding
+- Added toast with Undo; remove any entry with Undo
+- Copy yesterday's meal, and save any meal to My meals to add it again with one tap
+- Create food (per 100 g or per serving) with a check that the calories match the protein, carbs and fat; Quick add for calories and macros only
+- Meals under 20 g protein get a gentle note; foods whose values are still being checked say so
+- 164 foods (was 32): dals, grains and flours raw and cooked, rotis and breads, home dishes (dal tadka, sambar, rajma, chole, palak paneer, chicken curry, biryani, poha, upma…), protein foods, vegetables, fruits, snacks, sweets and drinks, each with its source (IFCT 2017, Indian Nutrient Databank, USDA or label), Hindi and regional search names, and household units
+
 ## 0.5.2 (22/12/2026)
 
 - Edit any day in any plan: remove exercises, add new ones (suggested first, then by muscle, only what your gym has) and change their order; Reset to suggested brings the original back. Removing an exercise warns you if a muscle would drop below its weekly minimum

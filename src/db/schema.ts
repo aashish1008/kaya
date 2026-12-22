@@ -36,6 +36,8 @@ export const LIMITS = {
   rir: [0, 10],
   foodGrams: [1, 3000],
   kcalPer100g: [0, 950],
+  /** One food_log row (a portion or a quick add). */
+  logKcal: [0, 10000],
   steps: [0, 100000],
 } as const;
 
@@ -233,11 +235,21 @@ export const foodSchema = z
     serving_name: z.string().max(60).nullable(),
     serving_g: z.number().positive().max(LIMITS.foodGrams[1]).nullable(),
     state: z.enum(['raw', 'cooked', 'na']),
-    source: z.enum(['IFCT2017', 'NVIF', 'USDA', 'LABEL', 'USER']),
+    source: z.enum(['IFCT2017', 'NVIF', 'INDB', 'USDA', 'LABEL', 'USER']),
     verified: flag,
     is_favourite: flag,
     is_seed: flag,
     check_note: z.string().max(200).nullable(),
+    /** v0.6.0: household units (katori, cube, tsp…), grams per one. Older rows have none. */
+    units: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(30),
+          g: z.number().positive().max(LIMITS.foodGrams[1]),
+        }),
+      )
+      .max(8)
+      .default([]),
   })
   .refine((f) => f.basis === 'per100g' || f.serving_g != null, 'perServing foods need serving_g')
   .refine((f) => {
@@ -252,6 +264,8 @@ export const mealTemplateItemSchema = z.object({
   template_id: id,
   food_id: id,
   grams: range(LIMITS.foodGrams),
+  /** v0.6.0: order within the meal (older rows: 0, then by id). */
+  position: z.number().int().min(0).max(100).default(0),
 });
 
 export const foodLogSchema = z.object({
@@ -261,7 +275,7 @@ export const foodLogSchema = z.object({
   food_id: id.nullable(),
   name_snapshot: z.string().min(1).max(120),
   grams: range(LIMITS.foodGrams),
-  kcal: z.number().min(0).max(10000),
+  kcal: range(LIMITS.logKcal),
   protein_g: z.number().min(0).max(1000),
   carbs_g: z.number().min(0).max(2000),
   fat_g: z.number().min(0).max(1000),

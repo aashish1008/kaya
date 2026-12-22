@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import '../pwa/pwa.css';
 import './screen.css';
@@ -11,6 +11,9 @@ type Props = {
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Extra content between the message and the buttons (e.g. a name field). */
+  children?: ReactNode;
+  confirmDisabled?: boolean;
 };
 
 /** A small modal bottom sheet asking to confirm one action (Cancel / confirm). */
@@ -21,6 +24,8 @@ export function ConfirmSheet({
   destructive = false,
   onConfirm,
   onCancel,
+  children,
+  confirmDisabled = false,
 }: Props) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -54,6 +59,7 @@ export function ConfirmSheet({
         <p id={`${id}d`} className="confirm__text">
           {message}
         </p>
+        {children}
         <div className="bottom-actions__row">
           <button type="button" className="btn-lg btn-lg--secondary" onClick={onCancel}>
             Cancel
@@ -62,6 +68,7 @@ export function ConfirmSheet({
             type="button"
             className={`btn-lg ${destructive ? 'btn-lg--secondary btn-lg--danger' : 'btn-lg--primary'}`}
             onClick={onConfirm}
+            disabled={confirmDisabled}
           >
             {confirmLabel}
           </button>

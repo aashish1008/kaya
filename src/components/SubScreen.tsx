@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import './screen.css';
 
 type Props = {
@@ -9,6 +9,8 @@ type Props = {
   /** Where Back goes; default: browser back. */
   backTo?: string | undefined;
   backLabel?: string;
+  /** Back goes back in history when there is one (backTo only for a direct link). */
+  historyBack?: boolean;
   /** Sticky bottom buttons. */
   actions?: ReactNode;
   children: ReactNode;
@@ -20,10 +22,17 @@ export function SubScreen({
   eyebrow,
   backTo,
   backLabel = 'Back',
+  historyBack = false,
   actions,
   children,
 }: Props) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const back = () => {
+    if (historyBack && location.key !== 'default') navigate(-1);
+    else if (backTo) navigate(backTo, historyBack ? { replace: true } : undefined);
+    else navigate(-1);
+  };
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -32,12 +41,7 @@ export function SubScreen({
     <div className="sub">
       <main className="sub__body">
         <div className="sub__head">
-          <button
-            type="button"
-            className="back-btn"
-            aria-label={backLabel}
-            onClick={() => (backTo ? navigate(backTo) : navigate(-1))}
-          >
+          <button type="button" className="back-btn" aria-label={backLabel} onClick={back}>
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
           <div className="sub__head-text">

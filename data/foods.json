@@ -1,6 +1,6 @@
 {
- "version": 1,
- "note": "verified=false values must be checked against IFCT 2017 (nin.res.in) or USDA FoodData Central before relying on them. Dals/rice/atta/soya are RAW weights.",
+ "version": 2,
+ "note": "verified=false values must be checked against IFCT 2017 (nin.res.in) or USDA FoodData Central before relying on them. Dals/rice/atta/soya are RAW weights. INDB = Indian Nutrient Databank (recipe-based home dishes; read low for thick home cooking). Sources per food: docs/FOOD_SOURCES.md.",
  "foods": [
   {
    "name": "Chicken breast",
@@ -16,7 +16,18 @@
    "state": "cooked",
    "source": "USDA",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "",
+   "units": [
+    {
+     "name": "½ breast",
+     "g": 86
+    },
+    {
+     "name": "1 cup, diced",
+     "g": 140
+    }
+   ]
   },
   {
    "name": "Egg, whole",
@@ -29,10 +40,17 @@
    "fibre_g": null,
    "serving_name": "1 large egg",
    "serving_g": 50,
-   "state": "cooked",
+   "state": "na",
    "source": "USDA",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "anda, egg",
+   "units": [
+    {
+     "name": "1 egg",
+     "g": 50
+    }
+   ]
   },
   {
    "name": "Egg whites",
@@ -45,10 +63,17 @@
    "fibre_g": null,
    "serving_name": "2 whites",
    "serving_g": 66,
-   "state": "cooked",
+   "state": "na",
    "source": "USDA",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "egg white",
+   "units": [
+    {
+     "name": "1 egg white",
+     "g": 33
+    }
+   ]
   },
   {
    "name": "Greek yogurt, nonfat",
@@ -64,7 +89,18 @@
    "state": "na",
    "source": "USDA",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 100
+    },
+    {
+     "name": "1 tbsp",
+     "g": 15
+    }
+   ]
   },
   {
    "name": "Soya chunks",
@@ -80,7 +116,18 @@
    "state": "raw",
    "source": "LABEL",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "soya, nutrela, soy chunks",
+   "units": [
+    {
+     "name": "1 katori curry",
+     "g": 30
+    },
+    {
+     "name": "1 handful",
+     "g": 15
+    }
+   ]
   },
   {
    "name": "Paneer, full-fat",
@@ -96,7 +143,18 @@
    "state": "na",
    "source": "IFCT2017",
    "verified": false,
-   "check": null
+   "check": "IFCT L003 (third-party copy) reads 258 kcal, 14.8 g fat, 12.4 g carbs; verify against the IFCT PDF",
+   "aliases": "cottage cheese, paneer",
+   "units": [
+    {
+     "name": "1 cube",
+     "g": 20
+    },
+    {
+     "name": "1 katori",
+     "g": 100
+    }
+   ]
   },
   {
    "name": "Moong dal",
@@ -112,7 +170,18 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "mung, green gram, moong",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
   },
   {
    "name": "Masoor dal",
@@ -128,7 +197,18 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "red lentil, masoor",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
   },
   {
    "name": "Toor dal",
@@ -144,7 +224,18 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "arhar, tuvar, pigeon pea",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
   },
   {
    "name": "Rajma",
@@ -160,7 +251,14 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "kidney beans",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 40
+    }
+   ]
   },
   {
    "name": "Roasted chana",
@@ -176,7 +274,18 @@
    "state": "na",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "bhuna chana, chana",
+   "units": [
+    {
+     "name": "1 handful",
+     "g": 30
+    },
+    {
+     "name": "1 tbsp",
+     "g": 10
+    }
+   ]
   },
   {
    "name": "Whole wheat atta",
@@ -192,7 +301,18 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "atta, wheat flour",
+   "units": [
+    {
+     "name": "1 roti",
+     "g": 30
+    },
+    {
+     "name": "1 cup",
+     "g": 120
+    }
+   ]
   },
   {
    "name": "Rice",
@@ -208,7 +328,18 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "chawal, chaval",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 50
+    },
+    {
+     "name": "1 cup raw",
+     "g": 185
+    }
+   ]
   },
   {
    "name": "Poha",
@@ -224,7 +355,14 @@
    "state": "raw",
    "source": "NVIF",
    "verified": true,
-   "check": null
+   "check": null,
+   "aliases": "",
+   "units": [
+    {
+     "name": "1 plate cooked",
+     "g": 50
+    }
+   ]
   },
   {
    "name": "Chapati / roti",
@@ -239,8 +377,15 @@
    "serving_g": 40,
    "state": "cooked",
    "source": "LABEL",
-   "verified": true,
-   "check": null
+   "verified": false,
+   "check": "Fat assumes a little ghee; a plain phulka has about 0.5 g",
+   "aliases": "phulka, rotli, fulka",
+   "units": [
+    {
+     "name": "1 roti",
+     "g": 40
+    }
+   ]
   },
   {
    "name": "Milk, toned",
@@ -254,9 +399,20 @@
    "serving_name": "1 glass",
    "serving_g": 200,
    "state": "na",
-   "source": "USDA",
+   "source": "LABEL",
    "verified": false,
-   "check": null
+   "check": "Indian toned-milk pack label (3 % fat)",
+   "aliases": "doodh, milk",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    },
+    {
+     "name": "1 cup",
+     "g": 150
+    }
+   ]
   },
   {
    "name": "Curd / dahi",
@@ -272,7 +428,14 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "yogurt, yoghurt, dahi",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 100
+    }
+   ]
   },
   {
    "name": "Whey protein",
@@ -288,7 +451,14 @@
    "state": "na",
    "source": "LABEL",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "whey, protein powder",
+   "units": [
+    {
+     "name": "1 scoop",
+     "g": 30
+    }
+   ]
   },
   {
    "name": "Tofu, firm",
@@ -304,7 +474,18 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "tofu, bean curd",
+   "units": [
+    {
+     "name": "¼ block",
+     "g": 81
+    },
+    {
+     "name": "½ cup",
+     "g": 126
+    }
+   ]
   },
   {
    "name": "Fish, white (cod-type)",
@@ -320,7 +501,14 @@
    "state": "cooked",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "fish",
+   "units": [
+    {
+     "name": "1 fillet",
+     "g": 180
+    }
+   ]
   },
   {
    "name": "Oats",
@@ -336,7 +524,18 @@
    "state": "raw",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "oatmeal",
+   "units": [
+    {
+     "name": "⅓ cup",
+     "g": 27
+    },
+    {
+     "name": "1 cup",
+     "g": 81
+    }
+   ]
   },
   {
    "name": "Banana",
@@ -352,7 +551,22 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "kela",
+   "units": [
+    {
+     "name": "1 small",
+     "g": 101
+    },
+    {
+     "name": "1 medium",
+     "g": 118
+    },
+    {
+     "name": "1 large",
+     "g": 136
+    }
+   ]
   },
   {
    "name": "Peanut butter",
@@ -368,7 +582,18 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "",
+   "units": [
+    {
+     "name": "1 tbsp",
+     "g": 16
+    },
+    {
+     "name": "2 tbsp",
+     "g": 32
+    }
+   ]
   },
   {
    "name": "Peanuts",
@@ -384,7 +609,14 @@
    "state": "raw",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "moongfali, groundnut",
+   "units": [
+    {
+     "name": "1 handful",
+     "g": 30
+    }
+   ]
   },
   {
    "name": "Almonds",
@@ -400,7 +632,14 @@
    "state": "raw",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "badam",
+   "units": [
+    {
+     "name": "1 almond",
+     "g": 1.2
+    }
+   ]
   },
   {
    "name": "Ghee",
@@ -416,7 +655,18 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "clarified butter",
+   "units": [
+    {
+     "name": "1 tsp",
+     "g": 5
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12.8
+    }
+   ]
   },
   {
    "name": "Cooking oil",
@@ -432,7 +682,18 @@
    "state": "na",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "oil, tel, refined oil",
+   "units": [
+    {
+     "name": "1 tsp",
+     "g": 4.5
+    },
+    {
+     "name": "1 tbsp",
+     "g": 14
+    }
+   ]
   },
   {
    "name": "Besan (gram flour)",
@@ -448,7 +709,18 @@
    "state": "raw",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "gram flour, chickpea flour",
+   "units": [
+    {
+     "name": "1 tbsp",
+     "g": 8
+    },
+    {
+     "name": "1 cup",
+     "g": 92
+    }
+   ]
   },
   {
    "name": "Moong sprouts",
@@ -464,7 +736,18 @@
    "state": "raw",
    "source": "USDA",
    "verified": false,
-   "check": "4P+4C+9F=37 vs kcal 30"
+   "check": "4P+4C+9F=37 vs kcal 30",
+   "aliases": "sprouts, ankurit moong",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 100
+    },
+    {
+     "name": "1 cup",
+     "g": 104
+    }
+   ]
   },
   {
    "name": "Rice, cooked",
@@ -480,7 +763,18 @@
    "state": "cooked",
    "source": "USDA",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "basmati, chawal, bhaat",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    },
+    {
+     "name": "1 cup",
+     "g": 158
+    }
+   ]
   },
   {
    "name": "Idli",
@@ -496,7 +790,14 @@
    "state": "cooked",
    "source": "USER",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "idly",
+   "units": [
+    {
+     "name": "1 idli",
+     "g": 40
+    }
+   ]
   },
   {
    "name": "Dosa, plain",
@@ -512,7 +813,3285 @@
    "state": "cooked",
    "source": "USER",
    "verified": false,
-   "check": null
+   "check": null,
+   "aliases": "dosai, plain dosa",
+   "units": [
+    {
+     "name": "1 dosa",
+     "g": 80
+    }
+   ]
+  },
+  {
+   "name": "Chana dal",
+   "aliases": "chana dal, split bengal gram",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 329,
+   "protein_g": 21.6,
+   "carbs_g": 46.7,
+   "fat_g": 5.3,
+   "fibre_g": 15.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT: carbs are available CHO (fibre excluded); log raw weight",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
+  },
+  {
+   "name": "Urad dal",
+   "aliases": "urad dal, dhuli urad, split black gram",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 324,
+   "protein_g": 23.1,
+   "carbs_g": 51.0,
+   "fat_g": 1.7,
+   "fibre_g": 11.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT available-CHO carbs; log raw weight",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
+  },
+  {
+   "name": "Urad, whole",
+   "aliases": "sabut urad, kali dal, whole black gram",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 291,
+   "protein_g": 22.0,
+   "carbs_g": 44.0,
+   "fat_g": 1.6,
+   "fibre_g": 20.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT available-CHO carbs; log raw weight",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
+  },
+  {
+   "name": "Kabuli chana",
+   "aliases": "chole, kabuli chana, chickpeas, safed chana, garbanzo",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 378,
+   "protein_g": 20.5,
+   "carbs_g": 63.0,
+   "fat_g": 6.0,
+   "fibre_g": 12.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 40
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12.5
+    }
+   ]
+  },
+  {
+   "name": "Kala chana",
+   "aliases": "kala chana, black chickpeas, desi chana, bengal gram whole",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 287,
+   "protein_g": 18.8,
+   "carbs_g": 39.6,
+   "fat_g": 5.1,
+   "fibre_g": 25.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT available-CHO carbs (fibre 25 g excluded); log raw weight",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 40
+    }
+   ]
+  },
+  {
+   "name": "Lobia",
+   "aliases": "lobia, chawli, black-eyed peas, cowpea",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 320,
+   "protein_g": 20.4,
+   "carbs_g": 54.6,
+   "fat_g": 1.1,
+   "fibre_g": 11.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT brown cowpea; white cowpea B006 is near-identical",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 40
+    }
+   ]
+  },
+  {
+   "name": "Ragi flour",
+   "aliases": "ragi, nachni, finger millet, mandua",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 321,
+   "protein_g": 7.2,
+   "carbs_g": 66.8,
+   "fat_g": 1.9,
+   "fibre_g": 11.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT whole grain; flour assumed same per 100 g",
+   "units": [
+    {
+     "name": "1 roti",
+     "g": 30
+    },
+    {
+     "name": "1 tbsp",
+     "g": 8
+    }
+   ]
+  },
+  {
+   "name": "Jowar flour",
+   "aliases": "jowar, jowari, sorghum, jonna",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 334,
+   "protein_g": 10.0,
+   "carbs_g": 67.7,
+   "fat_g": 1.7,
+   "fibre_g": 10.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT whole grain; flour assumed same per 100 g",
+   "units": [
+    {
+     "name": "1 bhakri",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 8
+    }
+   ]
+  },
+  {
+   "name": "Bajra flour",
+   "aliases": "bajra, bajri, pearl millet, kambu",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 348,
+   "protein_g": 11.0,
+   "carbs_g": 61.8,
+   "fat_g": 5.4,
+   "fibre_g": 11.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT whole grain; flour assumed same per 100 g",
+   "units": [
+    {
+     "name": "1 roti",
+     "g": 35
+    },
+    {
+     "name": "1 tbsp",
+     "g": 8
+    }
+   ]
+  },
+  {
+   "name": "Suji / rava",
+   "aliases": "suji, sooji, rava, semolina",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 334,
+   "protein_g": 11.4,
+   "carbs_g": 68.4,
+   "fat_g": 0.7,
+   "fibre_g": 9.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 tbsp",
+     "g": 10
+    },
+    {
+     "name": "1 cup",
+     "g": 170
+    }
+   ]
+  },
+  {
+   "name": "Vermicelli, roasted",
+   "aliases": "seviyan, semiya, vermicelli",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 340,
+   "protein_g": 10.4,
+   "carbs_g": 71.4,
+   "fat_g": 0.5,
+   "fibre_g": 9.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Sabudana",
+   "aliases": "sabudana, sago, tapioca pearls, javvarisi",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 358,
+   "protein_g": 0.2,
+   "carbs_g": 88.7,
+   "fat_g": 0.0,
+   "fibre_g": 0.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA tapioca pearl; IFCT sago not extracted",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 152
+    },
+    {
+     "name": "1 tbsp",
+     "g": 12
+    }
+   ]
+  },
+  {
+   "name": "Brown rice",
+   "aliases": "brown rice, raw",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 354,
+   "protein_g": 9.2,
+   "carbs_g": 74.8,
+   "fat_g": 1.2,
+   "fibre_g": 4.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 katori cooked",
+     "g": 50
+    },
+    {
+     "name": "1 cup raw",
+     "g": 185
+    }
+   ]
+  },
+  {
+   "name": "Brown rice, cooked",
+   "aliases": "brown rice, cooked",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 123,
+   "protein_g": 2.7,
+   "carbs_g": 25.6,
+   "fat_g": 1.0,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    },
+    {
+     "name": "1 cup",
+     "g": 202
+    }
+   ]
+  },
+  {
+   "name": "Murmura",
+   "aliases": "murmura, puffed rice, kurmura, mamra, pori",
+   "category": "grain",
+   "basis": "per100g",
+   "kcal": 402,
+   "protein_g": 6.3,
+   "carbs_g": 89.8,
+   "fat_g": 0.5,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "USDA fortified puffed rice cereal; plain murmura similar",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 14
+    },
+    {
+     "name": "1 bowl",
+     "g": 30
+    }
+   ]
+  },
+  {
+   "name": "Makhana",
+   "aliases": "makhana, fox nut, phool makhana, lotus seed",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 332,
+   "protein_g": 15.4,
+   "carbs_g": 64.5,
+   "fat_g": 2.0,
+   "fibre_g": null,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "USDA dried lotus seeds (makhana proxy); add ghee/oil if roasted in fat",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 32
+    },
+    {
+     "name": "1 handful",
+     "g": 15
+    }
+   ]
+  },
+  {
+   "name": "Paratha, plain",
+   "aliases": "paratha, parantha, plain paratha",
+   "category": "bread",
+   "basis": "per100g",
+   "kcal": 298,
+   "protein_g": 5.1,
+   "carbs_g": 30.7,
+   "fat_g": 16.9,
+   "fibre_g": 5.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based; oil per paratha varies a lot",
+   "units": [
+    {
+     "name": "1 paratha",
+     "g": 56
+    }
+   ]
+  },
+  {
+   "name": "Aloo paratha",
+   "aliases": "aloo paratha, potato paratha",
+   "category": "bread",
+   "basis": "per100g",
+   "kcal": 205,
+   "protein_g": 3.7,
+   "carbs_g": 23.9,
+   "fat_g": 10.2,
+   "fibre_g": 4.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based; oil and stuffing vary",
+   "units": [
+    {
+     "name": "1 paratha",
+     "g": 93
+    }
+   ]
+  },
+  {
+   "name": "Puri",
+   "aliases": "puri, poori",
+   "category": "bread",
+   "basis": "perServing",
+   "kcal": 147,
+   "protein_g": 2.5,
+   "carbs_g": 14.1,
+   "fat_g": 9.0,
+   "fibre_g": 1.3,
+   "serving_name": "1 puri",
+   "serving_g": 36,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS deep-fried puri; oil uptake varies",
+   "units": [
+    {
+     "name": "1 puri",
+     "g": 36
+    }
+   ]
+  },
+  {
+   "name": "Naan",
+   "aliases": "naan, nan",
+   "category": "bread",
+   "basis": "perServing",
+   "kcal": 262,
+   "protein_g": 8.7,
+   "carbs_g": 45.4,
+   "fat_g": 5.1,
+   "fibre_g": 2.0,
+   "serving_name": "1 piece",
+   "serving_g": 90,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA commercial plain naan; restaurant naan with butter is higher",
+   "units": [
+    {
+     "name": "1 naan",
+     "g": 90
+    }
+   ]
+  },
+  {
+   "name": "Bread, white",
+   "aliases": "white bread, sandwich bread, double roti",
+   "category": "bread",
+   "basis": "perServing",
+   "kcal": 66,
+   "protein_g": 2.2,
+   "carbs_g": 12.4,
+   "fat_g": 0.8,
+   "fibre_g": 0.7,
+   "serving_name": "1 slice",
+   "serving_g": 25,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "Slice weight varies by brand; check pack",
+   "units": [
+    {
+     "name": "1 slice",
+     "g": 25
+    },
+    {
+     "name": "1 large slice",
+     "g": 29
+    }
+   ]
+  },
+  {
+   "name": "Bread, brown (whole wheat)",
+   "aliases": "brown bread, atta bread, whole wheat bread",
+   "category": "bread",
+   "basis": "perServing",
+   "kcal": 81,
+   "protein_g": 4.0,
+   "carbs_g": 13.7,
+   "fat_g": 1.1,
+   "fibre_g": 1.9,
+   "serving_name": "1 slice",
+   "serving_g": 32,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "Indian brown bread is often mostly maida; slice ~25-32 g; check pack",
+   "units": [
+    {
+     "name": "1 slice",
+     "g": 32
+    }
+   ]
+  },
+  {
+   "name": "Pav",
+   "aliases": "pav, ladi pav, bun, dinner roll",
+   "category": "bread",
+   "basis": "perServing",
+   "kcal": 120,
+   "protein_g": 4.2,
+   "carbs_g": 21.6,
+   "fat_g": 1.7,
+   "fibre_g": 0.8,
+   "serving_name": "1 pav",
+   "serving_g": 43,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS soft white roll proxy; pav weight varies",
+   "units": [
+    {
+     "name": "1 pav",
+     "g": 43
+    },
+    {
+     "name": "1 small pav",
+     "g": 28
+    }
+   ]
+  },
+  {
+   "name": "Dal tadka",
+   "aliases": "dal, dal tadka, dal fry, arhar dal, toor dal, mixed dal",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 62,
+   "protein_g": 2.5,
+   "carbs_g": 5.8,
+   "fat_g": 3.1,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB \"Mixed dal\" proxy; thin. FNDDS \"Dal\" = 145 kcal, 8.6 g P per 100 g",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Chana dal, cooked",
+   "aliases": "chana dal, cooked",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 100,
+   "protein_g": 4.2,
+   "carbs_g": 10.0,
+   "fat_g": 4.6,
+   "fibre_g": 3.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Dal makhani",
+   "aliases": "dal makhani, maa ki dal",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 74,
+   "protein_g": 3.3,
+   "carbs_g": 8.0,
+   "fat_g": 3.1,
+   "fibre_g": 2.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; restaurant dal makhani with cream/butter is much higher",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Sambar",
+   "aliases": "sambar, sambhar",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 97,
+   "protein_g": 3.4,
+   "carbs_g": 10.6,
+   "fat_g": 4.4,
+   "fibre_g": 3.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Rasam",
+   "aliases": "rasam, saaru, charu",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 27,
+   "protein_g": 1.1,
+   "carbs_g": 3.4,
+   "fat_g": 0.9,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB (tamarind rasam)",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    },
+    {
+     "name": "1 glass",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Rajma curry",
+   "aliases": "rajma, rajma masala, kidney bean curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 144,
+   "protein_g": 6.0,
+   "carbs_g": 16.4,
+   "fat_g": 5.8,
+   "fibre_g": 5.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Chole",
+   "aliases": "chole, chana masala, chickpea curry, safed chana",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 163,
+   "protein_g": 6.1,
+   "carbs_g": 20.0,
+   "fat_g": 6.8,
+   "fibre_g": 4.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Kala chana curry",
+   "aliases": "kala chana curry, black chana",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 141,
+   "protein_g": 5.7,
+   "carbs_g": 14.1,
+   "fat_g": 6.6,
+   "fibre_g": 8.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Palak paneer",
+   "aliases": "palak paneer, saag paneer",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 78,
+   "protein_g": 4.0,
+   "carbs_g": 4.4,
+   "fat_g": 4.8,
+   "fibre_g": 1.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; FNDDS Palak Paneer = 101 kcal, 5.4 g P",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Paneer butter masala",
+   "aliases": "paneer butter masala, paneer makhani",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 146,
+   "protein_g": 7.0,
+   "carbs_g": 9.7,
+   "fat_g": 8.8,
+   "fibre_g": 1.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB \"Paneer in butter sauce\" proxy; restaurant versions far richer",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Matar paneer",
+   "aliases": "matar paneer, mutter paneer",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 135,
+   "protein_g": 6.6,
+   "carbs_g": 9.3,
+   "fat_g": 7.8,
+   "fibre_g": 3.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo gobi",
+   "aliases": "aloo gobi, aloo gobhi",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 106,
+   "protein_g": 1.9,
+   "carbs_g": 6.0,
+   "fat_g": 8.1,
+   "fibre_g": 3.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Bhindi sabzi",
+   "aliases": "bhindi, bhindi fry, okra sabzi, lady finger",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 111,
+   "protein_g": 1.8,
+   "carbs_g": 4.5,
+   "fat_g": 9.3,
+   "fibre_g": 3.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Baingan bharta",
+   "aliases": "baingan bharta, brinjal bharta, vangi",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 65,
+   "protein_g": 1.4,
+   "carbs_g": 4.4,
+   "fat_g": 4.5,
+   "fibre_g": 3.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Mixed veg sabzi",
+   "aliases": "mixed veg, mix veg, sabzi, jalfrezi",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 68,
+   "protein_g": 1.4,
+   "carbs_g": 5.4,
+   "fat_g": 4.4,
+   "fibre_g": 3.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB \"Vegetable jalfrezi\" proxy; oil varies",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo sabzi",
+   "aliases": "aloo sabzi, aloo ki sabzi, potato curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 90,
+   "protein_g": 1.5,
+   "carbs_g": 10.4,
+   "fat_g": 4.5,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo matar",
+   "aliases": "aloo matar, matar aloo",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 101,
+   "protein_g": 3.5,
+   "carbs_g": 9.7,
+   "fat_g": 5.1,
+   "fibre_g": 3.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Chicken curry",
+   "aliases": "chicken curry, murgh curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 129,
+   "protein_g": 11.8,
+   "carbs_g": 3.4,
+   "fat_g": 7.6,
+   "fibre_g": 1.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; boneless meat share varies. FNDDS = 107 kcal, 6.5 g P",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Butter chicken",
+   "aliases": "butter chicken, murgh makhani",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 137,
+   "protein_g": 10.9,
+   "carbs_g": 3.7,
+   "fat_g": 8.7,
+   "fibre_g": 1.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; restaurant versions have more butter/cream",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Egg curry",
+   "aliases": "egg curry, anda curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 118,
+   "protein_g": 5.4,
+   "carbs_g": 4.0,
+   "fat_g": 8.8,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Fish curry",
+   "aliases": "fish curry, machli curry, meen curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 111,
+   "protein_g": 8.8,
+   "carbs_g": 3.8,
+   "fat_g": 6.7,
+   "fibre_g": 1.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Mutton curry",
+   "aliases": "mutton curry, goat curry, mutton korma",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 116,
+   "protein_g": 7.1,
+   "carbs_g": 2.5,
+   "fat_g": 8.5,
+   "fibre_g": 0.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB \"Mutton korma\" proxy; FNDDS lamb w/ gravy = 219 kcal, 17 g P",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Chicken biryani",
+   "aliases": "chicken biryani, biriyani",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 104,
+   "protein_g": 7.2,
+   "carbs_g": 13.6,
+   "fat_g": 2.4,
+   "fibre_g": 1.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS \"Biryani with chicken\"; Indian recipes often oilier",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 250
+    },
+    {
+     "name": "1 cup",
+     "g": 196
+    }
+   ]
+  },
+  {
+   "name": "Veg pulao",
+   "aliases": "veg pulao, pulav, vegetable pulao",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 113,
+   "protein_g": 2.7,
+   "carbs_g": 17.5,
+   "fat_g": 3.3,
+   "fibre_g": 2.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 250
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Khichdi",
+   "aliases": "khichdi, khichri, khichadi",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 57,
+   "protein_g": 1.7,
+   "carbs_g": 10.0,
+   "fat_g": 1.0,
+   "fibre_g": 0.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB plain khichdi is thin; thick khichdi with ghee can be ~2x",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 250
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Upma",
+   "aliases": "upma, rava upma, suji upma, uppittu",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 148,
+   "protein_g": 3.3,
+   "carbs_g": 16.3,
+   "fat_g": 7.5,
+   "fibre_g": 3.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 200
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Poha, cooked",
+   "aliases": "kanda poha, batata poha, aval",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 181,
+   "protein_g": 4.9,
+   "carbs_g": 21.5,
+   "fat_g": 8.1,
+   "fibre_g": 3.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB \"Vegetable poha\"; oil and peanuts vary",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Sabudana khichdi",
+   "aliases": "sabudana khichdi",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 187,
+   "protein_g": 2.7,
+   "carbs_g": 22.4,
+   "fat_g": 10.1,
+   "fibre_g": 1.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; peanuts and oil vary",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Medu vada",
+   "aliases": "vada, medu vada, uzhunnu vada",
+   "category": "dish",
+   "basis": "perServing",
+   "kcal": 80,
+   "protein_g": 3.8,
+   "carbs_g": 10.0,
+   "fat_g": 2.9,
+   "fibre_g": 1.7,
+   "serving_name": "1 vada",
+   "serving_g": 30,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS \"Vada\"; size varies (30-50 g); deep-fried",
+   "units": [
+    {
+     "name": "1 vada",
+     "g": 30
+    }
+   ]
+  },
+  {
+   "name": "Uttapam",
+   "aliases": "uttapam, uthappam",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 256,
+   "protein_g": 6.2,
+   "carbs_g": 36.3,
+   "fat_g": 9.0,
+   "fibre_g": 4.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 uttapam",
+     "g": 68
+    }
+   ]
+  },
+  {
+   "name": "Masala dosa",
+   "aliases": "masala dosa",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 165,
+   "protein_g": 3.3,
+   "carbs_g": 19.6,
+   "fat_g": 7.8,
+   "fibre_g": 2.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; ghee/oil on tawa varies",
+   "units": [
+    {
+     "name": "1 masala dosa",
+     "g": 210
+    }
+   ]
+  },
+  {
+   "name": "Curd rice",
+   "aliases": "curd rice, thayir sadam, dahi chawal",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 196,
+   "protein_g": 5.8,
+   "carbs_g": 32.9,
+   "fat_g": 4.3,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 200
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Lemon rice",
+   "aliases": "lemon rice, chitranna, pulihora",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 176,
+   "protein_g": 4.3,
+   "carbs_g": 21.6,
+   "fat_g": 7.9,
+   "fibre_g": 2.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; no cooking-loss yield, so thick home versions are denser",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 200
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Besan chilla",
+   "aliases": "besan chilla, besan cheela, pudla",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 136,
+   "protein_g": 7.8,
+   "carbs_g": 21.0,
+   "fat_g": 2.9,
+   "fibre_g": 4.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 chilla",
+     "g": 52
+    }
+   ]
+  },
+  {
+   "name": "Moong dal chilla",
+   "aliases": "moong dal chilla, cheela, pesarattu",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 155,
+   "protein_g": 7.0,
+   "carbs_g": 19.4,
+   "fat_g": 5.1,
+   "fibre_g": 4.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB stuffed moong cheela (INDB serving 227 g)",
+   "units": [
+    {
+     "name": "1 chilla",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Egg bhurji",
+   "aliases": "egg bhurji, anda bhurji, scrambled egg",
+   "category": "egg",
+   "basis": "per100g",
+   "kcal": 156,
+   "protein_g": 10.3,
+   "carbs_g": 1.4,
+   "fat_g": 12.2,
+   "fibre_g": 0.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil/butter varies",
+   "units": [
+    {
+     "name": "1 egg bhurji",
+     "g": 70
+    },
+    {
+     "name": "2 egg bhurji",
+     "g": 140
+    }
+   ]
+  },
+  {
+   "name": "Omelette",
+   "aliases": "omelette, omelet, anda",
+   "category": "egg",
+   "basis": "per100g",
+   "kcal": 154,
+   "protein_g": 10.6,
+   "carbs_g": 0.6,
+   "fat_g": 11.7,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA plain omelet; Indian masala omelette adds onion and oil",
+   "units": [
+    {
+     "name": "1-egg omelette",
+     "g": 61
+    }
+   ]
+  },
+  {
+   "name": "Soya chunk curry",
+   "aliases": "soya chunk curry, nutrela, meal maker, soya matar",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 83,
+   "protein_g": 3.0,
+   "carbs_g": 5.8,
+   "fat_g": 5.1,
+   "fibre_g": 2.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB \"Soya chunks and peas\"; chunk share varies, weigh dry chunks for accuracy",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Dhokla",
+   "aliases": "dhokla, khaman",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 216,
+   "protein_g": 13.4,
+   "carbs_g": 30.7,
+   "fat_g": 5.3,
+   "fibre_g": 4.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "May read high (besan-heavy recipe); labels ~160-180 kcal, 6-8 g protein per 100 g",
+   "units": [
+    {
+     "name": "1 piece",
+     "g": 40
+    }
+   ]
+  },
+  {
+   "name": "Rice kheer",
+   "aliases": "kheer, payasam, chawal ki kheer",
+   "category": "sweet",
+   "basis": "per100g",
+   "kcal": 75,
+   "protein_g": 2.3,
+   "carbs_g": 10.0,
+   "fat_g": 3.0,
+   "fibre_g": 0.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB is thin (no reduction); FNDDS firni = 144 kcal/100 g",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Coconut chutney",
+   "aliases": "coconut chutney, nariyal chutney",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 266,
+   "protein_g": 3.6,
+   "carbs_g": 8.3,
+   "fat_g": 25.0,
+   "fibre_g": 6.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB",
+   "units": [
+    {
+     "name": "1 serving spoon",
+     "g": 25
+    }
+   ]
+  },
+  {
+   "name": "Peanut chutney",
+   "aliases": "peanut chutney, shengdana chutney, palli chutney",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 258,
+   "protein_g": 11.8,
+   "carbs_g": 9.9,
+   "fat_g": 19.1,
+   "fibre_g": 5.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB",
+   "units": [
+    {
+     "name": "1 serving spoon",
+     "g": 21
+    }
+   ]
+  },
+  {
+   "name": "Mango pickle",
+   "aliases": "achaar, achar, aam ka achaar, pickle",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 192,
+   "protein_g": 1.6,
+   "carbs_g": 8.1,
+   "fat_g": 17.9,
+   "fibre_g": 3.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil content varies by brand",
+   "units": [
+    {
+     "name": "1 tsp",
+     "g": 5
+    },
+    {
+     "name": "1 tbsp",
+     "g": 15
+    }
+   ]
+  },
+  {
+   "name": "Chaas",
+   "aliases": "chaas, mattha, salted lassi, majjige, buttermilk, packed chaas, masala chaas",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 19,
+   "protein_g": 1.4,
+   "carbs_g": 1.9,
+   "fat_g": 0.7,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB salted lassi; dilution varies",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Sweet lassi",
+   "aliases": "lassi, meethi lassi",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 36,
+   "protein_g": 1.3,
+   "carbs_g": 6.5,
+   "fat_g": 0.7,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe is thin; thick shop lassi ~2-3x",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Chicken breast, raw (Indian broiler)",
+   "aliases": "chicken breast, raw",
+   "category": "meat",
+   "basis": "per100g",
+   "kcal": 168,
+   "protein_g": 21.8,
+   "carbs_g": 0.0,
+   "fat_g": 9.0,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT Indian broiler; USDA FDC 171077 skinless raw = 120 kcal, 22.5 P, 2.6 F",
+   "units": [
+    {
+     "name": "1 breast fillet",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Chicken thigh, raw",
+   "aliases": "chicken thigh, raw",
+   "category": "meat",
+   "basis": "per100g",
+   "kcal": 200,
+   "protein_g": 18.2,
+   "carbs_g": 0.0,
+   "fat_g": 14.2,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT skinless; USDA FDC 173627 = 121 kcal, 19.7 P, 4.1 F",
+   "units": [
+    {
+     "name": "1 thigh, boneless",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Egg, boiled",
+   "aliases": "boiled egg, anda, hard-boiled egg",
+   "category": "egg",
+   "basis": "per100g",
+   "kcal": 148,
+   "protein_g": 13.4,
+   "carbs_g": 0.0,
+   "fat_g": 10.5,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "Per 100 g; existing \"Egg, whole\" is per egg (USDA)",
+   "units": [
+    {
+     "name": "1 egg",
+     "g": 50
+    }
+   ]
+  },
+  {
+   "name": "Mutton, raw",
+   "aliases": "mutton, goat meat, bakra",
+   "category": "meat",
+   "basis": "per100g",
+   "kcal": 188,
+   "protein_g": 20.3,
+   "carbs_g": 0.0,
+   "fat_g": 11.9,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT goat shoulder; leg O003 leaner (669 kJ, 7.9 F); bone-in weight not edible",
+   "units": [
+    {
+     "name": "1 curry piece, meat",
+     "g": 25
+    }
+   ]
+  },
+  {
+   "name": "Prawns, raw",
+   "aliases": "prawns, jhinga, shrimp, kolambi",
+   "category": "fish",
+   "basis": "per100g",
+   "kcal": 91,
+   "protein_g": 19.2,
+   "carbs_g": 0.0,
+   "fat_g": 0.5,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 large prawn",
+     "g": 15
+    }
+   ]
+  },
+  {
+   "name": "Rohu, raw",
+   "aliases": "rohu, rui, rohu fish",
+   "category": "fish",
+   "basis": "per100g",
+   "kcal": 102,
+   "protein_g": 19.7,
+   "carbs_g": 0.0,
+   "fat_g": 2.4,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": []
+  },
+  {
+   "name": "Salmon, raw",
+   "aliases": "salmon, farmed salmon",
+   "category": "fish",
+   "basis": "per100g",
+   "kcal": 208,
+   "protein_g": 20.4,
+   "carbs_g": 0.0,
+   "fat_g": 13.4,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "½ fillet",
+     "g": 198
+    }
+   ]
+  },
+  {
+   "name": "Tuna, canned in water",
+   "aliases": "tuna, canned tuna, tuna in brine",
+   "category": "fish",
+   "basis": "per100g",
+   "kcal": 86,
+   "protein_g": 19.4,
+   "carbs_g": 0.0,
+   "fat_g": 1.0,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA light tuna in water, drained; brands vary",
+   "units": [
+    {
+     "name": "1 can, drained",
+     "g": 165
+    }
+   ]
+  },
+  {
+   "name": "Greek yogurt, full-fat",
+   "aliases": "greek yogurt, hung curd, hung dahi, strained yogurt, chakka",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 97,
+   "protein_g": 9.0,
+   "carbs_g": 4.0,
+   "fat_g": 5.0,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA whole-milk Greek; hung curd from toned-milk dahi has less fat",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 100
+    },
+    {
+     "name": "1 tbsp",
+     "g": 15
+    }
+   ]
+  },
+  {
+   "name": "Milk, skimmed",
+   "aliases": "skimmed milk, skim milk, fat free milk",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 34,
+   "protein_g": 3.4,
+   "carbs_g": 5.0,
+   "fat_g": 0.1,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Milk, buffalo",
+   "aliases": "bhains doodh, buffalo milk",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 107,
+   "protein_g": 3.7,
+   "carbs_g": 8.4,
+   "fat_g": 6.6,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT buffalo milk; packed full-cream (6% fat) labels show ~86-90 kcal",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    },
+    {
+     "name": "1 cup",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Milk, cow, whole",
+   "aliases": "cow milk, gai doodh, whole milk",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 73,
+   "protein_g": 3.3,
+   "carbs_g": 4.9,
+   "fat_g": 4.5,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    },
+    {
+     "name": "1 cup",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Buttermilk, cultured",
+   "aliases": "cultured buttermilk",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 40,
+   "protein_g": 3.3,
+   "carbs_g": 4.8,
+   "fat_g": 1.1,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA cultured lowfat; homemade chaas is more dilute (see Chaas)",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Whey isolate",
+   "aliases": "whey isolate, isolate protein",
+   "category": "supplement",
+   "basis": "per100g",
+   "kcal": 365,
+   "protein_g": 84.0,
+   "carbs_g": 5.0,
+   "fat_g": 0.6,
+   "fibre_g": null,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "LABEL",
+   "verified": false,
+   "check": "One brand label; isolates run 80-90 g protein/100 g; use your tub label",
+   "units": [
+    {
+     "name": "1 scoop",
+     "g": 30
+    }
+   ]
+  },
+  {
+   "name": "Soy milk, unsweetened",
+   "aliases": "soy milk, soya milk",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 38,
+   "protein_g": 3.5,
+   "carbs_g": 1.3,
+   "fat_g": 2.1,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS unsweetened; check pack",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "name": "Tempeh",
+   "aliases": "tempeh",
+   "category": "legume",
+   "basis": "per100g",
+   "kcal": 192,
+   "protein_g": 20.3,
+   "carbs_g": 7.6,
+   "fat_g": 10.8,
+   "fibre_g": null,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA has no fibre value for tempeh",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 166
+    }
+   ]
+  },
+  {
+   "name": "Western fresh curd (US style)",
+   "aliases": "cottage cheese (Western)",
+   "category": "dairy",
+   "basis": "per100g",
+   "kcal": 98,
+   "protein_g": 11.1,
+   "carbs_g": 3.4,
+   "fat_g": 4.3,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "Not paneer: Western cottage cheese, 98 kcal/100 g. For paneer pick Paneer",
+   "units": [
+    {
+     "name": "1 cup, small curd",
+     "g": 225
+    }
+   ]
+  },
+  {
+   "name": "Cheese slice",
+   "aliases": "cheese slice, processed cheese, amul slice",
+   "category": "dairy",
+   "basis": "perServing",
+   "kcal": 78,
+   "protein_g": 3.8,
+   "carbs_g": 0.8,
+   "fat_g": 6.7,
+   "fibre_g": 0.0,
+   "serving_name": "1 slice",
+   "serving_g": 21,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "USDA American processed; Indian slices ~20 g, check pack",
+   "units": [
+    {
+     "name": "1 slice",
+     "g": 21
+    }
+   ]
+  },
+  {
+   "name": "Spinach",
+   "aliases": "palak, spinach",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 23,
+   "protein_g": 2.9,
+   "carbs_g": 3.6,
+   "fat_g": 0.4,
+   "fibre_g": 2.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=29 vs kcal 23",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 30
+    },
+    {
+     "name": "1 bunch",
+     "g": 340
+    }
+   ]
+  },
+  {
+   "name": "Potato",
+   "aliases": "aloo, batata, potato",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 77,
+   "protein_g": 2.0,
+   "carbs_g": 17.5,
+   "fat_g": 0.1,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 150
+    },
+    {
+     "name": "½ cup diced",
+     "g": 75
+    }
+   ]
+  },
+  {
+   "name": "Sweet potato",
+   "aliases": "shakarkandi, sweet potato, ratalu",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 86,
+   "protein_g": 1.6,
+   "carbs_g": 20.1,
+   "fat_g": 0.1,
+   "fibre_g": 3.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 130
+    },
+    {
+     "name": "1 cup, cubes",
+     "g": 133
+    }
+   ]
+  },
+  {
+   "name": "Onion",
+   "aliases": "pyaz, kanda, onion",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 40,
+   "protein_g": 1.1,
+   "carbs_g": 9.3,
+   "fat_g": 0.1,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 110
+    },
+    {
+     "name": "1 large",
+     "g": 150
+    },
+    {
+     "name": "1 tbsp chopped",
+     "g": 10
+    }
+   ]
+  },
+  {
+   "name": "Tomato",
+   "aliases": "tamatar, tomato",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 18,
+   "protein_g": 0.9,
+   "carbs_g": 3.9,
+   "fat_g": 0.2,
+   "fibre_g": 1.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=21 vs kcal 18",
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 90
+    },
+    {
+     "name": "1 cup chopped",
+     "g": 180
+    }
+   ]
+  },
+  {
+   "name": "Cucumber",
+   "aliases": "kheera, kakdi, cucumber",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 15,
+   "protein_g": 0.7,
+   "carbs_g": 3.6,
+   "fat_g": 0.1,
+   "fibre_g": 0.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=18 vs kcal 15",
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 200
+    },
+    {
+     "name": "½ cup slices",
+     "g": 52
+    }
+   ]
+  },
+  {
+   "name": "Carrot",
+   "aliases": "gajar, carrot",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 41,
+   "protein_g": 0.9,
+   "carbs_g": 9.6,
+   "fat_g": 0.2,
+   "fibre_g": 2.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 61
+    },
+    {
+     "name": "1 cup chopped",
+     "g": 128
+    }
+   ]
+  },
+  {
+   "name": "Cauliflower",
+   "aliases": "gobi, phool gobhi, cauliflower",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 25,
+   "protein_g": 1.9,
+   "carbs_g": 5.0,
+   "fat_g": 0.3,
+   "fibre_g": 2.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=30 vs kcal 25",
+   "units": [
+    {
+     "name": "1 cup chopped",
+     "g": 107
+    },
+    {
+     "name": "1 floret",
+     "g": 13
+    }
+   ]
+  },
+  {
+   "name": "Cabbage",
+   "aliases": "patta gobhi, bandh gobi, cabbage",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 25,
+   "protein_g": 1.3,
+   "carbs_g": 5.8,
+   "fat_g": 0.1,
+   "fibre_g": 2.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=29 vs kcal 25",
+   "units": [
+    {
+     "name": "1 cup, chopped",
+     "g": 89
+    },
+    {
+     "name": "1 cup, shredded",
+     "g": 70
+    }
+   ]
+  },
+  {
+   "name": "Broccoli",
+   "aliases": "broccoli",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 34,
+   "protein_g": 2.8,
+   "carbs_g": 6.6,
+   "fat_g": 0.4,
+   "fibre_g": 2.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=41 vs kcal 34",
+   "units": [
+    {
+     "name": "1 cup chopped",
+     "g": 91
+    },
+    {
+     "name": "1 spear",
+     "g": 31
+    }
+   ]
+  },
+  {
+   "name": "Green peas",
+   "aliases": "matar, green peas, hare matar",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 81,
+   "protein_g": 5.4,
+   "carbs_g": 14.4,
+   "fat_g": 0.4,
+   "fibre_g": 5.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 145
+    }
+   ]
+  },
+  {
+   "name": "Okra",
+   "aliases": "bhindi, okra, lady finger, bhendi",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 33,
+   "protein_g": 1.9,
+   "carbs_g": 7.5,
+   "fat_g": 0.2,
+   "fibre_g": 3.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=39 vs kcal 33",
+   "units": [
+    {
+     "name": "8 pods",
+     "g": 95
+    },
+    {
+     "name": "1 cup",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Bottle gourd",
+   "aliases": "lauki, doodhi, ghiya, bottle gourd, sorakaya",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 14,
+   "protein_g": 0.6,
+   "carbs_g": 3.4,
+   "fat_g": 0.0,
+   "fibre_g": 0.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=16 vs kcal 14",
+   "units": [
+    {
+     "name": "½ cup pieces",
+     "g": 58
+    }
+   ]
+  },
+  {
+   "name": "Capsicum",
+   "aliases": "shimla mirch, capsicum, green bell pepper",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 20,
+   "protein_g": 0.9,
+   "carbs_g": 4.6,
+   "fat_g": 0.2,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=24 vs kcal 20",
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 119
+    },
+    {
+     "name": "1 cup, chopped",
+     "g": 149
+    }
+   ]
+  },
+  {
+   "name": "Mushroom",
+   "aliases": "mushroom, khumb, button mushroom",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 22,
+   "protein_g": 3.1,
+   "carbs_g": 3.3,
+   "fat_g": 0.3,
+   "fibre_g": 1.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=28 vs kcal 22",
+   "units": [
+    {
+     "name": "1 cup, slices",
+     "g": 70
+    },
+    {
+     "name": "1 medium",
+     "g": 18
+    }
+   ]
+  },
+  {
+   "name": "Beetroot",
+   "aliases": "chukandar, beetroot, beet",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 43,
+   "protein_g": 1.6,
+   "carbs_g": 9.6,
+   "fat_g": 0.2,
+   "fibre_g": 2.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 beet",
+     "g": 82
+    },
+    {
+     "name": "1 cup",
+     "g": 136
+    }
+   ]
+  },
+  {
+   "name": "Lettuce / salad leaves",
+   "aliases": "lettuce, salad, salad mix, greens",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 15,
+   "protein_g": 1.4,
+   "carbs_g": 2.9,
+   "fat_g": 0.1,
+   "fibre_g": 1.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=18 vs kcal 15",
+   "units": [
+    {
+     "name": "1 cup shredded",
+     "g": 36
+    }
+   ]
+  },
+  {
+   "name": "Apple",
+   "aliases": "seb, apple",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 52,
+   "protein_g": 0.3,
+   "carbs_g": 13.8,
+   "fat_g": 0.2,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "Weight with core; edible part ~90%",
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 182
+    },
+    {
+     "name": "1 small",
+     "g": 149
+    }
+   ]
+  },
+  {
+   "name": "Orange",
+   "aliases": "santra, narangi, orange",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 47,
+   "protein_g": 0.9,
+   "carbs_g": 11.8,
+   "fat_g": 0.1,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "Unit weight is peeled fruit",
+   "units": [
+    {
+     "name": "1 fruit",
+     "g": 131
+    },
+    {
+     "name": "1 cup sections",
+     "g": 180
+    }
+   ]
+  },
+  {
+   "name": "Mango",
+   "aliases": "aam, mango",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 60,
+   "protein_g": 0.8,
+   "carbs_g": 15.0,
+   "fat_g": 0.4,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup pieces",
+     "g": 165
+    },
+    {
+     "name": "1 fruit",
+     "g": 336
+    }
+   ]
+  },
+  {
+   "name": "Papaya",
+   "aliases": "papita, papaya",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 43,
+   "protein_g": 0.5,
+   "carbs_g": 10.8,
+   "fat_g": 0.3,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup pieces",
+     "g": 145
+    }
+   ]
+  },
+  {
+   "name": "Guava",
+   "aliases": "amrood, peru, guava",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 68,
+   "protein_g": 2.5,
+   "carbs_g": 14.3,
+   "fat_g": 0.9,
+   "fibre_g": 5.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA \"1 fruit\" is small (55 g); Indian guavas often 100-200 g",
+   "units": [
+    {
+     "name": "1 fruit",
+     "g": 55
+    },
+    {
+     "name": "1 cup",
+     "g": 165
+    }
+   ]
+  },
+  {
+   "name": "Pomegranate",
+   "aliases": "anar, pomegranate",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 83,
+   "protein_g": 1.7,
+   "carbs_g": 18.7,
+   "fat_g": 1.2,
+   "fibre_g": 4.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "½ cup arils",
+     "g": 87
+    },
+    {
+     "name": "1 fruit",
+     "g": 282
+    }
+   ]
+  },
+  {
+   "name": "Grapes",
+   "aliases": "angoor, grapes",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 69,
+   "protein_g": 0.7,
+   "carbs_g": 18.1,
+   "fat_g": 0.2,
+   "fibre_g": 0.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "10 grapes",
+     "g": 49
+    },
+    {
+     "name": "1 cup",
+     "g": 151
+    }
+   ]
+  },
+  {
+   "name": "Watermelon",
+   "aliases": "tarbooz, watermelon",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 30,
+   "protein_g": 0.6,
+   "carbs_g": 7.5,
+   "fat_g": 0.1,
+   "fibre_g": 0.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "4P+4C+9F=34 vs kcal 30",
+   "units": [
+    {
+     "name": "1 cup, diced",
+     "g": 152
+    },
+    {
+     "name": "1 wedge",
+     "g": 286
+    }
+   ]
+  },
+  {
+   "name": "Chikoo",
+   "aliases": "chikoo, chiku, sapota, sapodilla",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 83,
+   "protein_g": 0.4,
+   "carbs_g": 20.0,
+   "fat_g": 1.1,
+   "fibre_g": 5.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA sapodilla; Indian chikoo often ~80-100 g each",
+   "units": [
+    {
+     "name": "1 chikoo",
+     "g": 170
+    }
+   ]
+  },
+  {
+   "name": "Pineapple",
+   "aliases": "ananas, pineapple",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 50,
+   "protein_g": 0.5,
+   "carbs_g": 13.1,
+   "fat_g": 0.1,
+   "fibre_g": 1.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup chunks",
+     "g": 165
+    },
+    {
+     "name": "1 slice",
+     "g": 84
+    }
+   ]
+  },
+  {
+   "name": "Dates",
+   "aliases": "khajur, khajoor, dates",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 282,
+   "protein_g": 2.5,
+   "carbs_g": 75.0,
+   "fat_g": 0.4,
+   "fibre_g": 8.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA deglet noor (dry); medjool 168191 = 277 kcal, 24 g each",
+   "units": [
+    {
+     "name": "1 date, pitted",
+     "g": 7.1
+    }
+   ]
+  },
+  {
+   "name": "Raisins",
+   "aliases": "kishmish, raisins",
+   "category": "fruit",
+   "basis": "per100g",
+   "kcal": 299,
+   "protein_g": 3.3,
+   "carbs_g": 79.3,
+   "fat_g": 0.2,
+   "fibre_g": 4.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 tbsp",
+     "g": 9
+    },
+    {
+     "name": "1 small box",
+     "g": 43
+    }
+   ]
+  },
+  {
+   "name": "Samosa",
+   "aliases": "samosa, aloo samosa",
+   "category": "snack",
+   "basis": "perServing",
+   "kcal": 310,
+   "protein_g": 5.1,
+   "carbs_g": 33.2,
+   "fat_g": 17.5,
+   "fibre_g": 1.8,
+   "serving_name": "1 samosa",
+   "serving_g": 100,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS \"Samosa\"; street samosas often 60-100 g",
+   "units": [
+    {
+     "name": "1 samosa",
+     "g": 100
+    },
+    {
+     "name": "1 small samosa",
+     "g": 25
+    }
+   ]
+  },
+  {
+   "name": "Pakora",
+   "aliases": "pakora, pakoda, bhajiya, bhaji",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 125,
+   "protein_g": 4.9,
+   "carbs_g": 16.2,
+   "fat_g": 4.8,
+   "fibre_g": 3.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS \"Pakora\" (low fat for deep-fried); verify, street pakora likely higher",
+   "units": [
+    {
+     "name": "1 pakora",
+     "g": 12
+    }
+   ]
+  },
+  {
+   "name": "Aloo bhujia",
+   "aliases": "bhujia, namkeen, aloo bhujia, sev, mixture",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 564,
+   "protein_g": 9.0,
+   "carbs_g": 47.7,
+   "fat_g": 37.5,
+   "fibre_g": null,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "LABEL",
+   "verified": false,
+   "check": "One brand label (Haldiram); other namkeens differ",
+   "units": [
+    {
+     "name": "1 small pack",
+     "g": 20
+    },
+    {
+     "name": "1 tbsp",
+     "g": 8
+    }
+   ]
+  },
+  {
+   "name": "Khakhra",
+   "aliases": "khakhra, khakra",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 481,
+   "protein_g": 10.9,
+   "carbs_g": 66.6,
+   "fat_g": 18.0,
+   "fibre_g": 4.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "LABEL",
+   "verified": false,
+   "check": "One brand label (Balaji plain); masala/ghee variants differ",
+   "units": [
+    {
+     "name": "1 khakhra",
+     "g": 20
+    }
+   ]
+  },
+  {
+   "name": "Marie biscuit",
+   "aliases": "marie, marie gold, tea biscuit",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 446,
+   "protein_g": 6.9,
+   "carbs_g": 74.1,
+   "fat_g": 13.8,
+   "fibre_g": 1.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "USDA \"tea biscuits\" proxy; Britannia Marie Gold label (OFF) 445 kcal, 10.6 F",
+   "units": [
+    {
+     "name": "1 biscuit",
+     "g": 6
+    }
+   ]
+  },
+  {
+   "name": "Digestive biscuit",
+   "aliases": "digestive, digestive biscuit, mcvities",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 483,
+   "protein_g": 7.1,
+   "carbs_g": 63.1,
+   "fat_g": 21.3,
+   "fibre_g": 3.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "LABEL",
+   "verified": false,
+   "check": "UK McVitie's label; Indian digestives differ; check pack",
+   "units": [
+    {
+     "name": "1 biscuit",
+     "g": 15
+    }
+   ]
+  },
+  {
+   "name": "Dark chocolate (70-85%)",
+   "aliases": "dark chocolate",
+   "category": "sweet",
+   "basis": "per100g",
+   "kcal": 598,
+   "protein_g": 7.8,
+   "carbs_g": 45.9,
+   "fat_g": 42.6,
+   "fibre_g": 10.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 square",
+     "g": 10
+    }
+   ]
+  },
+  {
+   "name": "Protein bar",
+   "aliases": "protein bar",
+   "category": "supplement",
+   "basis": "perServing",
+   "kcal": 218,
+   "protein_g": 16.1,
+   "carbs_g": 20.4,
+   "fat_g": 8.0,
+   "fibre_g": 3.9,
+   "serving_name": "1 bar",
+   "serving_g": 53,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "USDA branded bar used as generic; use your bar label",
+   "units": [
+    {
+     "name": "1 bar",
+     "g": 53
+    }
+   ]
+  },
+  {
+   "name": "Tea with milk (chai)",
+   "aliases": "chai, tea, masala chai, cutting chai",
+   "category": "beverage",
+   "basis": "perServing",
+   "kcal": 76,
+   "protein_g": 2.4,
+   "carbs_g": 13.4,
+   "fat_g": 1.6,
+   "fibre_g": 0.2,
+   "serving_name": "1 cup",
+   "serving_g": 150,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS \"Tea, hot, with milk\" (sugar level unclear); chai recipes vary; Sugar amount unknown in the source dish",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 150
+    },
+    {
+     "name": "1 cutting chai",
+     "g": 80
+    }
+   ]
+  },
+  {
+   "name": "Coffee with milk",
+   "aliases": "coffee, filter coffee, milk coffee",
+   "category": "beverage",
+   "basis": "perServing",
+   "kcal": 60,
+   "protein_g": 2.5,
+   "carbs_g": 8.4,
+   "fat_g": 1.7,
+   "fibre_g": 0.0,
+   "serving_name": "1 cup",
+   "serving_g": 150,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS cafe con leche proxy; sugar level unclear",
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Sugar",
+   "aliases": "cheeni, shakkar, sugar",
+   "category": "sweet",
+   "basis": "per100g",
+   "kcal": 387,
+   "protein_g": 0.0,
+   "carbs_g": 100.0,
+   "fat_g": 0.0,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 tsp",
+     "g": 4.2
+    },
+    {
+     "name": "1 cube",
+     "g": 2.3
+    }
+   ]
+  },
+  {
+   "name": "Jaggery",
+   "aliases": "gud, gur, jaggery, bellam, vellam",
+   "category": "sweet",
+   "basis": "per100g",
+   "kcal": 354,
+   "protein_g": 1.9,
+   "carbs_g": 84.9,
+   "fat_g": 0.2,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 tsp",
+     "g": 5
+    },
+    {
+     "name": "1 piece",
+     "g": 10
+    }
+   ]
+  },
+  {
+   "name": "Honey",
+   "aliases": "shahad, madhu, honey",
+   "category": "sweet",
+   "basis": "per100g",
+   "kcal": 304,
+   "protein_g": 0.3,
+   "carbs_g": 82.4,
+   "fat_g": 0.0,
+   "fibre_g": 0.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 tbsp",
+     "g": 21
+    },
+    {
+     "name": "1 tsp",
+     "g": 7
+    }
+   ]
+  },
+  {
+   "name": "Butter",
+   "aliases": "makhan, butter, amul butter",
+   "category": "fat",
+   "basis": "per100g",
+   "kcal": 717,
+   "protein_g": 0.8,
+   "carbs_g": 0.1,
+   "fat_g": 81.1,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 pat",
+     "g": 5
+    },
+    {
+     "name": "1 tbsp",
+     "g": 14.2
+    }
+   ]
+  },
+  {
+   "name": "Mustard oil",
+   "aliases": "sarson ka tel, mustard oil",
+   "category": "fat",
+   "basis": "per100g",
+   "kcal": 884,
+   "protein_g": 0.0,
+   "carbs_g": 0.0,
+   "fat_g": 100.0,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 tsp",
+     "g": 4.5
+    },
+    {
+     "name": "1 tbsp",
+     "g": 14
+    }
+   ]
+  },
+  {
+   "name": "Coconut, fresh",
+   "aliases": "nariyal, coconut, fresh coconut, thengai",
+   "category": "nut",
+   "basis": "per100g",
+   "kcal": 409,
+   "protein_g": 3.8,
+   "carbs_g": 6.3,
+   "fat_g": 41.4,
+   "fibre_g": 10.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "IFCT2017",
+   "verified": false,
+   "check": "IFCT 2017 value read from a third-party copy; verify against the IFCT PDF",
+   "units": [
+    {
+     "name": "1 tbsp grated",
+     "g": 8
+    },
+    {
+     "name": "1 cup grated",
+     "g": 80
+    }
+   ]
+  },
+  {
+   "name": "Mayonnaise",
+   "aliases": "mayo, mayonnaise",
+   "category": "fat",
+   "basis": "per100g",
+   "kcal": 680,
+   "protein_g": 1.0,
+   "carbs_g": 0.6,
+   "fat_g": 74.8,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": "USDA regular (egg) mayo; Indian eggless mayo differs, check pack",
+   "units": [
+    {
+     "name": "1 tbsp",
+     "g": 13.8
+    }
+   ]
   }
  ]
 }
