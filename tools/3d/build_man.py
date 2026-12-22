@@ -118,6 +118,12 @@ def limb(a, b, t0, t1, w):
     off = lambda p, k: (p[0] + px * k, p[1] + pz_ * k)
     return [off(s, -0.6 * w), off(m, -w), off(e, -0.7 * w), off(e, 0.7 * w), off(m, w), off(s, 0.6 * w)]
 
+def on_arm(t, k):
+    """A point t of the way from the shoulder joint to the elbow, k metres outward (+) or inward (-)."""
+    dx, dz = EL[0] - SH[0], EL[1] - SH[1]
+    ln = math.hypot(dx, dz)
+    return (SH[0] + dx * t - dz / ln * k, SH[1] + dz * t + dx / ln * k)
+
 # Each region: which way the skin must face, and outlines in the front view (x = |x|, z up).
 # Checked against StatPearls / UW Muscle Atlas / Physiopedia / Elsevier anatomy references.
 REGIONS = {
@@ -129,21 +135,25 @@ REGIONS = {
         Q(sx + 0.012, 0.110), Q(sx - 0.015, 0.045), Q(nx + 0.060, -0.025),
         Q(nx, -0.050), Q(0.030, -0.066), Q(0.004, -0.064),
     ]]),
+    # All three deltoid heads taper down to one insertion, the deltoid tuberosity, about halfway
+    # down the outer upper arm (13-15 cm below the shoulder joint): arm(0.45-0.5, ...).
     # Anterior deltoid: outer third of the collarbone, outside the deltopectoral groove, down
     # the front of the shoulder cap onto the upper arm.
     "front_delts": ("front", [[
         Q(0.135, 0.180), Q(0.165, 0.204), Q(sx + 0.040, 0.190), Q(sx + 0.065, 0.130),
-        Q(sx + 0.045, 0.070), Q(sx + 0.018, 0.112), Q(0.158, 0.160),
+        on_arm(0.30, 0.035), on_arm(0.47, 0.012), on_arm(0.32, -0.010), Q(sx + 0.010, 0.112),
+        Q(0.158, 0.160),
     ]]),
-    # Lateral deltoid: the outer cap of the shoulder, from the acromion down a third of the arm.
+    # Lateral deltoid: the outer cap of the shoulder, from the acromion down to the tuberosity.
     "side_delts": ("lateral", [[
         Q(sx - 0.010, 0.215), Q(sx + 0.050, 0.200), Q(sx + 0.078, 0.120),
-        Q(sx + 0.062, 0.040), Q(sx + 0.030, 0.045), Q(sx + 0.000, 0.120),
+        on_arm(0.30, 0.045), on_arm(0.50, 0.020), on_arm(0.32, -0.005), Q(sx + 0.000, 0.120),
     ]]),
-    # Posterior deltoid: the back of the shoulder cap (spine of the scapula to the arm).
+    # Posterior deltoid: the back of the shoulder cap (spine of the scapula) down to the arm.
     "rear_delts": ("back", [[
         Q(0.140, 0.190), Q(0.170, 0.205), Q(sx + 0.040, 0.190), Q(sx + 0.065, 0.130),
-        Q(sx + 0.045, 0.065), Q(sx + 0.010, 0.100), Q(0.150, 0.150),
+        on_arm(0.30, 0.035), on_arm(0.47, 0.012), on_arm(0.32, -0.012), Q(sx + 0.005, 0.100),
+        Q(0.150, 0.150),
     ]]),
     # Back: trapezius (from the base of the neck out to the shoulder tip and down between the
     # shoulder blades) and latissimus dorsi (from behind the armpit, widest below it, tapering
