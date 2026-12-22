@@ -46,7 +46,9 @@ export function AddMeasurementScreen() {
   const rows = SITES.map((s) => {
     const avg = averageReadings(cm(`${s.key}:1`), cm(`${s.key}:2`));
     const [lo, hi] = LIMIT[s.key];
-    const bad = avg != null && (avg.value < lo || avg.value > hi);
+    // Each reading must be in range, so a typo (9.15 for 91.5) can't average into range.
+    const readings = [cm(`${s.key}:1`), cm(`${s.key}:2`)].filter((v): v is number => v != null);
+    const bad = readings.some((v) => v < lo || v > hi);
     return { ...s, avg, bad, lo, hi };
   });
   const any = rows.some((r) => r.avg != null);
@@ -160,8 +162,9 @@ export function AddMeasurementScreen() {
         .filter((r) => r.avg?.remeasure)
         .map((r) => (
           <p key={r.key} id={`${r.key}-err`} className="field__error" role="alert">
-            {r.short}: the two readings are more than {REMEASURE_GAP_CM} cm apart. Measure once more
-            and keep the two closest.
+            {r.short}: the two readings are more than {REMEASURE_GAP_CM} cm
+            {unit === 'in' ? ` (${fromCm(REMEASURE_GAP_CM, 'in').toFixed(1)} in)` : ''} apart.
+            Measure once more and keep the two closest.
           </p>
         ))}
       {rows

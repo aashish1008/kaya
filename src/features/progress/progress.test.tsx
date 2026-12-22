@@ -222,6 +222,68 @@ async function saveMeasurementQuick() {
   });
 }
 
+describe('Fitness review fixes', () => {
+  it('first measurement: no comparison wording, no recomposition hint', async () => {
+    await db.measurement.clear();
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Waist, 1st reading'), '92');
+    await u.click(screen.getByRole('button', { name: 'Save measurements' }));
+    expect(await screen.findByText(/First measurement saved/)).toBeInTheDocument();
+    expect(screen.queryByText(/losing fat/)).toBeNull();
+  });
+
+  it('shows the recomposition hint only when waist, strength and weight all agree', async () => {
+    const { saveMeasurement } = await import('../../db/repos/body');
+    // Bench on the day of the first measurement, then stronger after it; trend weight down.
+    setClock(fixedClock('2026-12-14T18:00', 'Asia/Kolkata'));
+    for (const [w, reps] of [
+      [40, 8],
+      [42.5, 8],
+    ] as const) {
+      const s = await startSession(db, { name: 'A', programDayId: null });
+      await saveSet(db, {
+        session_id: s.id,
+        exercise_id: 'bb_bench_press',
+        set_idx: 0,
+        is_warmup: 0,
+        weight_kg: w,
+        reps,
+        seconds: null,
+        rir: 2,
+        completed: 1,
+      });
+      await finishSession(db, s.id, { states: [] });
+      setClock(fixedClock('2026-12-18T07:00', 'Asia/Kolkata'));
+    }
+    await saveWeight(db, localDate('2026-12-20'), 79.6);
+    setClock(fixedClock('2026-12-21T07:10', 'Asia/Kolkata'));
+    const m = await saveMeasurement(db, {
+      date: localDate('2026-12-21'),
+      waist_navel_cm: 91.2,
+      neck_cm: 38,
+      chest_cm: null,
+      arm_cm: null,
+      thigh_cm: null,
+      hips_cm: null,
+      notes: '',
+    });
+    renderAt(`/progress/saved/${m.id}`);
+    expect(
+      await screen.findByText(/a good sign you're losing fat and keeping muscle/),
+    ).toBeInTheDocument();
+  });
+
+  it('a mistyped single reading is caught even when the average looks fine', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Waist, 1st reading'), '91.5');
+    await u.type(screen.getByLabelText('Waist, 2nd reading'), '9.15');
+    expect(screen.getByText(/Waist should be between 50 and 200 cm/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save measurements' })).toBeDisabled();
+  });
+});
+
 describe('Photos', () => {
   it('lists sets by date and compares two of them', async () => {
     const bytes = new ArrayBuffer(8);

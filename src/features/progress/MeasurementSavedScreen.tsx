@@ -4,7 +4,9 @@ import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { measurements, weights } from '../../db/repos/body';
 import { getProfile } from '../../db/repos/profile';
-import { bodyFatSeries } from '../../domain/body';
+import { bestE1rmByDate, bodyFatSeries, recompositionHint, topLifts } from '../../domain/body';
+import { trendOn, trendSeries, weeklyRatePct } from '../../domain/trend';
+import { liftHistory } from '../../db/repos/training';
 import {
   BODY_FAT_LABEL,
   isWaistAlert,
@@ -22,11 +24,17 @@ export function MeasurementSavedScreen() {
   const navigate = useNavigate();
   const { id } = useParams();
   const data = useLiveQuery(async () => {
-    const [all, profile, w] = await Promise.all([measurements(db), getProfile(db), weights(db)]);
-    return { all, profile, w };
+    const [all, profile, w, lifts, exercises] = await Promise.all([
+      measurements(db),
+      getProfile(db),
+      weights(db),
+      liftHistory(db),
+      db.exercise.toArray(),
+    ]);
+    return { all, profile, w, lifts, exercises };
   }, [db]);
   if (!data) return null;
-  const { all, profile, w } = data;
+  const { all, profile, w, lifts, exercises } = data;
   const m = all.find((x) => x.id === id);
   const start = all[0];
   if (!m || !start) {
@@ -49,14 +57,50 @@ export function MeasurementSavedScreen() {
   const height = profile?.height_cm ?? 0;
   const bf = bodyFatSeries([m], height)[0];
   const whtr = m.waist_navel_cm != null && height ? waistToHeight(m.waist_navel_cm, height) : null;
-  const waistDown = (tiles.find((x) => x.key === 'waist_navel_cm')?.change ?? 0) < 0;
-  const armUp = (tiles.find((x) => x.key === 'arm_cm')?.change ?? 0) > 0;
-  const weightDrop = w.length > 1 ? (w.at(-1)?.weight_kg ?? 0) - (w[0]?.weight_kg ?? 0) : 0;
+  const isFirst = m.id === start.id;
+
+  // §6 recomposition hint: compare with the previous measurement that has a waist.
+  const withWaist = all.filter((x) => x.waist_navel_cm != null && x.date <= m.date);
+  const upTo = withWaist.slice(0, withWaist.findIndex((x) => x.id === m.id) + 1);
+  const prev = upTo.at(-2);
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  const [top] = topLifts(
+    lifts.map((l) => ({
+      exerciseId: l.exerciseId,
+      sessions: l.sessions,
+      compound: byId.get(l.exerciseId)?.mechanic === 'compound',
+      loaded: byId.get(l.exerciseId)?.load === 'external',
+    })),
+  );
+  const best = top ? bestE1rmByDate(lifts.find((l) => l.exerciseId === top)?.sets ?? []) : [];
+  const maxOf = (pts: typeof best) => (pts.length ? Math.max(...pts.map((p) => p.e1rm)) : null);
+  const series = trendSeries(
+    w.map((x) => ({ date: x.date, weightKg: x.weight_kg })),
+    m.date,
+  );
+  const trendAt = (d: string) => trendOn(series, d as typeof m.date);
+  const rate = weeklyRatePct(series, m.date);
+  const recomp =
+    prev != null &&
+    recompositionHint({
+      waists: upTo.map((x) => x.waist_navel_cm as number),
+      e1rmBefore: maxOf(best.filter((p) => p.date <= prev.date)),
+      e1rmSince: maxOf(best.filter((p) => p.date > prev.date)),
+      trendChangeKg:
+        trendAt(m.date) != null && trendAt(prev.date) != null
+          ? (trendAt(m.date) as number) - (trendAt(prev.date) as number)
+          : null,
+      weeklyRatePct: rate.ok ? rate.value : null,
+    });
 
   return (
     <SubScreen
       title="Nice work"
-      eyebrow={`Saved · compared with your start, ${dateOnly(start.date)}`}
+      eyebrow={
+        isFirst
+          ? 'First measurement saved · your starting point'
+          : `Saved · compared with your start, ${dateOnly(start.date)}`
+      }
       backTo="/progress"
       actions={
         <button
@@ -123,9 +167,10 @@ export function MeasurementSavedScreen() {
           </div>
         </section>
       ) : null}
-      {waistDown && armUp && weightDrop <= 0 ? (
+      {recomp ? (
         <p className="hint">
-          Waist down and arms up while weight drops slowly = you're losing fat and building muscle.
+          Waist down and strength up while your weight trend holds steady or falls slowly: a good
+          sign you're losing fat and keeping muscle.
         </p>
       ) : null}
     </SubScreen>

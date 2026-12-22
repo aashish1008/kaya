@@ -133,7 +133,7 @@ export function ProgressScreen() {
   const change = latest != null && firstShown != null ? latest - firstShown : null;
   const label =
     latest != null
-      ? `${name}: ${firstShown?.toFixed(decimals)} to ${latest.toFixed(decimals)} ${unit} over ${RANGE_WORDS[range]}${goalValue != null ? `, goal ${goalValue} ${unit}` : ''}`
+      ? `${name}: ${firstShown?.toFixed(decimals)} to ${latest.toFixed(decimals)} ${unit} over ${RANGE_WORDS[range]}${goalValue != null ? `, goal ${goalValue} ${unit}` : ''}${metric === 'bodyfat' ? `, estimate ${NAVY_ERROR_LABEL}` : ''}`
       : name;
   // Down is good for weight, waist and body fat; up is good for strength (no red either way).
   const good = change != null && (metric === 'strength' ? change > 0 : change < 0);
@@ -234,7 +234,9 @@ export function ProgressScreen() {
                 ? 'Log a few workouts and your strongest lifts show up here.'
                 : metric === 'weight'
                   ? 'Weigh in to start your trend.'
-                  : 'Add a measurement with waist and neck to see this.'}
+                  : metric === 'bodyfat' && !profile?.height_cm
+                    ? 'Add your height on the Me tab to estimate body fat.'
+                    : 'Add a measurement with waist and neck to see this.'}
             </p>
           )}
           {metric === 'bodyfat' ? (

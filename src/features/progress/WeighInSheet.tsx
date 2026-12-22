@@ -56,9 +56,9 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
     rows.map((r) => ({ date: r.date, weightKg: r.weight_kg })),
     t,
   );
-  // Today's trend before today's reading: yesterday's trend carried forward.
-  const trendBefore =
-    trendOn(series, addDays(t, -1)) ?? (rows.length ? (series.at(-1)?.trendKg ?? null) : null);
+  // Today's trend before today's reading: yesterday's trend carried forward. With no earlier
+  // weigh-in there is nothing to compare with, so no outlier question.
+  const trendBefore = rows.some((r) => r.date < t) ? trendOn(series, addDays(t, -1)) : null;
   // Onboarding stores the first weigh-in, so there is always a last weight after setup.
   const last = rows.at(-1)?.weight_kg ?? 70;
   const startKg = rows.find((r) => r.date === t)?.weight_kg ?? last;
