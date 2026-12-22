@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
@@ -8,6 +9,10 @@ import { e1rmEpley } from '../../domain/progression';
 import { e1rmHistory, isAssisted, isLoaded } from '../../lib/training';
 import { equipmentLabel, muscleLabel } from './labels';
 import { ExerciseAnimation } from '../exercise/ExerciseAnimation';
+import type { Muscle } from '../../domain/volume';
+
+// three.js and the 3D man load only when an exercise is opened (and are precached for offline).
+const ExerciseView3D = lazy(() => import('../exercise/3d/ExerciseView3D'));
 import { HowTo } from '../exercise/HowTo';
 import '../../components/screen.css';
 import './plan.css';
@@ -130,7 +135,14 @@ export function ExerciseDetailScreen() {
         {ex.load === 'time' ? <span className="tag">Hold for time</span> : null}
       </div>
 
-      <ExerciseAnimation exerciseId={ex.id} name={ex.name} />
+      <Suspense fallback={<ExerciseAnimation exerciseId={ex.id} name={ex.name} />}>
+        <ExerciseView3D
+          exerciseId={ex.id}
+          name={ex.name}
+          primary={[ex.primary_muscle as Muscle]}
+          secondary={ex.secondary_muscles as Muscle[]}
+        />
+      </Suspense>
 
       {ex.howto ? (
         <HowTo howto={ex.howto} />
