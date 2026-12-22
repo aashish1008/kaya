@@ -85,8 +85,12 @@ export async function foodLogBetween(
 /** Create or edit a custom food (source USER, unverified). */
 export async function saveCustomFood(
   db: KayaDB,
-  input: Omit<Food, 'id' | 'source' | 'verified' | 'is_seed' | 'is_favourite' | 'check_note'> & {
+  input: Omit<
+    Food,
+    'id' | 'source' | 'verified' | 'is_seed' | 'is_favourite' | 'check_note' | 'units'
+  > & {
     id?: string;
+    units?: Food['units'];
   },
 ): Promise<Food> {
   const existing = input.id ? await db.food.get(input.id) : undefined;
@@ -98,6 +102,7 @@ export async function saveCustomFood(
     is_seed: 0,
     is_favourite: existing?.is_favourite ?? 0,
     check_note: null,
+    units: input.units ?? existing?.units ?? [],
   });
 }
 

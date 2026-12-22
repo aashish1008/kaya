@@ -55,10 +55,12 @@ type RawProgram = {
 };
 type RawFood = Omit<
   Food,
-  'id' | 'aliases' | 'verified' | 'is_favourite' | 'is_seed' | 'check_note'
+  'id' | 'aliases' | 'verified' | 'is_favourite' | 'is_seed' | 'check_note' | 'units'
 > & {
   verified: boolean;
   check: string | null;
+  aliases?: string;
+  units?: Food['units'];
 };
 
 export type SeedRows = {
@@ -165,7 +167,8 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
     return validate('food', {
       ...rest,
       id: seedFoodId(f.name),
-      aliases: '',
+      aliases: f.aliases ?? '',
+      units: f.units ?? [],
       verified: flag(verified),
       is_favourite: 0,
       is_seed: 1,

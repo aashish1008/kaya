@@ -5,6 +5,7 @@ import { getMeta } from './repos/meta';
 import { setFavourite } from './repos/food';
 import { buildSeedRows, seedDatabase, seedFoodId } from './seed';
 import { setupTestDb } from './testing';
+import { validate } from './schema';
 
 const getDb = setupTestDb();
 
@@ -35,6 +36,24 @@ describe('seed data', () => {
     expect(plank?.is_time_based).toBe(1);
     expect(rows.programs[0]?.week_pattern).toBeTruthy();
     expect(rows.days.find((d) => d.id === 'cardio_core')?.cardio).toMatchObject({ kind: 'liss' });
+  });
+
+  it('seed foods keep units and aliases from foods.json; old rows without units still validate', () => {
+    const foods = {
+      ...foodsJson,
+      foods: foodsJson.foods.map((f) =>
+        f.name === 'Paneer, full-fat'
+          ? { ...f, aliases: 'cottage cheese', units: [{ name: 'cube', g: 20 }] }
+          : f,
+      ),
+    };
+    const rows = buildSeedRows({ exercises: exercisesJson, programs: programsJson, foods });
+    const paneer = rows.foods.find((f) => f.name === 'Paneer, full-fat');
+    expect(paneer).toMatchObject({ aliases: 'cottage cheese', units: [{ name: 'cube', g: 20 }] });
+    expect(rows.foods.find((f) => f.name === 'Rice')?.units).toEqual([]);
+    const { units: _units, ...old } = paneer!;
+    expect(validate('food', old).units).toEqual([]);
+    expect(() => validate('food', { ...old, units: [{ name: 'cube', g: 0 }] })).toThrow();
   });
 
   it('seeds on first launch, then is a no-op', async () => {

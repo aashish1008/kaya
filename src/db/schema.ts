@@ -238,6 +238,16 @@ export const foodSchema = z
     is_favourite: flag,
     is_seed: flag,
     check_note: z.string().max(200).nullable(),
+    /** v0.6.0: household units (katori, cube, tsp…), grams per one. Older rows have none. */
+    units: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(30),
+          g: z.number().positive().max(LIMITS.foodGrams[1]),
+        }),
+      )
+      .max(8)
+      .default([]),
   })
   .refine((f) => f.basis === 'per100g' || f.serving_g != null, 'perServing foods need serving_g')
   .refine((f) => {
