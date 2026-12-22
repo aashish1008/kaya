@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 5,
  "exercises": [
   {
    "id": "knee_pushup",
@@ -19,7 +19,23 @@
     "Lower your chest to a fist's height above the floor, elbows about 45° from your sides.",
     "Push the floor away until your arms are straight."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Kneel, hands on the floor slightly wider than your shoulders.",
+     "Walk your knees back until your body is a straight line from knees to head."
+    ],
+    "steps": [
+     "Bend your elbows and lower your chest to a fist's height above the floor, elbows about 45° from your sides.",
+     "Push the floor away until your arms are straight, keeping hips and shoulders moving together."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Hips piking up or sagging.",
+     "Elbows flared straight out to the sides."
+    ],
+    "feel": "Chest and the backs of your arms; your abs work to hold the straight line."
+   }
   },
   {
    "id": "pushup",
@@ -39,7 +55,23 @@
     "Lower your chest close to the floor, elbows about 45° from your sides.",
     "Push the floor away until your arms are straight; don't let the hips sag."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Hands just wider than your shoulders, fingers forward.",
+     "Feet together, body in one straight line; squeeze your glutes and brace your abs."
+    ],
+    "steps": [
+     "Lower as one piece until your chest is close to the floor, elbows about 45° from your sides.",
+     "Push the floor away to straight arms without letting your hips sag."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Hips sagging or piking.",
+     "Half reps that stop well above the floor."
+    ],
+    "feel": "Chest and triceps; abs and glutes hold the plank."
+   }
   },
   {
    "id": "machine_chest_press",
@@ -59,7 +91,23 @@
     "Shoulder blades back and down, feet flat; press out without locking your elbows hard.",
     "Return slowly until you feel a stretch in the chest; stop with the reps in reserve your plan shows."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the seat so the handles line up with the middle of your chest.",
+     "Sit back against the pad, feet flat, shoulder blades pulled back and down."
+    ],
+    "steps": [
+     "Press the handles forward until your arms are almost straight; don't lock out hard.",
+     "Let them come back slowly (about 2 s) until you feel a stretch across your chest."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Shoulders rolling forward off the pad.",
+     "Letting the weight stack crash between reps."
+    ],
+    "feel": "Across your chest, with your triceps helping at the end."
+   }
   },
   {
    "id": "db_bench_press",
@@ -79,7 +127,24 @@
     "Lower for 2 s until the dumbbells are beside your chest, elbows about 45° from your body.",
     "Press up and slightly in; stop with the reps in reserve your plan shows."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Sit on the end of a flat bench with the dumbbells on your thighs, then lie back and bring them over your chest.",
+     "Feet flat on the floor, shoulder blades squeezed together and down."
+    ],
+    "steps": [
+     "Lower the dumbbells for about 2 s to the sides of your chest, elbows about 45° from your body.",
+     "Press up and slightly in until your arms are straight over your chest."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Elbows flaring straight out to 90°.",
+     "Bouncing the dumbbells off the bottom.",
+     "Dropping the dumbbells out wide to finish; bring them to your chest and sit up."
+    ],
+    "feel": "Chest, front of the shoulders and triceps."
+   }
   },
   {
    "id": "bb_bench_press",
@@ -99,7 +164,24 @@
     "Lower the bar to your lower chest with elbows about 45° from your body.",
     "Press up and slightly back over your shoulders; never go to failure without pins or a spotter."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Lie with your eyes under the bar; set the safety pins just below where the bar touches your chest (or have a spotter).",
+     "Grip slightly wider than your shoulders, feet flat, shoulder blades pinched together."
+    ],
+    "steps": [
+     "Unrack, then lower the bar under control to your lower chest, elbows about 45° from your body.",
+     "Press up and slightly back so the bar finishes over your shoulders."
+    ],
+    "breathe": "Take a breath and hold it as you lower; breathe out near the top.",
+    "mistakes": [
+     "Bouncing the bar off your chest.",
+     "Lifting your hips off the bench.",
+     "Pressing to failure without pins or a spotter."
+    ],
+    "feel": "Chest, front of the shoulders and triceps."
+   }
   },
   {
    "id": "paused_bench_press",
@@ -119,7 +201,23 @@
     "Lower to your chest and hold still for 1–2 s without bouncing or relaxing.",
     "Press up hard; use a lighter weight than your normal bench."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set up as for the bench press, with safety pins set or a spotter.",
+     "Use a lighter weight than your normal bench."
+    ],
+    "steps": [
+     "Lower the bar to your chest and hold it still for 1–2 s without relaxing.",
+     "Press up hard from the pause."
+    ],
+    "breathe": "Breathe in and hold through the pause; breathe out at the top.",
+    "mistakes": [
+     "Sinking the bar into your chest during the pause.",
+     "Rushing the pause."
+    ],
+    "feel": "Chest and triceps, especially off the bottom."
+   }
   },
   {
    "id": "incline_machine_press",
@@ -139,7 +237,23 @@
     "Shoulder blades back and down; press up and out without locking out hard.",
     "Return slowly to a stretch in the upper chest."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the seat so the handles start level with your upper chest.",
+     "Back against the pad, shoulder blades back and down."
+    ],
+    "steps": [
+     "Press up and forward until your arms are almost straight.",
+     "Return slowly to a stretch in the upper chest."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Shrugging your shoulders up to your ears.",
+     "Arching your lower back off the pad."
+    ],
+    "feel": "Upper chest and the front of your shoulders."
+   }
   },
   {
    "id": "incline_db_press",
@@ -159,7 +273,24 @@
     "Lower for 2 s until you feel a stretch in the upper chest.",
     "Press up and slightly in; stop with the reps in reserve your plan shows."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the bench to 30–45°. Sit with the dumbbells on your thighs, then lie back and bring them to your upper chest.",
+     "Feet flat, shoulder blades back and down."
+    ],
+    "steps": [
+     "Press up and slightly in until your arms are straight above your upper chest.",
+     "Lower for about 2 s until you feel a stretch across the upper chest."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Bench set too steep, which turns it into a shoulder press.",
+     "Dumbbells drifting down over your belly.",
+     "Dropping the dumbbells out wide to finish; bring them to your chest and sit up."
+    ],
+    "feel": "Upper chest, front of the shoulders and triceps."
+   }
   },
   {
    "id": "incline_bb_press",
@@ -179,7 +310,24 @@
     "Lower the bar to your upper chest, elbows about 45° from your body.",
     "Press up over your shoulders; keep your lower back in contact with the bench."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the bench to 30–45° and the safety pins a few cm below where the bar touches your upper chest (or use a spotter). No safety arms on the incline station? Use a rack with an adjustable bench, or do the dumbbell version.",
+     "Grip slightly wider than your shoulders, shoulder blades pinched."
+    ],
+    "steps": [
+     "Lower the bar to your upper chest, elbows about 45° from your body.",
+     "Press straight up over your shoulders."
+    ],
+    "breathe": "Take a breath and hold it as you lower; breathe out near the top.",
+    "mistakes": [
+     "Lowering to your lower chest or belly.",
+     "Lifting your hips to make it easier.",
+     "Pressing to failure without pins or a spotter."
+    ],
+    "feel": "Upper chest and the front of your shoulders."
+   }
   },
   {
    "id": "pec_deck",
@@ -196,7 +344,23 @@
     "Bring the handles together in an arc, squeezing your chest.",
     "Open slowly until you feel a stretch; don't let the weight stack slam."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the seat so the handles are at chest height; elbows slightly bent.",
+     "Sit tall with your back against the pad."
+    ],
+    "steps": [
+     "Bring the handles together in a wide hug, squeezing your chest for a moment.",
+     "Open slowly until you feel a stretch, without letting the weights touch down."
+    ],
+    "breathe": "Breathe out as you squeeze in, breathe in as you open.",
+    "mistakes": [
+     "Pushing with your hands instead of hugging with your arms.",
+     "Letting the arms go too far back and straining the shoulders."
+    ],
+    "feel": "Across your chest, especially as the handles meet."
+   }
   },
   {
    "id": "cable_fly",
@@ -213,7 +377,23 @@
     "Hug the handles together in a wide arc in front of your chest.",
     "Return slowly to a stretch without letting your elbows drop behind your body."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set both pulleys at shoulder height or a little higher. Take a handle in each hand and step forward.",
+     "Slight bend in the elbows, one foot in front for balance."
+    ],
+    "steps": [
+     "Hug the handles together in a wide arc in front of your chest.",
+     "Open slowly until you feel a stretch, keeping the same bend in your elbows."
+    ],
+    "breathe": "Breathe out as you bring them together, breathe in as you open.",
+    "mistakes": [
+     "Bending and straightening the elbows, which turns it into a press.",
+     "Letting the arms go far behind your body."
+    ],
+    "feel": "Chest, mostly the middle and inner part."
+   }
   },
   {
    "id": "db_fly",
@@ -230,7 +410,23 @@
     "Open your arms in a wide arc until you feel a stretch, elbows no lower than the bench.",
     "Bring them back together over your chest, keeping the same elbow bend."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Lie on a flat bench with the dumbbells over your chest, palms facing each other.",
+     "Keep a slight bend in your elbows the whole time."
+    ],
+    "steps": [
+     "Open your arms out to the sides in a wide arc until you feel a stretch, elbows no lower than the bench.",
+     "Bring them back together over your chest."
+    ],
+    "breathe": "Breathe in as you open, breathe out as you close.",
+    "mistakes": [
+     "Going too deep and straining the shoulders.",
+     "Using weights so heavy you have to press them."
+    ],
+    "feel": "Chest stretch at the bottom, squeeze at the top."
+   }
   },
   {
    "id": "assisted_dip",
@@ -249,7 +445,23 @@
     "Lean slightly forward and lower until your upper arms are about level with the floor; stop if your shoulders hurt.",
     "Push back up; reduce the help as you get stronger."
    ],
-   "load": "assisted"
+   "load": "assisted",
+   "howto": {
+    "setup": [
+     "Set the help: more weight on this machine means more help.",
+     "Kneel or stand on the pad and grip the bars with straight arms, shoulders down."
+    ],
+    "steps": [
+     "Lean slightly forward and lower until your upper arms are about level with the floor.",
+     "Push back up to straight arms."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Going too deep and hurting the shoulders.",
+     "Shrugging your shoulders up to your ears."
+    ],
+    "feel": "Lower chest and triceps. Stop if your shoulders hurt."
+   }
   },
   {
    "id": "dip",
@@ -268,7 +480,23 @@
     "Lean slightly forward and lower until your upper arms are about level with the floor.",
     "Push back up without shrugging; stop if your shoulders hurt."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Support yourself on the bars with straight arms, shoulders pushed down.",
+     "Cross your feet behind you."
+    ],
+    "steps": [
+     "Lean slightly forward and lower until your upper arms are about level with the floor.",
+     "Push back up to straight arms without swinging."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Dropping too deep.",
+     "Swinging the legs to get up."
+    ],
+    "feel": "Lower chest and triceps. Stop if your shoulders hurt."
+   }
   },
   {
    "id": "weighted_dip",
@@ -287,7 +515,23 @@
     "Lower under control until your upper arms are about level with the floor.",
     "Push up without shrugging; add weight only when all reps feel solid."
    ],
-   "load": "added"
+   "load": "added",
+   "howto": {
+    "setup": [
+     "Add weight with a dip belt or a dumbbell held between your feet.",
+     "Start from straight arms, shoulders down."
+    ],
+    "steps": [
+     "Lower under control until your upper arms are about level with the floor.",
+     "Push up to straight arms."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Adding weight before your bodyweight reps are clean.",
+     "Bouncing at the bottom."
+    ],
+    "feel": "Lower chest and triceps."
+   }
   },
   {
    "id": "lat_pulldown",
@@ -306,7 +550,23 @@
     "Pull the bar to your upper chest, driving your elbows down and back.",
     "Let the bar rise slowly until your arms are straight; don't swing your body."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the thigh pad so your legs are locked in. Grip the bar a little wider than your shoulders.",
+     "Sit tall, chest up, slight lean back."
+    ],
+    "steps": [
+     "Pull the bar to your upper chest by driving your elbows down and back.",
+     "Let the bar rise slowly until your arms are straight and you feel a stretch under your arms."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Swinging your body back to move the weight.",
+     "Pulling the bar behind your neck."
+    ],
+    "feel": "The wide muscles of your back (under your arms), with biceps helping."
+   }
   },
   {
    "id": "assisted_pullup",
@@ -325,7 +585,23 @@
     "Pull until your chin is over the bar, elbows driving down.",
     "Lower slowly to straight arms; reduce the help as you get stronger."
    ],
-   "load": "assisted"
+   "load": "assisted",
+   "howto": {
+    "setup": [
+     "Set the help: more weight on this machine means more help.",
+     "Kneel or stand on the pad, grip a little wider than your shoulders."
+    ],
+    "steps": [
+     "Pull until your chin is over the bar, elbows driving down.",
+     "Lower slowly to straight arms."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Half reps that never reach straight arms.",
+     "Kicking with the legs."
+    ],
+    "feel": "Back (under your arms) and biceps. Use less help as you get stronger."
+   }
   },
   {
    "id": "pullup",
@@ -344,7 +620,23 @@
     "Pull your chest towards the bar until your chin is over it.",
     "Lower under control to straight arms; no kipping."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Hang from the bar with straight arms: palms away for a pull-up, towards you for a chin-up.",
+     "Shoulders pulled down away from your ears."
+    ],
+    "steps": [
+     "Pull your chest towards the bar until your chin is over it.",
+     "Lower under control all the way to straight arms."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Kipping or swinging.",
+     "Stopping short of straight arms at the bottom."
+    ],
+    "feel": "Back and biceps."
+   }
   },
   {
    "id": "weighted_pullup",
@@ -363,7 +655,23 @@
     "Pull until your chin is over the bar, then lower to straight arms.",
     "Keep every rep strict; add weight only when all reps are clean."
    ],
-   "load": "added"
+   "load": "added",
+   "howto": {
+    "setup": [
+     "Add weight with a dip belt or a dumbbell between your feet.",
+     "Hang with straight arms, shoulders down."
+    ],
+    "steps": [
+     "Pull until your chin is over the bar.",
+     "Lower all the way to straight arms."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Adding weight before bodyweight reps are strict.",
+     "Cutting the range short."
+    ],
+    "feel": "Back and biceps."
+   }
   },
   {
    "id": "seated_cable_row",
@@ -383,7 +691,23 @@
     "Pull the handle to your lower ribs, squeezing your shoulder blades together.",
     "Let your arms extend slowly without rounding your lower back."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Sit with feet on the platform, knees slightly bent, and hold the handle with straight arms.",
+     "Sit tall with your chest up."
+    ],
+    "steps": [
+     "Pull the handle to your lower ribs, squeezing your shoulder blades together.",
+     "Let your arms go forward slowly until you feel a stretch between your shoulder blades."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Rocking your whole body back and forth.",
+     "Rounding your lower back."
+    ],
+    "feel": "Middle of your back, with biceps helping."
+   }
   },
   {
    "id": "chest_supported_row",
@@ -403,7 +727,23 @@
     "Row the handles towards your ribs, elbows close to your body.",
     "Lower slowly to a full stretch; keep your chest on the pad."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the seat so your chest rests on the pad and you can reach the handles with straight arms.",
+     "Feet planted."
+    ],
+    "steps": [
+     "Row the handles towards your ribs, elbows close to your body.",
+     "Lower slowly to a full stretch, keeping your chest on the pad."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Lifting your chest off the pad.",
+     "Shrugging the weight up."
+    ],
+    "feel": "Middle and upper back."
+   }
   },
   {
    "id": "one_arm_db_row",
@@ -423,7 +763,23 @@
     "Row the dumbbell towards your hip, elbow close to your body.",
     "Lower slowly to a stretch without twisting your torso."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Put one knee and the same hand on a flat bench, back flat. Hold a dumbbell in the other hand, arm straight.",
+     "Keep your hips and shoulders square to the floor."
+    ],
+    "steps": [
+     "Row the dumbbell towards your hip, elbow close to your body.",
+     "Lower slowly to a full stretch."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Twisting your torso to lift the weight.",
+     "Pulling to your chest instead of your hip."
+    ],
+    "feel": "The side of your back under your arm."
+   }
   },
   {
    "id": "bb_row",
@@ -443,7 +799,24 @@
     "Pull the bar to your lower ribs, squeezing your shoulder blades.",
     "Lower under control; keep your back angle the same throughout."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold the bar with a grip slightly wider than your shoulders.",
+     "Hinge at the hips with a flat back, knees soft, bar hanging at arm's length."
+    ],
+    "steps": [
+     "Pull the bar to your lower ribs, squeezing your shoulder blades.",
+     "Lower under control, keeping your back angle the same."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Rounding your back.",
+     "Standing up taller with every rep.",
+     "Grinding out reps once your back starts to round; end the set there."
+    ],
+    "feel": "Whole back; your lower back works to hold the position."
+   }
   },
   {
    "id": "face_pull",
@@ -462,7 +835,23 @@
     "Pull the rope towards your face, hands moving apart, elbows high.",
     "Squeeze your upper back, then return slowly."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set a rope at upper-chest to face height. Grip with thumbs pointing towards you.",
+     "Step back until your arms are straight and the cable is tight."
+    ],
+    "steps": [
+     "Pull the rope towards your face, hands moving apart, elbows high.",
+     "Hold the squeeze for a moment, then return slowly."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Leaning back to move the weight.",
+     "Elbows dropping low like a row."
+    ],
+    "feel": "Back of the shoulders and upper back."
+   }
   },
   {
    "id": "reverse_pec_deck",
@@ -481,7 +870,23 @@
     "Open your arms out to the sides, squeezing the back of your shoulders.",
     "Return slowly; don't shrug."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Sit facing the pad. Set the handles so your arms are straight at shoulder height.",
+     "Chest against the pad."
+    ],
+    "steps": [
+     "Open your arms out to the sides in a wide arc.",
+     "Return slowly."
+    ],
+    "breathe": "Breathe out as you pull, breathe in as you return.",
+    "mistakes": [
+     "Shrugging your shoulders.",
+     "Bending the elbows a lot to move more weight."
+    ],
+    "feel": "Back of your shoulders."
+   }
   },
   {
    "id": "machine_shoulder_press",
@@ -501,7 +906,23 @@
     "Press up without locking your elbows hard.",
     "Lower slowly to shoulder height."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the seat so the handles start at shoulder height. Back against the pad.",
+     "Feet flat."
+    ],
+    "steps": [
+     "Press up until your arms are almost straight.",
+     "Lower slowly back to shoulder height."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Arching your lower back off the pad.",
+     "Locking out hard at the top."
+    ],
+    "feel": "Front and side of your shoulders, with triceps helping."
+   }
   },
   {
    "id": "seated_db_ohp",
@@ -521,7 +942,23 @@
     "Press up until your arms are nearly straight, dumbbells slightly in.",
     "Lower slowly to shoulder height; don't arch your lower back."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set a bench upright. Sit with your back against it and dumbbells at shoulder height, palms forward.",
+     "Feet flat, abs braced."
+    ],
+    "steps": [
+     "Press up until your arms are nearly straight, dumbbells slightly towards each other.",
+     "Lower slowly to shoulder height."
+    ],
+    "breathe": "Breathe in as you lower, breathe out as you press.",
+    "mistakes": [
+     "Arching your lower back.",
+     "Lowering only halfway."
+    ],
+    "feel": "Shoulders and triceps."
+   }
   },
   {
    "id": "bb_ohp",
@@ -541,7 +978,23 @@
     "Press straight up, moving your head back slightly so the bar passes your face.",
     "Finish with the bar over your mid-foot; lower under control."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Bar on the front of your shoulders, grip just outside them.",
+     "Feet hip-width, glutes and abs tight."
+    ],
+    "steps": [
+     "Press straight up, moving your head back slightly so the bar passes your face.",
+     "Finish with the bar over your mid-foot, then lower under control."
+    ],
+    "breathe": "Breathe in and brace before you press, breathe out at the top.",
+    "mistakes": [
+     "Leaning far back.",
+     "Pressing the bar forward instead of up."
+    ],
+    "feel": "Shoulders and triceps; your whole body braces."
+   }
   },
   {
    "id": "db_lateral_raise",
@@ -558,7 +1011,23 @@
     "Raise your arms out to the sides to shoulder height, leading with the elbows.",
     "Lower slowly; don't swing or shrug."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Stand tall with the dumbbells by your sides, slight bend in the elbows.",
+     "Lean very slightly forward."
+    ],
+    "steps": [
+     "Raise your arms out to the sides to shoulder height, leading with your elbows.",
+     "Lower slowly."
+    ],
+    "breathe": "Breathe out as you raise, breathe in as you lower.",
+    "mistakes": [
+     "Swinging the weights up.",
+     "Shrugging your shoulders to your ears."
+    ],
+    "feel": "Side of your shoulders."
+   }
   },
   {
    "id": "cable_lateral_raise",
@@ -575,7 +1044,23 @@
     "Raise your arm out to the side to shoulder height.",
     "Lower slowly against the cable; keep your torso still."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the pulley at the lowest point. Stand side-on and hold the handle in the hand furthest from the machine.",
+     "Stand tall."
+    ],
+    "steps": [
+     "Raise your arm out to the side to shoulder height.",
+     "Lower slowly against the cable."
+    ],
+    "breathe": "Breathe out as you raise, breathe in as you lower.",
+    "mistakes": [
+     "Leaning away to cheat the weight up.",
+     "Raising above shoulder height."
+    ],
+    "feel": "Side of your shoulder."
+   }
   },
   {
    "id": "leanaway_lateral_raise",
@@ -592,7 +1077,23 @@
     "Raise your working arm out to the side to shoulder height.",
     "Lower slowly; the lean keeps tension at the bottom."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold the machine with one hand and lean away, cable from the low pulley in the other hand.",
+     "Feet close to the machine."
+    ],
+    "steps": [
+     "Raise your working arm out to the side to shoulder height.",
+     "Lower slowly; the lean keeps tension at the bottom."
+    ],
+    "breathe": "Breathe out as you raise, breathe in as you lower.",
+    "mistakes": [
+     "Swinging the body.",
+     "Using a weight you can't control at the bottom."
+    ],
+    "feel": "Side of your shoulder, from the very first part of the lift."
+   }
   },
   {
    "id": "cable_curl",
@@ -609,7 +1110,23 @@
     "Curl the handle up without moving your elbows forward.",
     "Lower slowly to straight arms."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the pulley low. Stand tall holding the bar or handle, elbows by your sides.",
+     "Feet hip-width."
+    ],
+    "steps": [
+     "Curl the handle up without moving your elbows forward.",
+     "Lower slowly to straight arms."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Elbows drifting forward.",
+     "Leaning back to swing the weight."
+    ],
+    "feel": "Biceps."
+   }
   },
   {
    "id": "db_curl",
@@ -626,7 +1143,23 @@
     "Curl up, keeping your elbows by your sides.",
     "Lower slowly to straight arms; don't swing."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Stand tall with the dumbbells at your sides, palms facing forward.",
+     "Elbows by your sides."
+    ],
+    "steps": [
+     "Curl the dumbbells up, keeping your elbows still.",
+     "Lower slowly to straight arms."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Swinging your body.",
+     "Stopping short of straight arms."
+    ],
+    "feel": "Biceps."
+   }
   },
   {
    "id": "ez_curl",
@@ -643,7 +1176,23 @@
     "Curl up without leaning back.",
     "Lower slowly to straight arms."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold the EZ bar on the angled grips, arms straight, elbows by your sides.",
+     "Stand tall."
+    ],
+    "steps": [
+     "Curl the bar up without leaning back.",
+     "Lower slowly to straight arms."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Leaning back to start the lift.",
+     "Elbows moving forward."
+    ],
+    "feel": "Biceps; the angled grip is easier on the wrists."
+   }
   },
   {
    "id": "bb_curl",
@@ -660,7 +1209,23 @@
     "Curl the bar up without swinging your body.",
     "Lower under control to straight arms."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold the bar shoulder-width, palms up, arms straight.",
+     "Elbows by your sides."
+    ],
+    "steps": [
+     "Curl the bar up without swinging.",
+     "Lower under control to straight arms."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Rocking the hips to swing the bar.",
+     "Half reps."
+    ],
+    "feel": "Biceps."
+   }
   },
   {
    "id": "incline_db_curl",
@@ -677,7 +1242,23 @@
     "Curl up while keeping your upper arms still.",
     "Lower slowly to a full stretch."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set a bench to about 45°. Sit back with the dumbbells hanging straight down behind your body.",
+     "Palms forward."
+    ],
+    "steps": [
+     "Curl up while keeping your upper arms still.",
+     "Lower slowly to a full stretch."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Lifting your shoulders off the bench.",
+     "Using a weight too heavy for the stretched start."
+    ],
+    "feel": "Biceps, with a strong stretch at the bottom."
+   }
   },
   {
    "id": "bayesian_cable_curl",
@@ -694,7 +1275,23 @@
     "Curl up, keeping your elbow behind your body.",
     "Lower slowly to a full stretch in the biceps."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the pulley low behind you. Hold the handle and step forward so your arm is pulled back.",
+     "Stand tall, staggered stance."
+    ],
+    "steps": [
+     "Curl up, keeping your elbow behind your body.",
+     "Lower slowly to a full stretch."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Letting the elbow swing forward.",
+     "Rushing the stretch."
+    ],
+    "feel": "Biceps, especially in the stretched position."
+   }
   },
   {
    "id": "hammer_curl",
@@ -713,7 +1310,23 @@
     "Curl up with your thumbs leading, elbows by your sides.",
     "Lower slowly; don't swing."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Stand with the dumbbells at your sides, palms facing each other.",
+     "Elbows by your sides."
+    ],
+    "steps": [
+     "Curl up with your thumbs leading.",
+     "Lower slowly."
+    ],
+    "breathe": "Breathe out as you curl up, breathe in as you lower.",
+    "mistakes": [
+     "Swinging.",
+     "Turning the palms up."
+    ],
+    "feel": "Biceps and the top of your forearms."
+   }
   },
   {
    "id": "rope_pushdown",
@@ -730,7 +1343,23 @@
     "Push down until your arms are straight, spreading the rope at the bottom.",
     "Let it rise slowly to about 90° at the elbow."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the rope on the high pulley. Stand close, elbows pinned to your sides.",
+     "Lean very slightly forward."
+    ],
+    "steps": [
+     "Push down until your arms are straight, spreading the rope apart at the bottom.",
+     "Let it rise slowly until your elbows are at about 90°."
+    ],
+    "breathe": "Breathe out as you straighten your arms, breathe in as you return.",
+    "mistakes": [
+     "Elbows moving forward and back.",
+     "Leaning over the rope to push with body weight."
+    ],
+    "feel": "Back of your arms (triceps)."
+   }
   },
   {
    "id": "overhead_cable_ext",
@@ -747,7 +1376,23 @@
     "Extend your arms forward and up until straight.",
     "Return slowly to a deep stretch; keep your elbows from flaring."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the rope low or mid height. Face away from the machine with the rope behind your head, elbows pointing forward.",
+     "Staggered stance, abs braced."
+    ],
+    "steps": [
+     "Straighten your arms forward and up.",
+     "Return slowly to a deep stretch behind your head."
+    ],
+    "breathe": "Breathe out as you straighten your arms, breathe in as you return.",
+    "mistakes": [
+     "Elbows flaring wide.",
+     "Arching your lower back."
+    ],
+    "feel": "Triceps, with a strong stretch."
+   }
   },
   {
    "id": "skull_crusher",
@@ -764,7 +1409,24 @@
     "Bend at the elbows to lower the bar towards your forehead or just behind it.",
     "Extend back up; keep your upper arms still."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Lie on a flat bench holding an EZ bar over your shoulders with straight arms.",
+     "Use a weight you can control."
+    ],
+    "steps": [
+     "Bend only at the elbows to lower the bar towards your forehead or just behind your head.",
+     "Straighten your arms to return."
+    ],
+    "breathe": "Breathe out as you straighten your arms, breathe in as you return.",
+    "mistakes": [
+     "Elbows flaring out.",
+     "Moving your upper arms.",
+     "Going to failure with the bar over your face; stop 1–2 reps short or use a spotter."
+    ],
+    "feel": "Triceps."
+   }
   },
   {
    "id": "close_grip_bench",
@@ -783,7 +1445,23 @@
     "Lower the bar to your lower chest, elbows close to your body.",
     "Press up using your triceps; don't let the elbows flare."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Lie under the bar with safety pins set (or a spotter). Grip about shoulder-width.",
+     "Feet flat, shoulder blades pinched."
+    ],
+    "steps": [
+     "Lower the bar to your lower chest, elbows close to your body.",
+     "Press up using your triceps."
+    ],
+    "breathe": "Take a breath and hold it as you lower; breathe out near the top.",
+    "mistakes": [
+     "Grip so narrow the wrists bend.",
+     "Elbows flaring out."
+    ],
+    "feel": "Triceps and chest."
+   }
   },
   {
    "id": "leg_press",
@@ -802,7 +1480,24 @@
     "Lower until your knees are around 90° without your hips lifting off the seat.",
     "Press through your whole foot; don't lock your knees hard."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Sit with your lower back flat against the pad. Feet shoulder-width in the middle of the platform.",
+     "Release the safety handles.",
+     "Lock the safety handles again before you get out."
+    ],
+    "steps": [
+     "Lower the platform until your knees are around 90°, without your hips lifting off the seat.",
+     "Press back up through your whole foot, keeping a slight bend in your knees at the top; never snap them straight."
+    ],
+    "breathe": "Breathe in on the way down, breathe out as you push up.",
+    "mistakes": [
+     "Lowering so far your lower back rounds off the pad.",
+     "Knees caving inwards."
+    ],
+    "feel": "Front of your thighs and glutes."
+   }
   },
   {
    "id": "goblet_squat",
@@ -821,7 +1516,23 @@
     "Sit down between your heels, chest up, knees following your toes.",
     "Stand up through your whole foot."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold a dumbbell upright against your chest. Feet a little wider than your shoulders, toes slightly out.",
+     "Chest up."
+    ],
+    "steps": [
+     "Sit down between your heels, knees following your toes.",
+     "Stand up through your whole foot."
+    ],
+    "breathe": "Breathe in on the way down, breathe out as you push up.",
+    "mistakes": [
+     "Heels lifting.",
+     "Knees caving in."
+    ],
+    "feel": "Thighs and glutes."
+   }
   },
   {
    "id": "smith_squat",
@@ -840,7 +1551,23 @@
     "Squat down until your thighs are about parallel, knees following your toes.",
     "Stand up through your whole foot."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the safety stops. Bar across your upper back, feet slightly in front of you.",
+     "Unhook the bar by twisting it."
+    ],
+    "steps": [
+     "Squat down until your thighs are about parallel, knees in line with your toes.",
+     "Stand up through your whole foot."
+    ],
+    "breathe": "Breathe in on the way down, breathe out as you push up.",
+    "mistakes": [
+     "Feet too far back, which strains the knees.",
+     "Rounding the lower back at the bottom."
+    ],
+    "feel": "Thighs and glutes."
+   }
   },
   {
    "id": "back_squat",
@@ -859,7 +1586,24 @@
     "Brace, then squat down until your thighs are at least parallel, knees in line with your toes.",
     "Drive up through your whole foot, chest up; never grind to failure without pins."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the safety pins just below your squat depth. Bar across your upper back, feet shoulder-width.",
+     "Step back from the rack in two or three steps."
+    ],
+    "steps": [
+     "Brace, then squat down until your thighs are at least parallel, knees in line with your toes.",
+     "Drive up through your whole foot, chest up."
+    ],
+    "breathe": "Breathe in and brace before each rep, hold it through the hardest part, breathe out at the top.",
+    "mistakes": [
+     "Knees caving in.",
+     "Chest dropping forward.",
+     "Grinding to failure without the safety pins set."
+    ],
+    "feel": "Thighs, glutes and your whole trunk."
+   }
   },
   {
    "id": "front_squat",
@@ -878,7 +1622,23 @@
     "Brace and squat down with an upright torso until your thighs are about parallel.",
     "Drive up keeping your elbows high."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Set the safety pins just below your squat depth. Bar on the front of your shoulders, elbows high.",
+     "Feet shoulder-width."
+    ],
+    "steps": [
+     "Brace and squat down with an upright torso until your thighs are about parallel.",
+     "Drive up, keeping your elbows high."
+    ],
+    "breathe": "Breathe in and brace before each rep, hold it through the hardest part, breathe out at the top.",
+    "mistakes": [
+     "Elbows dropping, so the bar rolls forward.",
+     "Rounding the upper back."
+    ],
+    "feel": "Front of the thighs and upper back."
+   }
   },
   {
    "id": "db_rdl",
@@ -898,7 +1658,23 @@
     "Push your hips back, sliding the dumbbells down your legs with a flat back until you feel a hamstring stretch.",
     "Squeeze your glutes to stand up."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Stand tall with the dumbbells in front of your thighs, knees slightly bent.",
+     "Feet hip-width."
+    ],
+    "steps": [
+     "Push your hips back and slide the dumbbells down your legs, back flat, until you feel a stretch in your hamstrings.",
+     "Squeeze your glutes to stand back up."
+    ],
+    "breathe": "Breathe in and brace before you lower, breathe out as you stand.",
+    "mistakes": [
+     "Rounding your back.",
+     "Bending your knees into a squat."
+    ],
+    "feel": "Back of your thighs (hamstrings) and glutes."
+   }
   },
   {
    "id": "bb_rdl",
@@ -918,7 +1694,24 @@
     "Push your hips back, bar close to your legs, back flat, until your hamstrings stretch.",
     "Drive your hips forward to stand; don't round your back."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold the bar at hip height, grip just outside your legs, knees slightly bent.",
+     "Feet hip-width."
+    ],
+    "steps": [
+     "Push your hips back, bar close to your legs, back flat, until your hamstrings stretch.",
+     "Drive your hips forward to stand."
+    ],
+    "breathe": "Breathe in and brace before each rep, hold it through the hardest part, breathe out at the top.",
+    "mistakes": [
+     "Bar drifting away from the legs.",
+     "Rounding the back to go lower.",
+     "Grinding out reps once your back starts to round; end the set there."
+    ],
+    "feel": "Hamstrings and glutes."
+   }
   },
   {
    "id": "deadlift",
@@ -939,7 +1732,24 @@
     "Brace and push the floor away, keeping the bar close to your legs.",
     "Lock out with your glutes, then lower under control."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Bar over the middle of your feet. Grip just outside your legs.",
+     "Shins touching the bar, hips between your knees and shoulders, back flat, arms straight."
+    ],
+    "steps": [
+     "Brace and push the floor away, keeping the bar close to your legs.",
+     "Stand tall with your glutes, then lower under control."
+    ],
+    "breathe": "Breathe in and brace before you pull, hold it through the lift, breathe out at the top.",
+    "mistakes": [
+     "Rounding the back.",
+     "Jerking the bar off the floor.",
+     "Grinding out reps once your back starts to round; end the set there."
+    ],
+    "feel": "Back of the legs, glutes and the whole back."
+   }
   },
   {
    "id": "split_squat",
@@ -958,7 +1768,23 @@
     "Lower your back knee towards the floor, torso upright.",
     "Push up through your front foot."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Take a long step forward; back heel up. Dumbbells at your sides.",
+     "Torso upright."
+    ],
+    "steps": [
+     "Lower your back knee towards the floor.",
+     "Push up through your front foot."
+    ],
+    "breathe": "Breathe in on the way down, breathe out as you push up.",
+    "mistakes": [
+     "Front heel lifting.",
+     "Leaning far forward."
+    ],
+    "feel": "Front thigh and glute of the front leg."
+   }
   },
   {
    "id": "walking_lunge",
@@ -977,7 +1803,23 @@
     "Lower your back knee close to the floor.",
     "Push through your front foot and step through to the next lunge."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Hold dumbbells at your sides and stand tall.",
+     "Clear a straight path."
+    ],
+    "steps": [
+     "Step forward into a long stride and lower your back knee close to the floor.",
+     "Push through your front foot and step straight into the next lunge."
+    ],
+    "breathe": "Breathe in on the way down, breathe out as you push up.",
+    "mistakes": [
+     "Steps too short.",
+     "Front knee caving in."
+    ],
+    "feel": "Thighs and glutes."
+   }
   },
   {
    "id": "bulgarian_split_squat",
@@ -996,7 +1838,23 @@
     "Lower straight down until your front thigh is about parallel.",
     "Push up through your front foot."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Back foot on a bench, laces down. Front foot far enough forward that your knee stays comfortable.",
+     "Dumbbells at your sides."
+    ],
+    "steps": [
+     "Lower straight down until your front thigh is about parallel.",
+     "Push up through your front foot."
+    ],
+    "breathe": "Breathe in on the way down, breathe out as you push up.",
+    "mistakes": [
+     "Front foot too close to the bench.",
+     "Pushing with the back leg."
+    ],
+    "feel": "Front thigh and glute."
+   }
   },
   {
    "id": "leg_extension",
@@ -1013,7 +1871,23 @@
     "Straighten your legs and squeeze your quads at the top.",
     "Lower slowly; don't let the stack slam."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Line your knees up with the machine's pivot point; pad just above your ankles.",
+     "Hold the handles, back against the pad."
+    ],
+    "steps": [
+     "Straighten your legs and squeeze your thighs at the top.",
+     "Lower slowly without letting the stack touch down."
+    ],
+    "breathe": "Breathe out as you straighten, breathe in as you lower.",
+    "mistakes": [
+     "Kicking the weight up.",
+     "Lifting your hips off the seat."
+    ],
+    "feel": "Front of your thighs."
+   }
   },
   {
    "id": "leg_curl",
@@ -1030,7 +1904,23 @@
     "Curl your heels towards your glutes.",
     "Return slowly to straight legs."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Line your knees up with the pivot; pad just above your heels.",
+     "Seated: lock the thigh pad down. Lying: hips flat on the bench."
+    ],
+    "steps": [
+     "Curl your heels towards your glutes.",
+     "Return slowly to straight legs."
+    ],
+    "breathe": "Breathe out as you curl, breathe in as you return.",
+    "mistakes": [
+     "Hips lifting off the pad.",
+     "Dropping the weight back fast."
+    ],
+    "feel": "Back of your thighs."
+   }
   },
   {
    "id": "calf_raise",
@@ -1047,7 +1937,23 @@
     "Rise as high as you can and pause for a moment.",
     "Lower slowly to a full stretch."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Balls of your feet on the edge of the platform, heels hanging, legs straight.",
+     "Shoulders under the pads."
+    ],
+    "steps": [
+     "Rise as high as you can and pause for a moment.",
+     "Lower slowly to a full stretch."
+    ],
+    "breathe": "Breathe out as you rise, breathe in as you lower.",
+    "mistakes": [
+     "Bouncing at the bottom.",
+     "Bending the knees to help."
+    ],
+    "feel": "Calves."
+   }
   },
   {
    "id": "dead_bug",
@@ -1064,7 +1970,23 @@
     "Press your lower back into the floor and extend the opposite arm and leg.",
     "Return and switch sides; keep your lower back down."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Lie on your back, arms straight up, knees bent at 90° over your hips.",
+     "Press your lower back into the floor."
+    ],
+    "steps": [
+     "Slowly straighten one leg and lower the opposite arm towards the floor.",
+     "Return and switch sides, keeping your lower back down."
+    ],
+    "breathe": "Breathe out as you reach, breathe in as you return.",
+    "mistakes": [
+     "Lower back arching off the floor.",
+     "Moving fast."
+    ],
+    "feel": "Deep abs."
+   }
   },
   {
    "id": "plank",
@@ -1081,7 +2003,23 @@
     "Squeeze your glutes and brace your abs; don't let your hips sag.",
     "Breathe steadily and hold for the target time."
    ],
-   "load": "time"
+   "load": "time",
+   "howto": {
+    "setup": [
+     "Forearms on the floor, elbows under your shoulders.",
+     "Feet together, body in a straight line."
+    ],
+    "steps": [
+     "Squeeze your glutes and brace your abs as if about to be poked.",
+     "Hold for the target time without letting your hips sag."
+    ],
+    "breathe": "Breathe slowly and steadily; don't hold your breath.",
+    "mistakes": [
+     "Hips sagging.",
+     "Hips piked high."
+    ],
+    "feel": "Abs and glutes."
+   }
   },
   {
    "id": "side_plank",
@@ -1098,7 +2036,23 @@
     "Lift your hips so your body forms a straight line.",
     "Hold, then switch sides."
    ],
-   "load": "time"
+   "load": "time",
+   "howto": {
+    "setup": [
+     "Lie on one side on your forearm, elbow under your shoulder, feet stacked.",
+     "Body in one line."
+    ],
+    "steps": [
+     "Lift your hips so your body forms a straight line.",
+     "Hold, then switch sides."
+    ],
+    "breathe": "Breathe slowly and steadily.",
+    "mistakes": [
+     "Hips dropping.",
+     "Rolling forward."
+    ],
+    "feel": "Side abs (obliques)."
+   }
   },
   {
    "id": "long_lever_plank",
@@ -1115,7 +2069,23 @@
     "Squeeze your glutes and brace hard; keep your hips level.",
     "Hold for the target time; it's harder than a normal plank."
    ],
-   "load": "time"
+   "load": "time",
+   "howto": {
+    "setup": [
+     "Get into a plank, then walk your elbows a few centimetres in front of your shoulders.",
+     "Feet together."
+    ],
+    "steps": [
+     "Squeeze your glutes and brace hard; keep your hips level.",
+     "Hold for the target time."
+    ],
+    "breathe": "Breathe slowly and steadily.",
+    "mistakes": [
+     "Hips sagging.",
+     "Elbows too far forward to hold the line."
+    ],
+    "feel": "Abs, harder than a normal plank."
+   }
   },
   {
    "id": "crunch",
@@ -1132,7 +2102,23 @@
     "Curl your shoulders off the floor, ribs towards your hips.",
     "Lower slowly; don't pull on your neck."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Lie on your back, knees bent, feet flat.",
+     "Fingertips at your temples."
+    ],
+    "steps": [
+     "Curl your shoulders off the floor, bringing your ribs towards your hips.",
+     "Lower slowly."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Pulling on your neck.",
+     "Sitting all the way up."
+    ],
+    "feel": "Upper abs."
+   }
   },
   {
    "id": "reverse_crunch",
@@ -1149,7 +2135,23 @@
     "Curl your hips off the floor towards your chest.",
     "Lower slowly without swinging."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Lie on your back, knees bent over your hips, arms by your sides.",
+     "Palms down for balance."
+    ],
+    "steps": [
+     "Curl your hips off the floor towards your chest.",
+     "Lower slowly without swinging."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Swinging the legs.",
+     "Lifting with the hip flexors only."
+    ],
+    "feel": "Lower abs."
+   }
   },
   {
    "id": "cable_crunch",
@@ -1166,7 +2168,23 @@
     "Crunch down, bringing your ribs towards your hips.",
     "Return slowly; move from your spine, not your hips."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Kneel facing the high pulley, rope beside your head.",
+     "Hips stay still."
+    ],
+    "steps": [
+     "Crunch down, bringing your ribs towards your hips.",
+     "Return slowly."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Sitting back on your heels to pull with body weight.",
+     "Moving from the hips instead of the spine."
+    ],
+    "feel": "Abs."
+   }
   },
   {
    "id": "captains_chair_knee_raise",
@@ -1183,7 +2201,23 @@
     "Raise your knees towards your chest, curling your hips up.",
     "Lower slowly without swinging."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Back against the pad, forearms on the rests, legs hanging.",
+     "Shoulders down."
+    ],
+    "steps": [
+     "Raise your knees towards your chest, curling your hips up.",
+     "Lower slowly without swinging."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Swinging the legs.",
+     "Only lifting the knees without curling the hips."
+    ],
+    "feel": "Lower abs."
+   }
   },
   {
    "id": "hanging_knee_raise",
@@ -1200,7 +2234,23 @@
     "Raise your knees towards your chest, curling your hips.",
     "Lower under control; stop the swing between reps."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Hang from a bar with straight arms.",
+     "Stop any swing before you start."
+    ],
+    "steps": [
+     "Raise your knees towards your chest, curling your hips.",
+     "Lower under control."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Swinging.",
+     "Dropping the legs fast."
+    ],
+    "feel": "Lower abs and grip."
+   }
   },
   {
    "id": "hanging_leg_raise",
@@ -1217,7 +2267,23 @@
     "Raise your straight legs to hip height or higher.",
     "Lower slowly without swinging."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Hang from a bar with straight arms.",
+     "Legs together."
+    ],
+    "steps": [
+     "Raise your straight legs to hip height or higher.",
+     "Lower slowly without swinging."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Swinging.",
+     "Arching the back."
+    ],
+    "feel": "Abs and hip flexors."
+   }
   },
   {
    "id": "toes_to_bar",
@@ -1234,7 +2300,23 @@
     "Lift your legs until your toes touch the bar.",
     "Lower under control; use the knee raise until this is clean."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Hang from a bar with straight arms.",
+     "Use the knee raise until this feels clean."
+    ],
+    "steps": [
+     "Lift your legs until your toes touch the bar.",
+     "Lower under control."
+    ],
+    "breathe": "Breathe out as you curl or lift, breathe in as you return.",
+    "mistakes": [
+     "Kipping.",
+     "Dropping fast."
+    ],
+    "feel": "Abs."
+   }
   },
   {
    "id": "ab_wheel_knees",
@@ -1251,7 +2333,23 @@
     "Roll forward as far as you can with a flat back.",
     "Pull back using your abs; don't let your lower back sag."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Kneel with the wheel under your shoulders.",
+     "Brace your abs."
+    ],
+    "steps": [
+     "Roll forward as far as you can with a flat back.",
+     "Pull back with your abs."
+    ],
+    "breathe": "Breathe in as you roll out, breathe out as you pull back.",
+    "mistakes": [
+     "Lower back sagging.",
+     "Rolling out further than you can control."
+    ],
+    "feel": "Abs."
+   }
   },
   {
    "id": "ab_wheel_full",
@@ -1268,7 +2366,23 @@
     "Roll forward as far as you can without your hips sagging.",
     "Pull back with your abs; go back to the knees version if your lower back arches."
    ],
-   "load": "bodyweight"
+   "load": "bodyweight",
+   "howto": {
+    "setup": [
+     "Start from your toes in a high plank, the wheel under your shoulders.",
+     "Brace hard."
+    ],
+    "steps": [
+     "Roll forward as far as you can without your hips sagging.",
+     "Pull back with your abs."
+    ],
+    "breathe": "Breathe in as you roll out, breathe out as you pull back.",
+    "mistakes": [
+     "Lower back arching.",
+     "Moving up to this before the knees version is easy."
+    ],
+    "feel": "Abs. Go back to the knees version if your back arches."
+   }
   },
   {
    "id": "pallof_press",
@@ -1285,7 +2399,23 @@
     "Press the handle straight out and resist the turn.",
     "Hold for a moment, return, then switch sides."
    ],
-   "load": "external"
+   "load": "external",
+   "howto": {
+    "setup": [
+     "Stand side-on to the cable with the handle at your chest.",
+     "Feet shoulder-width, knees soft."
+    ],
+    "steps": [
+     "Press the handle straight out and don't let it twist you.",
+     "Hold for a moment, return, then switch sides."
+    ],
+    "breathe": "Breathe out as you press, breathe in as you return.",
+    "mistakes": [
+     "Twisting towards the machine.",
+     "Standing too close, so there's no tension."
+    ],
+    "feel": "Side abs; this trains resisting a twist."
+   }
   }
  ]
 }

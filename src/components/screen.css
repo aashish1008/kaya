@@ -230,6 +230,10 @@ a.list-row {
   cursor: pointer;
 }
 
+.pill--accent {
+  color: var(--accent);
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;

@@ -13,6 +13,11 @@ body,
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* iOS standalone with a black-translucent status bar makes 100% shorter than the screen
+     by the status-bar inset when the page doesn't scroll, so position: fixed; bottom: 0
+     (the tab bar) floats above the bottom edge on short pages like Today. Making the page
+     at least screen + inset tall puts the bar on the real bottom edge. */
+  min-height: calc(100% + env(safe-area-inset-top, 0px));
 }
 
 body {

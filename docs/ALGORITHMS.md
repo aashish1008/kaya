@@ -146,4 +146,4 @@ Where the rules above were silent or ambiguous, `src/domain` does the following.
   - `added` loads (weighted dip and pull-up) skip the flow and start at 0 kg added, stepping up by the dumbbell increment. `bodyweight` and `time` never use a load.
 - **§10 lifted weight.** Progression starts from the weight actually lifted today: the lightest work set, or the most help on assisted machines. It does not start from the stored target, so a session done lighter than planned is never counted as a hit.
 - **§12 RIR shown.** The session shows the week's RIR from `targetRir` (level, week, compound or isolation), not the fixed `program_exercise.target_rir`.
-
+- **§10 shared progress (v0.5.1).** `exercise_state` is per exercise, not per session slot, so one exercise in two sessions shares its weight and mode (e.g. pec-deck first on split days, last in Full Body B). When a session loads, the saved rep target is clamped to that session's rep range, so a target from an 8–12 slot never pre-fills 10 reps in a 5–8 slot.

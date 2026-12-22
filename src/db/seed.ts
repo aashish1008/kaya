@@ -33,6 +33,7 @@ type RawExercise = {
   /** Short how-to steps. */
   cues?: string[];
   load: 'external' | 'bodyweight' | 'added' | 'assisted' | 'time';
+  howto?: { setup: string[]; steps: string[]; breathe: string; mistakes: string[]; feel: string };
 };
 type RawProgramExercise = {
   exercise_id: string;
@@ -100,6 +101,7 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
       is_custom: 0,
       is_time_based: flag(e.is_time_based),
       load: e.load,
+      howto: e.howto ?? null,
     }),
   );
   const exerciseIds = new Set(exercises.map((e) => e.id));
@@ -202,9 +204,22 @@ export async function seedDatabase(
 
   await db.transaction(
     'rw',
-    [db.exercise, db.program, db.program_day, db.program_exercise, db.food, db.meta],
+    [
+      db.exercise,
+      db.program,
+      db.program_day,
+      db.program_exercise,
+      db.program_exercise_override,
+      db.food,
+      db.meta,
+    ],
     async () => {
       await db.exercise.bulkPut(rows.exercises);
+
+      // "Always use this" swaps are keyed by slot (day:order). Remember which exercise each
+      // swapped slot held, so a reordered day keeps the swap on the same exercise.
+      const before = new Map((await db.program_exercise.toArray()).map((pe) => [pe.id, pe]));
+      const overrides = await db.program_exercise_override.toArray();
 
       // Programs are seed-only: replace them so removed days/exercises disappear.
       await db.program_exercise.clear();
@@ -213,6 +228,16 @@ export async function seedDatabase(
       await db.program.bulkPut(rows.programs);
       await db.program_day.bulkPut(rows.days);
       await db.program_exercise.bulkPut(rows.programExercises);
+      await db.program_exercise_override.clear();
+      const moved = overrides.flatMap((o) => {
+        const old = before.get(o.program_exercise_id);
+        if (!old) return [];
+        const slot = rows.programExercises.find(
+          (pe) => pe.program_day_id === old.program_day_id && pe.exercise_id === old.exercise_id,
+        );
+        return slot ? [{ ...o, program_exercise_id: slot.id }] : [];
+      });
+      if (moved.length) await db.program_exercise_override.bulkPut(moved);
 
       const existing = await db.food.bulkGet(rows.foods.map((f) => f.id));
       await db.food.bulkPut(

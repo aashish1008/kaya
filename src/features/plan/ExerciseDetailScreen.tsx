@@ -7,6 +7,8 @@ import { formatDisplayDate, formatShortDate, type LocalDate } from '../../domain
 import { e1rmEpley } from '../../domain/progression';
 import { e1rmHistory, isAssisted, isLoaded } from '../../lib/training';
 import { equipmentLabel, muscleLabel } from './labels';
+import { ExerciseAnimation } from '../exercise/ExerciseAnimation';
+import { HowTo } from '../exercise/HowTo';
 import '../../components/screen.css';
 import './plan.css';
 
@@ -128,7 +130,11 @@ export function ExerciseDetailScreen() {
         {ex.load === 'time' ? <span className="tag">Hold for time</span> : null}
       </div>
 
-      {cues.length ? (
+      <ExerciseAnimation exerciseId={ex.id} name={ex.name} />
+
+      {ex.howto ? (
+        <HowTo howto={ex.howto} />
+      ) : cues.length ? (
         <section className="list-card" aria-labelledby="howto-title">
           <span id="howto-title" className="list-card__title">
             How to

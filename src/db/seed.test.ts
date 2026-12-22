@@ -13,6 +13,11 @@ describe('seed data', () => {
     const rows = buildSeedRows();
     expect(rows.exercises).toHaveLength(70);
     expect(rows.exercises.every((e) => e.cues.split('\n').length === 3)).toBe(true);
+    expect(
+      rows.exercises.every(
+        (e) => e.howto && e.howto.steps.length >= 2 && e.howto.mistakes.length >= 2,
+      ),
+    ).toBe(true);
     expect(rows.programs.map((p) => p.id)).toEqual([
       'beginner_alt',
       'intermediate_ul',
@@ -38,7 +43,7 @@ describe('seed data', () => {
     expect(await db.exercise.count()).toBe(70);
     expect(await db.food.count()).toBe(32);
     expect(await db.program_day.where('program_id').equals('beginner_alt').count()).toBe(10);
-    expect(await getMeta(db, 'seed_version')).toBe('exercises@3+programs@1+foods@1');
+    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@3+foods@1');
     expect(await seedDatabase(db)).toBe('up_to_date');
     expect(await db.food.count()).toBe(32);
   });
@@ -88,5 +93,60 @@ describe('seed data', () => {
       seedDatabase(db, { exercises: exercisesJson, programs: broken, foods: foodsJson }),
     ).rejects.toThrow('unknown exercise nope');
     expect(await db.exercise.count()).toBe(0);
+  });
+
+  it('a reordered day keeps an "always use this" swap on the same exercise', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    // Swap the flat DB bench (slot 2 of chest day 1) for the machine chest press.
+    await db.program_exercise_override.put({
+      program_exercise_id: 'split_chest_tri:2',
+      exercise_id: 'machine_chest_press',
+      created_at: 1,
+    });
+    // A new programs file moves the DB bench to the front of the day.
+    const day = programsJson.programs[0]!.days.find((d) => d.id === 'split_chest_tri')!;
+    const reordered = {
+      ...programsJson,
+      version: 99,
+      programs: [
+        {
+          ...programsJson.programs[0]!,
+          days: programsJson.programs[0]!.days.map((d) =>
+            d.id === 'split_chest_tri'
+              ? {
+                  ...d,
+                  exercises: [day.exercises![2]!, ...day.exercises!.filter((_, i) => i !== 2)],
+                }
+              : d,
+          ),
+        },
+        ...programsJson.programs.slice(1),
+      ],
+    };
+    await seedDatabase(db, { exercises: exercisesJson, programs: reordered, foods: foodsJson });
+    expect(await db.program_exercise_override.toArray()).toEqual([
+      {
+        program_exercise_id: 'split_chest_tri:0',
+        exercise_id: 'machine_chest_press',
+        created_at: 1,
+      },
+    ]);
+  });
+
+  it('chest days run fly, incline, then flat press (dumbbells day 1, barbell day 2)', () => {
+    const rows = buildSeedRows();
+    const order = (day: string) =>
+      rows.programExercises.filter((pe) => pe.program_day_id === day).map((pe) => pe.exercise_id);
+    expect(order('split_chest_tri').slice(0, 3)).toEqual([
+      'pec_deck',
+      'incline_db_press',
+      'db_bench_press',
+    ]);
+    expect(order('split_chest_tri_2').slice(0, 3)).toEqual([
+      'pec_deck',
+      'incline_bb_press',
+      'bb_bench_press',
+    ]);
   });
 });
