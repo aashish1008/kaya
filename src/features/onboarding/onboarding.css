@@ -1,0 +1,247 @@
+/* design/source/Onboarding.dc.html */
+.onb {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.onb__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  /* Mockup: 56 px from the top edge, which already clears the status bar. */
+  padding: max(56px, calc(var(--safe-top) + 8px)) calc(var(--screen-pad) + var(--safe-right)) 16px
+    calc(var(--screen-pad) + var(--safe-left));
+}
+
+.onb__progress {
+  display: grid;
+  grid-template-columns: repeat(var(--onb-steps, 6), minmax(0, 1fr));
+  gap: 4px;
+}
+
+.onb__progress span {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.onb__progress span.on {
+  background: var(--accent);
+}
+
+.onb__step {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.onb__title {
+  margin: 2px 0 0;
+  font-size: var(--fs-card-title);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.onb__lead {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.onb__grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-sm);
+}
+
+.onb__card {
+  background: var(--surface);
+  border-radius: var(--radius-card-xs);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.onb__card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.onb__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.onb__row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.onb__row-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.onb__row-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.onb__row-value {
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.onb__row-value--accent {
+  color: var(--accent);
+}
+
+.onb__note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.onb__hint-card {
+  margin: 0;
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border-radius: var(--radius-card-xs);
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.onb__check {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  min-height: var(--touch-min);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.onb__checkbox {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.onb__check[aria-checked='true'] .onb__checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.onb__errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-caption);
+  color: var(--warn);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.onb__actions {
+  display: flex;
+  gap: 10px;
+  /* Mockup: 34 px below the buttons = the home-indicator area. */
+  padding: 12px calc(var(--screen-pad) + var(--safe-right)) max(var(--safe-bottom), 16px)
+    calc(var(--screen-pad) + var(--safe-left));
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+}
+
+.onb__btn {
+  flex: 1;
+  height: var(--button-height-lg);
+  border-radius: var(--radius-control);
+  border: 0;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.onb__btn--back {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.onb__btn--next {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.onb__btn:disabled {
+  opacity: 0.6;
+}
+
+.onb__select {
+  height: var(--field-height);
+  border-radius: var(--radius-control-sm);
+  background: var(--field);
+  border: 1px solid transparent;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 14px;
+  width: 100%;
+}
+
+.onb__brand {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+}
+
+.onb__title:focus {
+  outline: none;
+}
+
+.onb__lead--strong {
+  color: var(--text);
+}
+
+.onb__link {
+  align-self: flex-start;
+  min-height: var(--touch-min);
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
