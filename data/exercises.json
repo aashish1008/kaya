@@ -333,7 +333,9 @@
    "id": "pec_deck",
    "name": "Pec-deck",
    "primary_muscle": "chest",
-   "secondary_muscles": [],
+   "secondary_muscles": [
+    "front_delts"
+   ],
    "equipment": "machine",
    "mechanic": "isolation",
    "easier_id": null,
@@ -366,7 +368,9 @@
    "id": "cable_fly",
    "name": "Cable fly",
    "primary_muscle": "chest",
-   "secondary_muscles": [],
+   "secondary_muscles": [
+    "front_delts"
+   ],
    "equipment": "cable",
    "mechanic": "isolation",
    "easier_id": "pec_deck",
@@ -399,7 +403,9 @@
    "id": "db_fly",
    "name": "Dumbbell fly",
    "primary_muscle": "chest",
-   "secondary_muscles": [],
+   "secondary_muscles": [
+    "front_delts"
+   ],
    "equipment": "dumbbell",
    "mechanic": "isolation",
    "easier_id": "cable_fly",
@@ -433,7 +439,8 @@
    "name": "Assisted dip",
    "primary_muscle": "chest",
    "secondary_muscles": [
-    "triceps"
+    "triceps",
+    "front_delts"
    ],
    "equipment": "machine",
    "mechanic": "compound",
@@ -468,7 +475,8 @@
    "name": "Dip",
    "primary_muscle": "chest",
    "secondary_muscles": [
-    "triceps"
+    "triceps",
+    "front_delts"
    ],
    "equipment": "bodyweight",
    "mechanic": "compound",
@@ -503,7 +511,8 @@
    "name": "Weighted dip",
    "primary_muscle": "chest",
    "secondary_muscles": [
-    "triceps"
+    "triceps",
+    "front_delts"
    ],
    "equipment": "bodyweight",
    "mechanic": "compound",
