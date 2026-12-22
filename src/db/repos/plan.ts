@@ -167,13 +167,25 @@ async function saveCustom(db: KayaDB, programDayId: string, items: CustomItem[])
   });
 }
 
+/**
+ * Set counts of the day as shown (fitted to the workout length), by exercise id. The first edit
+ * copies them, so editing one exercise never silently changes the others' sets.
+ */
+export type FittedSets = Readonly<Record<string, number>>;
+
 /** The day's custom list, starting it from the current suggested list (swaps applied). */
-export async function startCustomDay(db: KayaDB, programDayId: string): Promise<CustomItem[]> {
+export async function startCustomDay(
+  db: KayaDB,
+  programDayId: string,
+  fitted: FittedSets = {},
+): Promise<CustomItem[]> {
   const existing = await db.program_day_custom.get(programDayId);
   if (existing) return existing.items;
-  const items = (await seededItems(db, programDayId)).map(({ pe, override }) =>
-    itemOf(pe, override?.exercise_id ?? pe.exercise_id),
-  );
+  const items = (await seededItems(db, programDayId)).map(({ pe, override }) => {
+    const item = itemOf(pe, override?.exercise_id ?? pe.exercise_id);
+    const sets = fitted[item.exercise_id];
+    return sets ? { ...item, sets } : item;
+  });
   await saveCustom(db, programDayId, items);
   return items;
 }
@@ -182,8 +194,9 @@ export async function removeFromDay(
   db: KayaDB,
   programDayId: string,
   exerciseId: string,
+  fitted?: FittedSets,
 ): Promise<void> {
-  const items = await startCustomDay(db, programDayId);
+  const items = await startCustomDay(db, programDayId, fitted);
   const next = items.filter((i) => i.exercise_id !== exerciseId);
   if (next.length === items.length) return;
   if (next.length === 0) throw new LastExerciseError();
@@ -195,8 +208,9 @@ export async function addToDay(
   programDayId: string,
   exercise: Exercise,
   level: Level,
+  fitted?: FittedSets,
 ): Promise<void> {
-  const items = await startCustomDay(db, programDayId);
+  const items = await startCustomDay(db, programDayId, fitted);
   if (items.some((i) => i.exercise_id === exercise.id)) return;
   await saveCustom(db, programDayId, [
     ...items,
@@ -209,8 +223,9 @@ export async function moveInDay(
   programDayId: string,
   exerciseId: string,
   dir: -1 | 1,
+  fitted?: FittedSets,
 ): Promise<void> {
-  const items = [...(await startCustomDay(db, programDayId))];
+  const items = [...(await startCustomDay(db, programDayId, fitted))];
   const i = items.findIndex((x) => x.exercise_id === exerciseId);
   const a = items[i];
   const b = items[i + dir];

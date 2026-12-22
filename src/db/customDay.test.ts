@@ -111,6 +111,16 @@ describe('customised days in the data layer', () => {
     );
   });
 
+  it('the first edit keeps the fitted set counts it is given', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const [first, ...rest] = (await ids(db, 'fb_a'))!;
+    // The day on screen was fitted to the workout length: the first exercise grew to 5 sets.
+    await removeFromDay(db, 'fb_a', rest.at(-1)!, { [first!]: 5 });
+    const plan = await loadDayPlan(db, 'fb_a');
+    expect(plan?.items[0]?.pe.sets).toBe(5);
+  });
+
   it('addToDay appends with defaults and ignores a duplicate', async () => {
     const db = getDb();
     await seedDatabase(db);

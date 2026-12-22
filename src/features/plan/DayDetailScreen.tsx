@@ -111,7 +111,10 @@ export function DayDetailScreen() {
   }
 
   const dayId = plan.day.id;
-  const inProgressHere = open?.session.program_day_id === dayId && open.session.date === day.date;
+  // Edits change every date of this day, so any open workout of the same day locks them.
+  const inProgressHere = open?.session.program_day_id === dayId;
+  const isEditing = editing && !inProgressHere;
+  const fitted = Object.fromEntries(plan.items.map((i) => [i.exercise.id, i.pe.sets]));
   const askRemove = (it: (typeof plan.items)[number]) => {
     const warn = removalWarnings(
       plannedWeekVolume(week),
@@ -119,7 +122,7 @@ export function DayDetailScreen() {
       week.profile.level,
     );
     const remove = () =>
-      removeFromDay(db, dayId, it.exercise.id).then(
+      removeFromDay(db, dayId, it.exercise.id, fitted).then(
         () => setAnnounce(`${it.exercise.name} removed`),
         (e: unknown) => {
           if (!(e instanceof LastExerciseError)) throw e;
@@ -156,7 +159,7 @@ export function DayDetailScreen() {
       backTo="/plan"
       backLabel="Back to plan"
       actions={
-        editing ? (
+        isEditing ? (
           <div className="bottom-actions__row">
             <button
               type="button"
@@ -236,10 +239,10 @@ export function DayDetailScreen() {
       }
     >
       {day.status === 'done' ? <p className="hint">Done. Nice work.</p> : null}
-      {plan.custom || !editing ? (
+      {plan.custom || !isEditing ? (
         <div className="chip-row">
           {plan.custom ? <span className="tag tag--accent">Your version</span> : null}
-          {!editing ? (
+          {!isEditing ? (
             <button
               type="button"
               className="btn-sm"
@@ -271,16 +274,16 @@ export function DayDetailScreen() {
       ) : null}
       {inProgressHere ? (
         <p id="edit-locked" className="hint">
-          Finish today's workout first.
+          Finish the {plan.day.name} workout in progress first.
         </p>
       ) : null}
-      {editing ? (
+      {isEditing ? (
         <p className="muted-note">Changes apply to every {plan.day.name} in your plan.</p>
       ) : null}
       <p className="visually-hidden" aria-live="polite">
         {announce}
       </p>
-      {editing ? (
+      {isEditing ? (
         <section className="list-card" aria-label="Exercises">
           {plan.items.map((it, i) => (
             <div key={it.pe.id} style={{ display: 'contents' }}>
@@ -298,7 +301,7 @@ export function DayDetailScreen() {
                     disabled={busy || i === 0}
                     onClick={() =>
                       void run(async () => {
-                        await moveInDay(db, dayId, it.exercise.id, -1);
+                        await moveInDay(db, dayId, it.exercise.id, -1, fitted);
                         setAnnounce(`${it.exercise.name} moved to ${i} of ${plan.items.length}`);
                       })
                     }
@@ -312,7 +315,7 @@ export function DayDetailScreen() {
                     disabled={busy || i === plan.items.length - 1}
                     onClick={() =>
                       void run(async () => {
-                        await moveInDay(db, dayId, it.exercise.id, 1);
+                        await moveInDay(db, dayId, it.exercise.id, 1, fitted);
                         setAnnounce(
                           `${it.exercise.name} moved to ${i + 2} of ${plan.items.length}`,
                         );
@@ -365,13 +368,13 @@ export function DayDetailScreen() {
           }}
         />
       ) : null}
-      {cardio && !editing ? (
+      {cardio && !isEditing ? (
         <p className="hint">
           Cardio: {cardio.modes.join(' or ')} for {cardio.minutes[0]}–{cardio.minutes[1]} min at an
           easy pace, then the core work above.
         </p>
       ) : null}
-      {sunday && day.status !== 'done' && !editing ? (
+      {sunday && day.status !== 'done' && !isEditing ? (
         <p className="hint">
           Gym closed or plans that day? Move this to Sunday {formatShortDate(sunday).slice(0, 5)}{' '}
           and the week stays complete.

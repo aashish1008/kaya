@@ -137,7 +137,27 @@ describe('Edit day', () => {
     await startSession(db, { name: 'Back + Biceps', programDayId: 'split_back_bi' });
     renderAt('/plan/day/2026-12-22');
     expect(await screen.findByRole('button', { name: 'Edit day' })).toBeDisabled();
-    expect(screen.getByText("Finish today's workout first.")).toBeInTheDocument();
+    expect(screen.getByText(/Finish the .* workout in progress first\./)).toBeInTheDocument();
+  });
+
+  it('editing is locked on every date of a day whose workout is in progress', async () => {
+    // A Full Body A workout is open (today); Mon 14/12 is also Full Body A.
+    await startSession(db, { name: 'Full Body A', programDayId: 'fb_a' });
+    renderAt(`${FB_A}?edit=1`);
+    expect(
+      await screen.findByText(/Finish the .* workout in progress first\./),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit day' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /^Remove / })).toBeNull();
+  });
+
+  it('the add screen is locked while that day is in progress', async () => {
+    await startSession(db, { name: 'Full Body A', programDayId: 'fb_a' });
+    renderAt(`${FB_A}/add`);
+    expect(
+      await screen.findByText(/Finish the .* workout in progress first\./),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Add / })).toBeNull();
   });
 });
 

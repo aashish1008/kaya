@@ -6,6 +6,7 @@ import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
 import { addToDay } from '../../db/repos/plan';
+import { findInProgress } from '../../db/repos/training';
 import type { Exercise } from '../../db/schema';
 import { isLocalDate, type LocalDate } from '../../domain/localDate';
 import { volumeBand, type Muscle } from '../../domain/volume';
@@ -40,7 +41,14 @@ export function AddExerciseScreen() {
     const all = (await db.exercise.toArray()).filter(
       (e) => !inDay.has(e.id) && usableWith(e, week.profile.equipment),
     );
-    return { week, plan, all, volume: plannedWeekVolume(week) };
+    const open = await findInProgress(db);
+    return {
+      week,
+      plan,
+      all,
+      volume: plannedWeekVolume(week),
+      locked: open?.session.program_day_id === plan.day.id,
+    };
   }, [db, date, t]);
 
   if (data === undefined) return null;
@@ -51,7 +59,15 @@ export function AddExerciseScreen() {
       </SubScreen>
     );
   }
-  const { week, plan, all, volume } = data;
+  const { week, plan, all, volume, locked } = data;
+  if (locked) {
+    return (
+      <SubScreen title="Add exercise" backTo={back}>
+        <p className="hint">Finish the {plan.day.name} workout in progress first.</p>
+      </SubScreen>
+    );
+  }
+  const fitted = Object.fromEntries(plan.items.map((i) => [i.exercise.id, i.pe.sets]));
   const level = week.profile.level;
   const short = (m: Muscle) => {
     const band = volumeBand(level, m);
@@ -70,7 +86,7 @@ export function AddExerciseScreen() {
   const add = async (ex: Exercise) => {
     setBusy(true);
     try {
-      await addToDay(db, plan.day.id, ex, level);
+      await addToDay(db, plan.day.id, ex, level, fitted);
       navigate(-1);
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'add_exercise' });
