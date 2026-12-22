@@ -7,7 +7,8 @@ import { useDb } from '../../db/DbContext';
 import { measurements, photos, weights } from '../../db/repos/body';
 import type { Photo } from '../../db/schema';
 import { daysBetween, isLocalDate, type LocalDate } from '../../domain/localDate';
-import { usePhotoUrl } from './photoUrl';
+import { trendOn, trendSeries } from '../../domain/trend';
+import { PhotoImg } from './photoUrl';
 import { dateOnly } from './progressText';
 import '../../components/screen.css';
 import './progress.css';
@@ -15,10 +16,13 @@ import './progress.css';
 const signed = (n: number) =>
   `${n < 0 ? '−' : n > 0 ? '+' : '±'}${Math.abs(Math.round(n * 10) / 10).toFixed(1)}`;
 
-function Side({ photo, date }: { photo: Photo | undefined; date: LocalDate }) {
-  const url = usePhotoUrl(photo?.bytes);
-  return url ? (
-    <img className="compare-img" src={url} alt={`Photo of ${dateOnly(date)}`} />
+function Side({ photo, date, pose }: { photo: Photo | undefined; date: LocalDate; pose: string }) {
+  return photo?.bytes ? (
+    <PhotoImg
+      className="compare-img"
+      bytes={photo.bytes}
+      alt={`${pose} photo, ${dateOnly(date)}`}
+    />
   ) : (
     <span className="compare-img compare-img--empty">No photo for this pose</span>
   );
@@ -44,14 +48,19 @@ export function CompareScreen() {
     );
   }
   const { list, w, m } = data;
-  // Closest reading on or before each date.
-  const weightOn = (d: LocalDate) => [...w].reverse().find((x) => x.date <= d)?.weight_kg ?? null;
+  // Trend weight on each date (one morning reading can swing ±1 kg); waist: closest on or before.
+  const series = trendSeries(
+    w.map((x) => ({ date: x.date, weightKg: x.weight_kg })),
+    b,
+  );
+  const weightOn = (d: LocalDate) =>
+    trendOn(series, d) ?? [...series].reverse().find((p) => p.date <= d)?.trendKg ?? null;
   const waistOn = (d: LocalDate) =>
     [...m].reverse().find((x) => x.date <= d && x.waist_navel_cm != null)?.waist_navel_cm ?? null;
   const facts = (d: LocalDate) =>
     [
       weightOn(d) != null ? `${weightOn(d)?.toFixed(1)} kg` : null,
-      waistOn(d) != null ? `waist ${waistOn(d)?.toFixed(1)}` : null,
+      waistOn(d) != null ? `waist ${waistOn(d)?.toFixed(1)} cm` : null,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -81,7 +90,11 @@ export function CompareScreen() {
       <div className="compare">
         {[a, b].map((d) => (
           <figure key={d} className="compare__side">
-            <Side date={d} photo={list.find((p) => p.date === d && p.pose === pose)} />
+            <Side
+              date={d}
+              pose={pose === 'front' ? 'Front' : pose === 'side' ? 'Side' : 'Back'}
+              photo={list.find((p) => p.date === d && p.pose === pose)}
+            />
             <figcaption>
               <span className="compare__date">{dateOnly(d)}</span>
               <span className="compare__facts">{facts(d)}</span>

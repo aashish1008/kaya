@@ -14,6 +14,8 @@ type Props = {
   /** Extra content between the message and the buttons (e.g. a name field). */
   children?: ReactNode;
   confirmDisabled?: boolean;
+  /** For sheets whose choices save on their own (one button: the confirm label). */
+  hideCancel?: boolean;
 };
 
 /** A small modal bottom sheet asking to confirm one action (Cancel / confirm). */
@@ -26,6 +28,7 @@ export function ConfirmSheet({
   onCancel,
   children,
   confirmDisabled = false,
+  hideCancel = false,
 }: Props) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -61,9 +64,11 @@ export function ConfirmSheet({
         </p>
         {children}
         <div className="bottom-actions__row">
-          <button type="button" className="btn-lg btn-lg--secondary" onClick={onCancel}>
-            Cancel
-          </button>
+          {hideCancel ? null : (
+            <button type="button" className="btn-lg btn-lg--secondary" onClick={onCancel}>
+              Cancel
+            </button>
+          )}
           <button
             type="button"
             className={`btn-lg ${destructive ? 'btn-lg--secondary btn-lg--danger' : 'btn-lg--primary'}`}

@@ -25,6 +25,7 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
   const db = useDb();
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const show = useToastStore((s) => s.show);
   const t = today();
   const data = useLiveQuery(async () => {
@@ -118,6 +119,7 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
           </button>
           <span className="weigh__qty">
             <input
+              ref={input}
               aria-label={`Weight, ${unit}`}
               inputMode="decimal"
               type="text"
@@ -130,7 +132,7 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               className="weigh__unit"
-              aria-label={`Switch to ${unit === 'kg' ? 'pounds' : 'kilograms'}`}
+              aria-label={`${unit}, switch to ${unit === 'kg' ? 'pounds' : 'kilograms'}`}
               onClick={() => {
                 const next: WeightUnit = unit === 'kg' ? 'lb' : 'kg';
                 if (kg != null) setText(fromKg(kg, next).toFixed(1));
@@ -195,7 +197,11 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
               <button
                 type="button"
                 className="btn-lg btn-lg--secondary"
-                onClick={() => setAsking(null)}
+                onClick={() => {
+                  setAsking(null);
+                  input.current?.focus();
+                  input.current?.select();
+                }}
               >
                 Fix it
               </button>

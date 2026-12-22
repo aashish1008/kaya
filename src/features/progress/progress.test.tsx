@@ -178,6 +178,50 @@ describe('Add measurement', () => {
   });
 });
 
+describe('Review fixes', () => {
+  it('inches are for typing only: the average shows in cm and switching converts typed values', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Thigh, 1st reading'), '57');
+    await u.click(screen.getByRole('radio', { name: 'inches' }));
+    expect(screen.getByLabelText('Thigh, 1st reading')).toHaveValue('22.4');
+    await u.type(screen.getByLabelText('Waist, 1st reading'), '36');
+    await u.type(screen.getByLabelText('Waist, 2nd reading'), '36');
+    expect(screen.getByRole('row', { name: /Waist/ })).toHaveTextContent('91.4 cm');
+    expect(screen.getByText(/saved in cm/)).toBeInTheDocument();
+  });
+
+  it('the photo picker lets you choose camera or library (no forced camera)', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/photos');
+    await u.click(await screen.findByRole('button', { name: 'Take photos' }));
+    const inputs = document.querySelectorAll('input[type="file"]');
+    expect(inputs).toHaveLength(3);
+    inputs.forEach((i) => expect(i).not.toHaveAttribute('capture'));
+  });
+
+  it('a waist that went down shows as a good change in the grid', async () => {
+    await saveMeasurementQuick();
+    renderAt('/progress');
+    const grid = await screen.findByRole('region', { name: 'Measurements' });
+    expect(within(grid).getByText('▼ 1.0 cm')).toHaveClass('tone-good');
+  });
+});
+
+async function saveMeasurementQuick() {
+  const { saveMeasurement } = await import('../../db/repos/body');
+  await saveMeasurement(db, {
+    date: localDate('2026-12-20'),
+    waist_navel_cm: 91,
+    neck_cm: 38,
+    chest_cm: null,
+    arm_cm: null,
+    thigh_cm: null,
+    hips_cm: null,
+    notes: '',
+  });
+}
+
 describe('Photos', () => {
   it('lists sets by date and compares two of them', async () => {
     const bytes = new ArrayBuffer(8);
@@ -205,6 +249,7 @@ describe('Photos', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/progress/compare'));
     expect(await screen.findByText('14/12/2026')).toBeInTheDocument();
     expect(screen.getByText('20/12/2026')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Change' })).toHaveTextContent(/Weight\s*−1\.6\s*kg/);
+    // Trend weight, not a single scale reading: 80.0 → 79.84 after one 78.4 kg weigh-in.
+    expect(screen.getByRole('region', { name: 'Change' })).toHaveTextContent(/Weight\s*−0\.2\s*kg/);
   });
 });

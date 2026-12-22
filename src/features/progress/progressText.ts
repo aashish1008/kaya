@@ -45,3 +45,8 @@ export function changeText(change: number, unit: string): string {
 
 /** "14/12/2026" (DD/MM/YYYY without the weekday). */
 export const dateOnly = (d: LocalDate) => formatDisplayDate(d).replace(/^\S+ /, '');
+
+/** Arm and chest going up is good (muscle); everything else going down is good. Never red. */
+export function isGoodChange(key: string, change: number): boolean {
+  return key === 'arm_cm' || key === 'chest_cm' ? change > 0 : change < 0;
+}

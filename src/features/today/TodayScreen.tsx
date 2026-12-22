@@ -13,12 +13,7 @@ export function TodayScreen() {
     <>
       <ScreenHeader title="Today" eyebrow={formatDisplayDate(today())} />
       <TodayWorkoutCard />
-      <button
-        type="button"
-        className="btn-lg btn-lg--secondary today-weigh"
-        aria-label="Weigh in"
-        onClick={() => setWeighing(true)}
-      >
+      <button type="button" className="btn-lg btn-lg--secondary" onClick={() => setWeighing(true)}>
         <Plus size={18} aria-hidden="true" /> Weigh in
       </button>
       {weighing ? <WeighInSheet onClose={() => setWeighing(false)} /> : null}

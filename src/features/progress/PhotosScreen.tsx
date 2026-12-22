@@ -13,7 +13,7 @@ import { formatDisplayDate, type LocalDate } from '../../domain/localDate';
 import { today } from '../../lib/clock';
 import { compressPhoto } from '../../lib/image';
 import { useToastStore } from '../../stores/toastStore';
-import { usePhotoUrl } from './photoUrl';
+import { PhotoImg } from './photoUrl';
 import '../../components/screen.css';
 import './progress.css';
 
@@ -21,11 +21,10 @@ const POSES = ['front', 'side', 'back'] as const;
 const POSE_LABEL = { front: 'Front', side: 'Side', back: 'Back' } as const;
 
 function Slot({ photo, pose }: { photo: Photo | undefined; pose: Photo['pose'] }) {
-  const url = usePhotoUrl(photo?.bytes);
   return (
     <span className="photo-slot">
-      {url ? (
-        <img src={url} alt={`${POSE_LABEL[pose]} photo`} />
+      {photo?.bytes ? (
+        <PhotoImg bytes={photo.bytes} alt={`${POSE_LABEL[pose]} photo`} />
       ) : (
         <User size={26} aria-hidden="true" className="photo-slot__icon" />
       )}
@@ -124,7 +123,7 @@ export function PhotosScreen() {
                   onClick={() => toggle(d)}
                 >
                   <span>{label}</span>
-                  <span className="photo-set__state">
+                  <span className="photo-set__state" aria-hidden="true">
                     {on ? (
                       <>
                         <Check size={14} aria-hidden="true" /> Selected
@@ -169,20 +168,26 @@ export function PhotosScreen() {
           confirmLabel="Done"
           onConfirm={() => setTaking(false)}
           onCancel={() => setTaking(false)}
+          hideCancel
         >
           <div className="photo-take">
             {POSES.map((pose) => {
               const have = list.some((p) => p.date === t && p.pose === pose);
               return (
                 <label key={pose} className="chip photo-take__pose">
-                  {have ? `Retake ${POSE_LABEL[pose].toLowerCase()}` : POSE_LABEL[pose]}
+                  {have
+                    ? `Retake ${POSE_LABEL[pose].toLowerCase()} photo`
+                    : `${POSE_LABEL[pose]} photo`}
                   <input
                     type="file"
                     accept="image/*"
-                    capture="environment"
                     className="visually-hidden"
                     disabled={busy}
-                    onChange={(e) => void take(pose, e.target.files?.[0])}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = ''; // picking the same file again still counts
+                      void take(pose, file);
+                    }}
                   />
                 </label>
               );

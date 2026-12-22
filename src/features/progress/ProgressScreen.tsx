@@ -8,7 +8,6 @@ import { useDb } from '../../db/DbContext';
 import { measurements, photos, weights } from '../../db/repos/body';
 import { activeGoals, currentSchedule, getProfile } from '../../db/repos/profile';
 import { liftHistory } from '../../db/repos/training';
-import type { Measurement } from '../../db/schema';
 import {
   bestE1rmByDate,
   bodyFatSeries,
@@ -22,7 +21,7 @@ import { type LocalDate } from '../../domain/localDate';
 import { trendSeries } from '../../domain/trend';
 import { today } from '../../lib/clock';
 import { WeighInSheet } from './WeighInSheet';
-import { changeText, dateOnly, SITES } from './progressText';
+import { changeText, dateOnly, isGoodChange, SITES } from './progressText';
 import '../../components/screen.css';
 import './progress.css';
 
@@ -101,7 +100,8 @@ export function ProgressScreen() {
   let goalValue: number | null = null;
   let unit = 'kg';
   let name = 'Weight trend';
-  const decimals = 1;
+  // Body fat is an estimate ± 3–4 %: a decimal would suggest precision it doesn't have.
+  const decimals = metric === 'bodyfat' ? 0 : 1;
   if (metric === 'weight') {
     const series = trendSeries(
       w.map((r) => ({ date: r.date, weightKg: r.weight_kg })),
@@ -166,6 +166,21 @@ export function ProgressScreen() {
               onClick={() => setMetric(x.value)}
             >
               {x.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="chip-row" role="radiogroup" aria-label="Range">
+          {RANGES.map((r) => (
+            <button
+              key={r.value}
+              type="button"
+              role="radio"
+              className="chip"
+              aria-checked={range === r.value}
+              onClick={() => setRange(r.value)}
+            >
+              {r.label}
             </button>
           ))}
         </div>
@@ -238,29 +253,16 @@ export function ProgressScreen() {
           ) : null}
         </section>
 
-        <div className="chip-row" role="radiogroup" aria-label="Range">
-          {RANGES.map((r) => (
-            <button
-              key={r.value}
-              type="button"
-              role="radio"
-              className="chip"
-              aria-checked={range === r.value}
-              onClick={() => setRange(r.value)}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-
         <section className="progress-grid" aria-label="Measurements">
           {SITES.filter((s) => s.key !== 'hips_cm' || m.some((r) => r.hips_cm != null)).map((s) => {
-            const c = measurementChange<keyof Measurement & string>(m as never, s.key);
+            const c = measurementChange(m, s.key);
             return (
               <div key={s.key} className="stat-tile">
                 <span className="stat-tile__label">{s.short}</span>
                 <span className="stat-tile__value">{c ? `${c.latest.toFixed(1)} cm` : '—'}</span>
-                <span className="progress-grid__change">
+                <span
+                  className={`progress-grid__change${c && isGoodChange(s.key, c.change) ? ' tone-good' : ''}`}
+                >
                   {c ? changeText(c.change, 'cm') : 'Not yet'}
                 </span>
               </div>
@@ -269,8 +271,12 @@ export function ProgressScreen() {
           {topLift && topLiftSeries.length ? (
             <div className="stat-tile">
               <span className="stat-tile__label">{topLift.name} 1RM</span>
-              <span className="stat-tile__value">≈ {topLiftSeries.at(-1)?.e1rm.toFixed(1)} kg</span>
-              <span className="progress-grid__change">
+              <span className="stat-tile__value">
+                ≈ {Math.round(topLiftSeries.at(-1)?.e1rm ?? 0)} kg
+              </span>
+              <span
+                className={`progress-grid__change${(topLiftSeries.at(-1)?.e1rm ?? 0) > (topLiftSeries[0]?.e1rm ?? 0) ? ' tone-good' : ''}`}
+              >
                 {changeText(
                   (topLiftSeries.at(-1)?.e1rm ?? 0) - (topLiftSeries[0]?.e1rm ?? 0),
                   'kg',

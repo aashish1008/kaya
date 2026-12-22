@@ -76,13 +76,12 @@ export function AddMeasurementScreen() {
     }
   };
 
-  const show1 = (v: number) => fromCm(v, unit).toFixed(1);
   return (
     <SubScreen
       historyBack
       backTo="/progress"
       title="Measurements"
-      eyebrow={`${formatDisplayDate(t)} · in ${unit === 'cm' ? 'cm' : 'inches'}`}
+      eyebrow={`${formatDisplayDate(t)} · saved in cm`}
       actions={
         <button
           type="button"
@@ -102,9 +101,19 @@ export function AddMeasurementScreen() {
             role="radio"
             className="chip"
             aria-checked={unit === u}
-            onClick={() =>
-              void setUnits(db, { ...(units ?? { length: 'cm', weight: 'kg' }), length: u })
-            }
+            onClick={() => {
+              if (u === unit) return;
+              // Convert what's already typed, so a switch never changes a measurement.
+              setText((x) =>
+                Object.fromEntries(
+                  Object.entries(x).map(([k, v]) => {
+                    const n = parseNumber(v);
+                    return [k, n == null ? v : fromCm(toCm(n, unit), u).toFixed(1)];
+                  }),
+                ),
+              );
+              void setUnits(db, { ...(units ?? { length: 'cm', weight: 'kg' }), length: u });
+            }}
           >
             {u === 'cm' ? 'cm' : 'inches'}
           </button>
@@ -121,8 +130,11 @@ export function AddMeasurementScreen() {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key} title={r.how}>
-              <th scope="row">{r.label}</th>
+            <tr key={r.key}>
+              <th scope="row">
+                {r.label}
+                <span className="measure-how">{r.how}</span>
+              </th>
               {[1, 2].map((n) => (
                 <td key={n}>
                   <input
@@ -130,12 +142,16 @@ export function AddMeasurementScreen() {
                     aria-label={`${r.short}, ${n === 1 ? '1st' : '2nd'} reading`}
                     inputMode="decimal"
                     type="text"
+                    aria-invalid={r.bad || undefined}
+                    aria-describedby={r.bad || r.avg?.remeasure ? `${r.key}-err` : undefined}
                     value={text[`${r.key}:${n}`] ?? ''}
                     onChange={(e) => setText((x) => ({ ...x, [`${r.key}:${n}`]: e.target.value }))}
                   />
                 </td>
               ))}
-              <td className="measure-avg">{r.avg ? show1(r.avg.value) : ''}</td>
+              <td className="measure-avg">
+                {r.avg ? `${r.avg.value.toFixed(1)}${unit === 'in' ? ' cm' : ''}` : ''}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -143,7 +159,7 @@ export function AddMeasurementScreen() {
       {rows
         .filter((r) => r.avg?.remeasure)
         .map((r) => (
-          <p key={r.key} className="field__error" role="alert">
+          <p key={r.key} id={`${r.key}-err`} className="field__error" role="alert">
             {r.short}: the two readings are more than {REMEASURE_GAP_CM} cm apart. Measure once more
             and keep the two closest.
           </p>
@@ -151,8 +167,8 @@ export function AddMeasurementScreen() {
       {rows
         .filter((r) => r.bad)
         .map((r) => (
-          <p key={r.key} className="field__error" role="alert">
-            {r.short} should be between {show1(r.lo)} and {show1(r.hi)} {unit}.
+          <p key={r.key} id={`${r.key}-err`} className="field__error" role="alert">
+            {r.short} should be between {r.lo} and {r.hi} cm.
           </p>
         ))}
       <p className="hint">

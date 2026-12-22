@@ -5,9 +5,14 @@ import { useDb } from '../../db/DbContext';
 import { measurements, weights } from '../../db/repos/body';
 import { getProfile } from '../../db/repos/profile';
 import { bodyFatSeries } from '../../domain/body';
-import { isWaistAlert, isWaistToHeightHealthy, waistToHeight } from '../../domain/bodyfat';
-import { NAVY_ERROR_LABEL } from '../../domain/constants';
-import { changeText, dateOnly, SITES } from './progressText';
+import {
+  BODY_FAT_LABEL,
+  isWaistAlert,
+  isWaistToHeightHealthy,
+  waistToHeight,
+} from '../../domain/bodyfat';
+import { WAIST_ALERT_CM, WHTR_TARGET } from '../../domain/constants';
+import { changeText, dateOnly, isGoodChange, SITES } from './progressText';
 import '../../components/screen.css';
 import './progress.css';
 
@@ -69,7 +74,7 @@ export function MeasurementSavedScreen() {
             <span className="stat-tile__label">{x.short}</span>
             <span className="stat-tile__value">{x.value.toFixed(1)}</span>
             <span
-              className={`progress-grid__change${x.key === 'arm_cm' || x.key === 'chest_cm' ? (x.change > 0 ? ' tone-good' : '') : x.change < 0 ? ' tone-good' : ''}`}
+              className={`progress-grid__change${isGoodChange(x.key, x.change) ? ' tone-good' : ''}`}
             >
               {changeText(x.change, 'cm')}
             </span>
@@ -83,12 +88,12 @@ export function MeasurementSavedScreen() {
             <span className="list-row__main">
               <span className="list-row__title">US Navy tape formula</span>
               <span className="list-row__sub">
-                Waist {m.waist_navel_cm} · neck {m.neck_cm} · height {height}
+                Waist {m.waist_navel_cm} · neck {m.neck_cm} · height {height} cm
               </span>
             </span>
             <span className="list-row__value tone-accent">≈ {Math.round(bf.pct)} %</span>
           </div>
-          <p className="muted-note">{NAVY_ERROR_LABEL}. Use the trend, not the number.</p>
+          <p className="muted-note">{BODY_FAT_LABEL}. Use the trend, not the number.</p>
         </section>
       ) : null}
       {whtr != null && m.waist_navel_cm != null ? (
@@ -97,7 +102,7 @@ export function MeasurementSavedScreen() {
           <div className="list-row">
             <span className="list-row__main">
               <span className="list-row__title">Waist-to-height</span>
-              <span className="list-row__sub">Aim under 0.50</span>
+              <span className="list-row__sub">Aim under {WHTR_TARGET.toFixed(2)}</span>
             </span>
             <span
               className={`list-row__value ${isWaistToHeightHealthy(whtr) ? 'tone-good' : 'tone-warn'}`}
@@ -108,7 +113,7 @@ export function MeasurementSavedScreen() {
           <div className="list-row">
             <span className="list-row__main">
               <span className="list-row__title">Waist</span>
-              <span className="list-row__sub">Aim under 90 cm</span>
+              <span className="list-row__sub">Aim under {WAIST_ALERT_CM} cm</span>
             </span>
             <span
               className={`list-row__value ${isWaistAlert(m.waist_navel_cm) ? 'tone-warn' : 'tone-good'}`}
