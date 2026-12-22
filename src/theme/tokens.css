@@ -51,7 +51,8 @@
   --touch-min: 44px;
 
   /* layout */
-  --tab-bar-height: 64px;
+  /* Native-like tab content; the phone's home-indicator inset is added below it (≈ 84 pt on Face ID iPhones, 50 on SE). */
+  --tab-bar-height: 50px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
