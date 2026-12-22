@@ -12,6 +12,11 @@ import { WorkoutScreen } from '../features/workout/WorkoutScreen';
 import { SummaryScreen } from '../features/workout/SummaryScreen';
 import { NextReadyScreen } from '../features/workout/NextReadyScreen';
 import { FoodScreen } from '../features/food/FoodScreen';
+import { AddFoodScreen } from '../features/food/AddFoodScreen';
+import { PortionScreen } from '../features/food/PortionScreen';
+import { SavedMealsScreen } from '../features/food/SavedMealsScreen';
+import { CustomFoodScreen } from '../features/food/CustomFoodScreen';
+import { QuickAddScreen } from '../features/food/QuickAddScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { MeScreen } from '../features/me/MeScreen';
 import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
@@ -29,6 +34,10 @@ export const routes: RouteObject[] = [
       { path: 'workout', element: <WorkoutScreen /> },
       { path: 'workout/summary', element: <SummaryScreen /> },
       { path: 'workout/next/:sessionId', element: <NextReadyScreen /> },
+      { path: 'food/add', element: <AddFoodScreen /> },
+      { path: 'food/portion/:id', element: <PortionScreen /> },
+      { path: 'food/custom', element: <CustomFoodScreen /> },
+      { path: 'food/quick', element: <QuickAddScreen /> },
     ],
   },
   {
@@ -38,6 +47,7 @@ export const routes: RouteObject[] = [
       { path: 'plan', element: <PlanScreen /> },
       { path: 'plan/workouts', element: <ProgramScreen /> },
       { path: 'food', element: <FoodScreen /> },
+      { path: 'food/meals', element: <SavedMealsScreen /> },
       { path: 'progress', element: <ProgressScreen /> },
       { path: 'me', element: <MeScreen /> },
       { path: '*', element: <Navigate to="/" replace /> },
