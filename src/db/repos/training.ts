@@ -25,6 +25,7 @@ export async function startSession(
     name: input.name,
     notes: '',
     is_deload: input.isDeload ? 1 : 0,
+    feel: null,
     bodyweight_kg: input.bodyweightKg ?? null,
   });
 }
@@ -90,20 +91,26 @@ export async function findInProgress(db: KayaDB, now = nowMs()): Promise<InProgr
 export async function finishSession(
   db: KayaDB,
   sessionId: string,
-  input: { notes?: string; states: Omit<ExerciseStateRow, 'updated_at'>[] },
+  input: {
+    notes?: string;
+    feel?: WorkoutSession['feel'];
+    states: Omit<ExerciseStateRow, 'updated_at'>[];
+  },
 ): Promise<WorkoutSession> {
   const now = nowMs();
   const states = input.states.map((s) => validate('exercise_state', { ...s, updated_at: now }));
-  return db.transaction('rw', db.workout_session, db.exercise_state, async () => {
+  return db.transaction('rw', db.workout_session, db.exercise_state, db.meta, async () => {
     const session = await db.workout_session.get(sessionId);
     if (!session) throw new Error(`No workout ${sessionId}`);
     const done = validate('workout_session', {
       ...session,
       ended_at: Math.max(now, session.started_at),
       notes: input.notes ?? session.notes,
+      feel: input.feel ?? session.feel,
     });
     await db.workout_session.put(done);
     if (states.length) await db.exercise_state.bulkPut(states);
+    await db.meta.delete('rest_timer');
     return done;
   });
 }

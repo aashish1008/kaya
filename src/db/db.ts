@@ -26,6 +26,9 @@ import type {
   WeeklyCheckin,
   WeightLog,
   WorkoutSession,
+  ScheduleOverride,
+  ProgramExerciseOverride,
+  ExerciseSetting,
 } from './schema';
 
 export type Stores = Partial<Record<TableName, string | null>>;
@@ -39,7 +42,7 @@ export type SchemaVersion = {
 };
 
 /** Primary keys and indexes (docs/DATA_MODEL.md "Indexes (Dexie)"). */
-const STORES_V1: Required<Stores> = {
+const STORES_V1: Stores = {
   profile: 'id',
   targets: 'id, effective_from',
   goal: 'id, kind, archived',
@@ -70,7 +73,26 @@ const STORES_V1: Required<Stores> = {
  * Schema history. To change the schema, append a version (never edit an old one):
  * `{ version: 2, stores: { food: 'id, name, is_favourite, category' }, migrate: async (tx) => … }`.
  */
-export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [{ version: 1, stores: STORES_V1 }];
+export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [
+  { version: 1, stores: STORES_V1 },
+  {
+    // Phase 4: moved/skipped sessions, permanent swaps, lightest setting per exercise, session feel.
+    version: 2,
+    stores: {
+      schedule_override: 'id, date, to_date',
+      program_exercise_override: 'program_exercise_id',
+      exercise_setting: 'exercise_id',
+    },
+    migrate: async (tx) => {
+      await tx
+        .table('workout_session')
+        .toCollection()
+        .modify((s: { feel?: unknown }) => {
+          if (s.feel === undefined) s.feel = null;
+        });
+    },
+  },
+];
 
 export const SCHEMA_VERSION = SCHEMA_VERSIONS[SCHEMA_VERSIONS.length - 1]?.version ?? 1;
 
@@ -103,6 +125,9 @@ export class KayaDB extends Dexie {
   meta!: Table<Meta, string>;
   diagnostics!: Table<Diagnostic, string>;
   backup_snapshots!: Table<BackupSnapshot, string>;
+  schedule_override!: Table<ScheduleOverride, string>;
+  program_exercise_override!: Table<ProgramExerciseOverride, string>;
+  exercise_setting!: Table<ExerciseSetting, string>;
 
   constructor(name = 'kaya', versions: readonly SchemaVersion[] = SCHEMA_VERSIONS) {
     super(name);

@@ -3,7 +3,13 @@ import { newId, type KayaDB } from '../db';
 import type { Diagnostic } from '../schema';
 
 export type MetaKey =
-  'seed_version' | 'last_backup_at' | 'storage_persisted' | 'last_purge_at' | 'onboarding_draft';
+  | 'seed_version'
+  | 'last_backup_at'
+  | 'storage_persisted'
+  | 'last_purge_at'
+  | 'onboarding_draft'
+  | 'units'
+  | 'rest_timer';
 
 export async function getMeta<T = unknown>(db: KayaDB, key: MetaKey): Promise<T | undefined> {
   return (await db.meta.get(key))?.value as T | undefined;
