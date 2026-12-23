@@ -31,7 +31,7 @@ export function TodayFood({
   return (
     <section className="today-food" aria-label="Food today">
       <Link to="/food" className="today-food__ring" aria-label={`Food: ${label}`}>
-        <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={label}>
+        <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
           <circle cx="56" cy="56" r={R} fill="none" stroke="var(--track)" strokeWidth="10" />
           <circle
             cx="56"

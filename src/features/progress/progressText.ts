@@ -36,13 +36,6 @@ export const SITES: {
   { key: 'hips_cm', label: 'Hips (optional)', short: 'Hips', how: 'Widest point of the buttocks' },
 ];
 
-/** "▼ 2.5 cm", "▲ 0.5 kg", "± 0" (triangles, never red). */
-export function changeText(change: number, unit: string): string {
-  const v = Math.round(change * 10) / 10;
-  if (v === 0) return '± 0';
-  return `${v < 0 ? '▼' : '▲'} ${Math.abs(v).toFixed(1)} ${unit}`;
-}
-
 /** "14/12/2026" (DD/MM/YYYY without the weekday). */
 export const dateOnly = (d: LocalDate) => formatDisplayDate(d).replace(/^\S+ /, '');
 

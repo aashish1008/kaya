@@ -52,10 +52,23 @@ describe('Today', () => {
     await food('2026-12-21', 1240, 92);
     renderAt();
     expect(await screen.findByText('Mon 21/12/2026 · Week 2 · Split')).toBeInTheDocument();
-    const ring = await screen.findByRole('img', { name: '1,240 of 2,000 kcal eaten, 760 left' });
+    const ring = await screen.findByRole('link', {
+      name: 'Food: 1,240 of 2,000 kcal eaten, 760 left',
+    });
     expect(
       within(ring.closest('section') as HTMLElement).getByText('92/150 g'),
     ).toBeInTheDocument();
+  });
+
+  it('before the program starts, says when week 1 begins instead of "rest day"', async () => {
+    at('2026-12-12T08:00');
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Week 1 starts Monday' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Program starts Mon 14/12/2026')).toBeInTheDocument();
+    expect(screen.getByText('Sat 12/12/2026')).toBeInTheDocument(); // no "Week 1" yet
+    expect(screen.queryByText('Rest and recover')).toBeNull();
   });
 
   it('shows the trend weight and its change this week', async () => {

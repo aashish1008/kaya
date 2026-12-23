@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChoiceChips } from '../../components/ChoiceChips';
@@ -6,7 +7,8 @@ import { ListRow, SubScreen } from '../../components/SubScreen';
 import { importAll, parseImport, type ParsedImport } from '../../db/backup/exportImport';
 import { importPhotosZip } from '../../db/backup/photos';
 import { useDb } from '../../db/DbContext';
-import { getMeta, logDiagnostic } from '../../db/repos/meta';
+import { diagnosticsFile } from '../../db/backup/diagnostics';
+import { getMeta, listDiagnostics, logDiagnostic } from '../../db/repos/meta';
 import {
   getSessionMinutes,
   getUnits,
@@ -20,8 +22,8 @@ import { formatDisplayDate, WEEKDAY_KEYS } from '../../domain/localDate';
 import { METRIC, type LengthUnit, type WeightUnit } from '../../domain/units';
 import { BACKUP_STALE_DAYS, backupLabel, daysSinceBackup } from '../../lib/backupStatus';
 import type { WeekPattern } from '../../lib/calendar';
-import { localDateOf, nowMs, timeZone, today } from '../../lib/clock';
-import { readPickedFile } from '../../lib/share';
+import { localDateOf, nowMs, timeZone } from '../../lib/clock';
+import { readPickedFile, shareFiles } from '../../lib/share';
 import { usePwaStore } from '../../stores/pwaStore';
 import { useToastStore } from '../../stores/toastStore';
 import { ResetApp } from './ResetApp';
@@ -53,7 +55,7 @@ function trainingDays(pattern: WeekPattern | null): string {
 /** Settings (Settings.dc.html): training, reminders, diet and data, storage, reset. */
 export function SettingsScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const show = useToastStore((s) => s.show);
   const storage = usePwaStore((s) => s.storagePersistence);
   const backup = useBackup('settings_backup');
@@ -68,11 +70,29 @@ export function SettingsScreen() {
       getSessionMinutes(db),
       getMeta<number>(db, 'last_backup_at'),
     ]);
+    const errors = (await listDiagnostics(db)).length;
     const program = schedule ? await db.program.get(schedule.program_id) : undefined;
-    return { profile, first, schedule, program, units, minutes, lastBackup };
+    return { profile, first, schedule, program, units, minutes, lastBackup, errors };
   }, [db, t]);
   if (!data) return null;
-  const { profile, first, schedule, program, units = METRIC, minutes = 60, lastBackup } = data;
+  const {
+    profile,
+    first,
+    schedule,
+    program,
+    units = METRIC,
+    minutes = 60,
+    lastBackup,
+    errors,
+  } = data;
+  const sendDiagnostics = async () => {
+    try {
+      await shareFiles([await diagnosticsFile(db)], 'Kaya diagnostics');
+    } catch (e) {
+      void logDiagnostic(db, e, { screen: 'diagnostics' });
+      show("Couldn't make the file. Try again.");
+    }
+  };
 
   const update = async (patch: Partial<Profile>) => {
     try {
@@ -245,6 +265,26 @@ export function SettingsScreen() {
         </p>
       </section>
 
+      <section className="list-card" aria-label="Diagnostics">
+        <span className="list-card__title">Diagnostics</span>
+        <p className="me-section__text">
+          {errors === 0
+            ? 'No errors logged on this phone.'
+            : `${errors} ${errors === 1 ? 'error' : 'errors'} logged on this phone`}
+        </p>
+        <p className="me-section__text">
+          Only error messages, the screen they happened on, and app and browser versions. Nothing is
+          sent unless you share the file.
+        </p>
+        <button
+          type="button"
+          className="btn-lg btn-lg--secondary"
+          onClick={() => void sendDiagnostics()}
+        >
+          Send diagnostics
+        </button>
+      </section>
+
       <section className="me-section" aria-labelledby="reset-heading">
         <h2 id="reset-heading" className="me-section__title">
           Start over
@@ -252,9 +292,7 @@ export function SettingsScreen() {
         <ResetApp />
       </section>
 
-      <p className="me-storage" aria-live="polite">
-        Storage: {STORAGE_LABEL[storage]}
-      </p>
+      <p className="me-storage">Storage: {STORAGE_LABEL[storage]}</p>
       <p className="me-section__text">
         General fitness information, not medical advice. Check with a doctor if you have a health
         condition.

@@ -258,7 +258,7 @@ export function ExerciseAnimation({ exerciseId, name }: Props) {
         <span id="ea-title" className="list-card__title">
           {motion.hold ? 'Position' : 'Movement'}
         </span>
-        {!still && !motion.hold ? (
+        {!still ? (
           <button
             type="button"
             className="ea__toggle"

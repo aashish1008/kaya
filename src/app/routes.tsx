@@ -1,5 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { AppLayout } from './AppLayout';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { ProfileGate } from './ProfileGate';
 import { TodayScreen } from '../features/today/TodayScreen';
 import { PlanScreen } from '../features/plan/PlanScreen';
@@ -30,7 +31,14 @@ import { NewTargetsScreen } from '../features/checkin/NewTargetsScreen';
 import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
 
 export const routes: RouteObject[] = [
-  { path: 'onboarding', element: <OnboardingFlow /> },
+  {
+    path: 'onboarding',
+    element: (
+      <ErrorBoundary area="setup">
+        <OnboardingFlow />
+      </ErrorBoundary>
+    ),
+  },
   {
     // Full-screen pages without the tab bar (app-flow.png).
     element: <ProfileGate />,

@@ -182,7 +182,11 @@ export function SummaryScreen() {
           ))}
         </div>
       </div>
-      {error ? <p className="field__error">{error}</p> : null}
+      {error ? (
+        <p className="field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </SubScreen>
   );
 }

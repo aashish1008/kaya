@@ -1,3 +1,4 @@
+import { ChangeText } from '../../components/ChangeText';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -14,7 +15,7 @@ import {
   waistToHeight,
 } from '../../domain/bodyfat';
 import { WAIST_ALERT_CM, WHTR_TARGET } from '../../domain/constants';
-import { changeText, dateOnly, isGoodChange, SITES } from './progressText';
+import { dateOnly, isGoodChange, SITES } from './progressText';
 import '../../components/screen.css';
 import './progress.css';
 
@@ -120,7 +121,7 @@ export function MeasurementSavedScreen() {
             <span
               className={`progress-grid__change${isGoodChange(x.key, x.change) ? ' tone-good' : ''}`}
             >
-              {changeText(x.change, 'cm')}
+              <ChangeText change={x.change} unit={'cm'} />
             </span>
           </div>
         ))}
