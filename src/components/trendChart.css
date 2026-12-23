@@ -1,0 +1,27 @@
+/* Progress.dc.html: lime trend line, faint daily dots, dashed blue goal line. */
+.trend-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 320 / 150;
+  overflow: visible;
+}
+.trend-chart__line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trend-chart__point {
+  fill: var(--accent);
+}
+.trend-chart__dot {
+  fill: var(--text-muted);
+  opacity: 0.7;
+}
+.trend-chart__goal {
+  stroke: var(--protein);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}

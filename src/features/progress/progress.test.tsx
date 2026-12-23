@@ -1,0 +1,317 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { routes } from '../../app/routes';
+import { DbProvider } from '../../db/DbContext';
+import { KayaDB } from '../../db/db';
+import { measurements, savePhoto, saveWeight, weights } from '../../db/repos/body';
+import { completeOnboarding } from '../../db/repos/onboarding';
+import { finishSession, saveSet, startSession } from '../../db/repos/training';
+import { seedDatabase } from '../../db/seed';
+import { localDate } from '../../domain/localDate';
+import { fixedClock, resetClock, setClock } from '../../lib/clock';
+
+let db: KayaDB;
+
+beforeAll(() => {
+  // jsdom has no object URLs for photo bytes.
+  URL.createObjectURL = vi.fn(() => 'blob:photo');
+  URL.revokeObjectURL = vi.fn();
+});
+
+beforeEach(async () => {
+  setClock(fixedClock('2026-12-14T07:10', 'Asia/Kolkata'));
+  db = new KayaDB(`progress-${crypto.randomUUID()}`);
+  await seedDatabase(db);
+  await completeOnboarding(db, {
+    today: localDate('2026-12-14'),
+    startDate: localDate('2026-12-14'),
+    programId: 'beginner_alt',
+    profile: {
+      name: 'Me',
+      birthDate: localDate('1996-06-01'),
+      heightCm: 175,
+      activityLevel: 2,
+      dietType: 'veg',
+      trainingDays: 6,
+      equipment: ['machines', 'dumbbells', 'cables', 'barbell'],
+      dbIncrementKg: 2.5,
+      bbUpperIncrementKg: 2.5,
+      bbLowerIncrementKg: 5,
+      machineIncrementKg: 5,
+    },
+    body: { weightKg: 80, waistCm: 92, neckCm: 38 },
+    targets: {
+      kcal: 2000,
+      proteinG: 150,
+      carbsG: 190,
+      fatG: 60,
+      fibreG: 30,
+      steps: 8000,
+      tdee: 2405,
+    },
+    goals: { targetWeightKg: 74, targetWaistCm: 87, strength: null },
+  });
+  setClock(fixedClock('2026-12-21T07:10', 'Asia/Kolkata'));
+});
+afterEach(async () => {
+  resetClock();
+  await db.delete();
+});
+
+const renderAt = (path: string) => {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <DbProvider db={db}>
+      <RouterProvider router={router} />
+    </DbProvider>,
+  );
+  return router;
+};
+
+describe('Progress tab', () => {
+  it('shows the weight trend, the change and the measurement grid', async () => {
+    await saveWeight(db, localDate('2026-12-21'), 79);
+    renderAt('/progress');
+    expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument();
+    expect(screen.getByText('Since 14/12/2026')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Weight' })).toHaveAttribute('aria-checked', 'true');
+    const chart = screen.getByRole('img', { name: /Weight trend/ });
+    expect(chart).toHaveAccessibleName(/goal 74 kg/);
+    expect(screen.getByRole('region', { name: 'Measurements' })).toHaveTextContent(
+      /Waist\s*92(\.0)? cm/,
+    );
+  });
+
+  it('body fat is always labelled as an estimate', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: 'Body fat' }));
+    expect(screen.getByText(/likely reads low for South Asians/)).toBeInTheDocument();
+  });
+
+  it('strength shows the most-logged lifts, or how to get them', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: 'Strength' }));
+    expect(screen.getByText(/Log a few workouts/)).toBeInTheDocument();
+  });
+
+  it('strength: a lift with history gets a chip and a chart', async () => {
+    const s = await startSession(db, { name: 'A', programDayId: null });
+    await saveSet(db, {
+      session_id: s.id,
+      exercise_id: 'bb_bench_press',
+      set_idx: 0,
+      is_warmup: 0,
+      weight_kg: 40,
+      reps: 10,
+      seconds: null,
+      rir: 2,
+      completed: 1,
+    });
+    await finishSession(db, s.id, { states: [] });
+    const u = userEvent.setup();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: 'Strength' }));
+    expect(await screen.findByRole('radio', { name: /Barbell bench press/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /estimated 1-rep max/i })).toBeInTheDocument();
+  });
+});
+
+describe('Weigh-in', () => {
+  it('opens from Progress, steps by 0.1 kg and saves today', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('button', { name: 'Weigh in' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Morning weigh-in' });
+    expect(within(sheet).getByLabelText('Weight, kg')).toHaveValue('80.0');
+    await u.click(within(sheet).getByRole('button', { name: 'Less' }));
+    await u.click(within(sheet).getByRole('button', { name: 'Save weight' }));
+    await waitFor(async () =>
+      expect((await weights(db)).find((w) => w.date === '2026-12-21')?.weight_kg).toBe(79.9),
+    );
+  });
+
+  it('asks before saving a weight more than 3 % from the trend', async () => {
+    const u = userEvent.setup();
+    renderAt('/');
+    await u.click(await screen.findByRole('button', { name: 'Weigh in' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Morning weigh-in' });
+    const input = within(sheet).getByLabelText('Weight, kg');
+    await u.clear(input);
+    await u.type(input, '85');
+    await u.click(within(sheet).getByRole('button', { name: 'Save weight' }));
+    expect(await within(sheet).findByText(/Is 85\.0 kg right\?/)).toBeInTheDocument();
+    expect((await weights(db)).some((w) => w.date === '2026-12-21')).toBe(false);
+    await u.click(within(sheet).getByRole('button', { name: 'Yes, save' }));
+    await waitFor(async () =>
+      expect((await weights(db)).find((w) => w.date === '2026-12-21')?.weight_kg).toBe(85),
+    );
+  });
+});
+
+describe('Add measurement', () => {
+  it('averages two readings per site and shows the result compared with the start', async () => {
+    const u = userEvent.setup();
+    const router = renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Waist, 1st reading'), '91.6');
+    await u.type(screen.getByLabelText('Waist, 2nd reading'), '91.4');
+    expect(screen.getByRole('row', { name: /Waist/ })).toHaveTextContent('91.5');
+    await u.type(screen.getByLabelText('Neck, 1st reading'), '38');
+    await u.type(screen.getByLabelText('Neck, 2nd reading'), '38');
+    await u.click(screen.getByRole('button', { name: 'Save measurements' }));
+    await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/progress\/saved\//));
+    expect(await screen.findByRole('heading', { name: 'Nice work' })).toBeInTheDocument();
+    expect(screen.getByText(/compared with your start, 14\/12\/2026/)).toBeInTheDocument();
+    expect(screen.getByText(/likely reads low for South Asians/)).toBeInTheDocument();
+    const latest = (await measurements(db)).at(-1);
+    expect(latest).toMatchObject({ waist_navel_cm: 91.5, neck_cm: 38, chest_cm: null });
+  });
+
+  it('asks to measure again when two readings are more than 2 cm apart', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Waist, 1st reading'), '90');
+    await u.type(screen.getByLabelText('Waist, 2nd reading'), '93');
+    expect(screen.getByText(/more than 2 cm apart/i)).toBeInTheDocument();
+  });
+});
+
+describe('Review fixes', () => {
+  it('inches are for typing only: the average shows in cm and switching converts typed values', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Thigh, 1st reading'), '57');
+    await u.click(screen.getByRole('radio', { name: 'inches' }));
+    expect(screen.getByLabelText('Thigh, 1st reading')).toHaveValue('22.4');
+    await u.type(screen.getByLabelText('Waist, 1st reading'), '36');
+    await u.type(screen.getByLabelText('Waist, 2nd reading'), '36');
+    expect(screen.getByRole('row', { name: /Waist/ })).toHaveTextContent('91.4 cm');
+    expect(screen.getByText(/saved in cm/)).toBeInTheDocument();
+  });
+
+  it('the photo picker lets you choose camera or library (no forced camera)', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/photos');
+    await u.click(await screen.findByRole('button', { name: 'Take photos' }));
+    const inputs = document.querySelectorAll('input[type="file"]');
+    expect(inputs).toHaveLength(3);
+    inputs.forEach((i) => expect(i).not.toHaveAttribute('capture'));
+  });
+
+  it('a waist that went down shows as a good change in the grid', async () => {
+    await saveMeasurementQuick();
+    renderAt('/progress');
+    const grid = await screen.findByRole('region', { name: 'Measurements' });
+    expect(within(grid).getByText('▼ 1.0 cm')).toHaveClass('tone-good');
+  });
+});
+
+async function saveMeasurementQuick() {
+  const { saveMeasurement } = await import('../../db/repos/body');
+  await saveMeasurement(db, {
+    date: localDate('2026-12-20'),
+    waist_navel_cm: 91,
+    neck_cm: 38,
+    chest_cm: null,
+    arm_cm: null,
+    thigh_cm: null,
+    hips_cm: null,
+    notes: '',
+  });
+}
+
+describe('Fitness review fixes', () => {
+  it('first measurement: no comparison wording, no recomposition hint', async () => {
+    await db.measurement.clear();
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Waist, 1st reading'), '92');
+    await u.click(screen.getByRole('button', { name: 'Save measurements' }));
+    expect(await screen.findByText(/First measurement saved/)).toBeInTheDocument();
+    expect(screen.queryByText(/losing fat/)).toBeNull();
+  });
+
+  it('shows the recomposition hint only when waist, strength and weight all agree', async () => {
+    const { saveMeasurement } = await import('../../db/repos/body');
+    // Bench on the day of the first measurement, then stronger after it; trend weight down.
+    setClock(fixedClock('2026-12-14T18:00', 'Asia/Kolkata'));
+    for (const [w, reps] of [
+      [40, 8],
+      [42.5, 8],
+    ] as const) {
+      const s = await startSession(db, { name: 'A', programDayId: null });
+      await saveSet(db, {
+        session_id: s.id,
+        exercise_id: 'bb_bench_press',
+        set_idx: 0,
+        is_warmup: 0,
+        weight_kg: w,
+        reps,
+        seconds: null,
+        rir: 2,
+        completed: 1,
+      });
+      await finishSession(db, s.id, { states: [] });
+      setClock(fixedClock('2026-12-18T07:00', 'Asia/Kolkata'));
+    }
+    await saveWeight(db, localDate('2026-12-20'), 79.6);
+    setClock(fixedClock('2026-12-21T07:10', 'Asia/Kolkata'));
+    const m = await saveMeasurement(db, {
+      date: localDate('2026-12-21'),
+      waist_navel_cm: 91.2,
+      neck_cm: 38,
+      chest_cm: null,
+      arm_cm: null,
+      thigh_cm: null,
+      hips_cm: null,
+      notes: '',
+    });
+    renderAt(`/progress/saved/${m.id}`);
+    expect(
+      await screen.findByText(/a good sign you're losing fat and keeping muscle/),
+    ).toBeInTheDocument();
+  });
+
+  it('a mistyped single reading is caught even when the average looks fine', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress/measure');
+    await u.type(await screen.findByLabelText('Waist, 1st reading'), '91.5');
+    await u.type(screen.getByLabelText('Waist, 2nd reading'), '9.15');
+    expect(screen.getByText(/Waist should be between 50 and 200 cm/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save measurements' })).toBeDisabled();
+  });
+});
+
+describe('Photos', () => {
+  it('lists sets by date and compares two of them', async () => {
+    const bytes = new ArrayBuffer(8);
+    for (const [date, pose] of [
+      ['2026-12-14', 'front'],
+      ['2026-12-14', 'side'],
+      ['2026-12-20', 'front'],
+    ] as const) {
+      await savePhoto(db, {
+        date: localDate(date),
+        pose,
+        flexed: 0,
+        bytes,
+        width: 810,
+        height: 1080,
+      });
+    }
+    await saveWeight(db, localDate('2026-12-20'), 78.4);
+    const u = userEvent.setup();
+    const router = renderAt('/progress/photos');
+    expect(await screen.findByText(/Photos stay on this iPhone/)).toBeInTheDocument();
+    await u.click(screen.getByRole('checkbox', { name: /Mon 14\/12\/2026/ }));
+    await u.click(screen.getByRole('checkbox', { name: /Sun 20\/12\/2026/ }));
+    await u.click(screen.getByRole('button', { name: 'Compare 2 dates' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/progress/compare'));
+    expect(await screen.findByText('14/12/2026')).toBeInTheDocument();
+    expect(screen.getByText('20/12/2026')).toBeInTheDocument();
+    // Trend weight, not a single scale reading: 80.0 → 79.84 after one 78.4 kg weigh-in.
+    expect(screen.getByRole('region', { name: 'Change' })).toHaveTextContent(/Weight\s*−0\.2\s*kg/);
+  });
+});
