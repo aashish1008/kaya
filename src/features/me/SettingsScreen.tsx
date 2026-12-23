@@ -175,7 +175,7 @@ export function SettingsScreen() {
         </p>
         <ListRow title="Workout" value="06:30 on training days" />
         <ListRow title="Morning weigh-in" value="07:00" />
-        <ListRow title="Log meals" value="21:00 if under 2 meals" />
+        <ListRow title="Log meals" value="21:00 · log any missing meals" />
       </section>
 
       {profile ? (

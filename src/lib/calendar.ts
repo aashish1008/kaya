@@ -194,7 +194,7 @@ export function tdeeWindow(programStart: LocalDate, checkinDate: LocalDate): Res
   if (days < CHECKIN_MIN_LOGGED_DAYS) {
     const firstOn = addDays(earliest, CHECKIN_MIN_LOGGED_DAYS);
     return fail(
-      `Calorie needs update once there are ${CHECKIN_MIN_LOGGED_DAYS} full days after week 1 (from ${formatShortDate(firstOn)})`,
+      `Maintenance updates from your logs once ${CHECKIN_MIN_LOGGED_DAYS} full days after week 1 are logged (from ${formatShortDate(firstOn)} on)`,
     );
   }
   return ok({ from, to: addDays(checkinDate, -1), days, trendFrom: from, trendTo: checkinDate });

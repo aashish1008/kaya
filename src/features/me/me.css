@@ -160,6 +160,8 @@
   color: var(--text-muted);
 }
 .goals-add {
+  background: none;
+  color: var(--accent);
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -243,4 +245,9 @@
 .me-import {
   position: relative;
   cursor: pointer;
+}
+
+.me-import:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

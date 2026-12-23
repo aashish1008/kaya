@@ -58,7 +58,7 @@ describe('Goals tab', () => {
     const weight = goalRow(await screen.findByText('Reach 74 kg').then((e) => e.textContent!));
     expect(within(weight).getByText('11–17 weeks')).toBeInTheDocument();
     expect(within(weight).getByText('80.0 → 80.0 kg · lose 0.4–0.6 kg a week')).toBeInTheDocument();
-    expect(within(weight).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+    expect(weight).toHaveAccessibleName('Reach 74 kg, 11–17 weeks, 0 % there. Edit goal');
     const waist = goalRow('Waist under 87 cm');
     expect(within(waist).getByText('5.0 cm to go')).toBeInTheDocument();
   });
@@ -78,6 +78,39 @@ describe('Goals tab', () => {
     await vi.waitFor(async () =>
       expect((await activeGoals(db)).map((g) => g.kind)).toEqual(['weight']),
     );
+  });
+
+  it('a goal row tells VoiceOver its name, ETA and progress', async () => {
+    renderAt();
+    expect(
+      await screen.findByRole('button', {
+        name: 'Reach 74 kg, 11–17 weeks, 0 % there. Edit goal',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('a body-fat goal needs a measurement first (else progress would never move)', async () => {
+    await db.measurement.clear();
+    const u = userEvent.setup();
+    renderAt();
+    await u.click(await screen.findByRole('button', { name: 'Add goal' }));
+    await u.click(screen.getByRole('radio', { name: 'Body fat' }));
+    await u.type(screen.getByLabelText('Target, %'), '15');
+    expect(screen.getByText(/Measure waist and neck first/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save goal' })).toBeDisabled();
+  });
+
+  it('a weight goal can be typed in pounds and is saved in kg', async () => {
+    const { setUnits } = await import('../../db/repos/plan');
+    await setUnits(db, { length: 'cm', weight: 'lb' });
+    const u = userEvent.setup();
+    renderAt();
+    await u.click(await screen.findByRole('button', { name: /Reach 74 kg/ }));
+    const field = await screen.findByLabelText('Target, lb');
+    await u.clear(field);
+    await u.type(field, '165');
+    await u.click(screen.getByRole('button', { name: 'Save goal' }));
+    expect(await screen.findByText('Reach 74.8 kg')).toBeInTheDocument();
   });
 
   it('adds a body-fat goal with its estimate caveat', async () => {

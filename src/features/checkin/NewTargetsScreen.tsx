@@ -52,7 +52,7 @@ export function NewTargetsScreen() {
       <ListCard label="Targets">
         <ListRow
           title="Calories"
-          sub={`≈ ${kcalText(deficit)} below maintenance`}
+          sub={deficit > 0 ? `≈ ${kcalText(deficit)} below maintenance` : 'at maintenance'}
           value={change(before.kcal, after.kcal)}
           tone={same(before.kcal, after.kcal) ? undefined : 'accent'}
         />
@@ -82,10 +82,10 @@ export function NewTargetsScreen() {
         />
       </ListCard>
 
-      {deficit + KCAL_STEP > DEFICIT_MAX_KCAL ? (
+      {before.kcal > after.kcal && deficit + KCAL_STEP > DEFICIT_MAX_KCAL ? (
         <p className="hint">
-          The deficit is now near the {DEFICIT_MAX_KCAL} kcal limit that protects muscle. If loss
-          stalls again, Kaya will add steps instead of cutting more food.
+          The deficit is now near the {DEFICIT_MAX_KCAL} kcal limit, which helps protect muscle. If
+          loss stalls again, Kaya will add steps instead of cutting more food.
         </p>
       ) : null}
 

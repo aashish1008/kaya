@@ -92,7 +92,7 @@
   white-space: nowrap;
 }
 .today-streak svg {
-  color: var(--carbs);
+  color: var(--warn);
 }
 
 .today-banner {

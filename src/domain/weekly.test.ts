@@ -72,7 +72,9 @@ describe('weekly check-in (§5–7 together)', () => {
       input({
         checkinDate: d('2027-01-03'),
         reviewWeeks: [2, 3],
-        window: fail('Calorie needs update once there are 14 full days after week 1 (from 04/01)'),
+        window: fail(
+          'Maintenance updates from your logs once 14 full days after week 1 are logged',
+        ),
       }),
     );
     expect(c.maintenance).toBe(2405);

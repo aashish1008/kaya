@@ -96,7 +96,7 @@ export function goalView(goal: Goal, now: GoalNow, today: LocalDate): GoalView {
         eta: reached
           ? 'Reached'
           : cur != null
-            ? `${Math.round(aim - cur)} kg to go`
+            ? `≈ ${Math.round(aim - cur)} kg est. max to go`
             : 'Not logged yet',
         reached,
         sub: `Now ≈ ${cur != null ? Math.round(cur) : '–'} kg estimated max`,

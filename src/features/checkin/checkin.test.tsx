@@ -68,6 +68,10 @@ describe('Weekly check-in', () => {
     expect(tile('Maintenance')).toContain('≈ 2,405');
     expect(tile('Maintenance')).toContain('starting estimate');
     expect(screen.getByRole('heading', { name: 'Keep your targets' })).toBeInTheDocument();
+    // Nothing to accept: one Done button, which saves the check-in.
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
+    expect(screen.getByText(/Maintenance updates from your logs/)).toBeInTheDocument();
   });
 
   it('Accept saves new targets and shows them, old → new', async () => {

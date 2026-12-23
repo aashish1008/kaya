@@ -21,8 +21,6 @@ export function recommendationTitle(r: Recommendation): string {
   }
 }
 
-export const arrow = (n: number) => (n < 0 ? '▼' : n > 0 ? '▲' : '±');
-
 /** "2,000 → 1,850" when it changed, else "2,000". */
 export const change = (before: number, after: number, unit = '') =>
   before === after

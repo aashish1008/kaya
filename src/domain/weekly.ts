@@ -60,6 +60,8 @@ export type CheckinSummary = {
   plateau: boolean;
   recommendation: Recommendation;
   kcal: number;
+  /** The calorie target before this check-in. */
+  currentKcal: number;
   macros: Macros;
   steps: number;
   deficit: number;
@@ -201,6 +203,7 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
     plateau,
     recommendation: applied.recommendation,
     kcal: applied.kcal,
+    currentKcal: targets.kcal,
     // Same calories → the same macros (no rebalancing of targets that were rounded at setup).
     macros:
       applied.kcal === targets.kcal

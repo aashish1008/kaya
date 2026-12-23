@@ -48,17 +48,17 @@ export function levelUpGate(input: {
   const checks: GateCheck[] = [
     {
       id: 'weeks',
-      label: `${minWeeks}+ weeks at this level (${input.weeksAtLevel})`,
+      label: `${minWeeks} weeks at this level · ${input.weeksAtLevel} so far`,
       met: input.weeksAtLevel >= minWeeks,
     },
     {
       id: 'stalls',
-      label: `${LEVEL_MIN_STALLED_LIFTS}+ main lifts stalled twice in a row (${stalled})`,
+      label: `${LEVEL_MIN_STALLED_LIFTS} main lifts stalled twice in a row · ${stalled} so far`,
       met: stalled >= LEVEL_MIN_STALLED_LIFTS,
     },
     {
       id: 'attendance',
-      label: `Attendance ${Math.round(LEVEL_MIN_ATTENDANCE * 100)} %+ over 6 weeks (${Math.round(input.attendance6w * 100)} %)`,
+      label: `${Math.round(LEVEL_MIN_ATTENDANCE * 100)} % attendance over 6 weeks · now ${Math.round(input.attendance6w * 100)} %`,
       met: input.attendance6w >= LEVEL_MIN_ATTENDANCE,
     },
     { id: 'form', label: 'Form self-check done', met: input.formChecked },

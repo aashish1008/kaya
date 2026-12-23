@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarCheck, Flame, HardDriveDownload, Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
+import { Delta } from '../../components/Delta';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDb } from '../../db/DbContext';
 import { stepsBetween, weights } from '../../db/repos/body';
@@ -117,13 +118,18 @@ export function TodayScreen() {
           </span>
           {change != null ? (
             <span className={`today-tile__sub${change < 0 ? ' tone-good' : ''}`}>
-              {change < 0 ? '▼' : change > 0 ? '▲' : '±'} {Math.abs(change).toFixed(1)} kg this week
+              <Delta value={change} text={`${Math.abs(change).toFixed(1)} kg this week`} />
             </span>
           ) : (
             <span className="today-tile__sub">Weigh in each morning</span>
           )}
         </Link>
-        <button type="button" className="today-tile" onClick={() => setSheet('steps')}>
+        <button
+          type="button"
+          className="today-tile"
+          aria-label={`Steps: ${stepsToday != null ? kcalText(stepsToday) : 'none yet'}${targets ? `, goal ${kcalText(targets.steps)}` : ''}. Edit`}
+          onClick={() => setSheet('steps')}
+        >
           <span className="today-tile__label">Steps</span>
           <span className="today-tile__value">
             {stepsToday != null ? kcalText(stepsToday) : '–'}

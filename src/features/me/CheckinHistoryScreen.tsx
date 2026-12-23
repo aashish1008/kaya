@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
-import { ListRow, SubScreen } from '../../components/SubScreen';
+import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { checkinHistory, firstSchedule, getProfile } from '../../db/repos/profile';
 import { dueCheckinOn } from '../../db/repos/weekly';
@@ -47,22 +47,29 @@ export function CheckinHistoryScreen() {
           {history.map((h, i) => (
             <div key={h.id} style={{ display: 'contents' }}>
               {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
-              <ListRow
-                title={formatDisplayDate(addDays(h.week_start, 6))}
-                sub={[
-                  h.pct_change != null
-                    ? `${h.pct_change > 0 ? '+' : ''}${h.pct_change.toFixed(1)} % a week`
-                    : null,
-                  `${h.days_logged}/7 days logged`,
-                  h.avg_kcal != null ? `avg ${kcalText(h.avg_kcal)} kcal` : null,
-                  h.tdee_used != null ? `maintenance ≈ ${kcalText(h.tdee_used)}` : null,
-                  h.recommendation,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-                value={h.accepted ? 'Accepted' : 'Kept'}
-                tone={h.accepted ? 'accent' : 'muted'}
-              />
+              <Link to={`/checkin/${addDays(h.week_start, 6)}`} className="list-row">
+                <span className="list-row__main">
+                  <span className="list-row__title">
+                    {formatDisplayDate(addDays(h.week_start, 6))}
+                  </span>
+                  <span className="list-row__sub">
+                    {[
+                      h.pct_change != null
+                        ? `${h.pct_change < 0 ? 'down' : h.pct_change > 0 ? 'up' : 'flat'} ${Math.abs(h.pct_change).toFixed(1)} % a week`
+                        : null,
+                      `${h.days_logged}/7 days logged`,
+                      h.avg_kcal != null ? `avg ${kcalText(h.avg_kcal)} kcal` : null,
+                      h.tdee_used != null ? `maintenance ≈ ${kcalText(h.tdee_used)}` : null,
+                      h.recommendation,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+                <span className={`list-row__value tone-${h.accepted ? 'accent' : 'muted'}`}>
+                  {h.accepted ? 'Accepted' : 'Kept'}
+                </span>
+              </Link>
             </div>
           ))}
         </section>

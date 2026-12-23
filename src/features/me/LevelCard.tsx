@@ -36,11 +36,11 @@ export function LevelCard({
     return (
       <section className="level-card" aria-label="Level">
         <span className="level-card__eyebrow">Next level</span>
-        <p className="level-card__text">
-          {level === 'beginner'
-            ? ''
-            : `${PROGRAM_OF[level]} starts ${formatDisplayDate(status.pendingFrom)}`}
-        </p>
+        {level === 'beginner' ? null : (
+          <p className="level-card__text">
+            {PROGRAM_OF[level]} starts {formatDisplayDate(status.pendingFrom)}
+          </p>
+        )}
       </section>
     );
   }

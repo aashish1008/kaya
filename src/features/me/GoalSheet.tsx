@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getUnits } from '../../db/repos/plan';
+import { fromCm, fromKg, METRIC, toCm, toKg } from '../../domain/units';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { ConfirmSheet } from '../../components/ConfirmSheet';
 import { useDb } from '../../db/DbContext';
@@ -43,22 +46,48 @@ export function GoalSheet({
   const db = useDb();
   const show = useToastStore((s) => s.show);
   const free = KINDS.filter((k) => !taken.includes(k.value));
+  const units = useLiveQuery(() => getUnits(db), [db]) ?? METRIC;
   const [kind, setKind] = useState<string>(goal?.kind ?? free[0]?.value ?? 'weight');
-  const [text, setText] = useState(goal ? String(goal.target_value) : '');
   const spec = KINDS.find((k) => k.value === kind);
-  const unit = spec?.unit ?? 'kg';
-  const value = parseNumber(text);
+  // Typing unit (Settings): pounds or inches are converted; goals are stored in kg and cm.
+  const unit =
+    kind === 'weight' ? units.weight : kind === 'waist' ? units.length : (spec?.unit ?? '%');
+  const shownTarget = (g: Goal) =>
+    g.kind === 'weight'
+      ? Number(fromKg(g.target_value, units.weight).toFixed(1))
+      : g.kind === 'waist'
+        ? Number(fromCm(g.target_value, units.length).toFixed(1))
+        : g.target_value;
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? (goal ? String(shownTarget(goal)) : '');
+  const typed = parseNumber(shown);
+  const value =
+    typed == null
+      ? null
+      : kind === 'weight'
+        ? Math.round(toKg(typed, units.weight) * 10) / 10
+        : kind === 'waist'
+          ? Math.round(toCm(typed, units.length) * 10) / 10
+          : typed;
+  const current = kind === 'weight' ? now.trendKg : kind === 'waist' ? now.waistCm : now.bodyFatPct;
+  const needs =
+    kind === 'weight'
+      ? 'Weigh in first, so progress can count from today.'
+      : kind === 'waist'
+        ? 'Measure your waist first, so progress can count from today.'
+        : 'Measure waist and neck first, so progress can count from today.';
   const floor = kind === 'weight' ? minHealthyWeightKg(now.heightCm) : null;
   const [lo, hi] = spec?.range ?? [0, 1000];
   const error =
-    value == null
-      ? null
-      : floor != null && value < floor
-        ? `Target weight should be at least ${floor} kg (a healthy BMI for your height).`
-        : value < lo || value > hi
-          ? `Enter a target between ${lo} and ${hi} ${unit}.`
-          : null;
-  const current = kind === 'weight' ? now.trendKg : kind === 'waist' ? now.waistCm : now.bodyFatPct;
+    !goal && current == null
+      ? needs
+      : value == null
+        ? null
+        : floor != null && value < floor
+          ? `Target weight should be at least ${floor} kg (a healthy BMI for your height).`
+          : value < lo || value > hi
+            ? `Enter a target between ${lo} and ${hi} ${spec?.unit ?? ''}.`
+            : null;
 
   const save = async () => {
     if (value == null || error) return;
@@ -72,7 +101,7 @@ export function GoalSheet({
           exercise_id: null,
           target_value: value,
           target_reps: null,
-          start_value: current ?? value,
+          start_value: current as number,
           start_date: today,
           target_date: null,
           achieved_on: null,
@@ -87,9 +116,16 @@ export function GoalSheet({
   };
   const remove = async () => {
     if (!goal) return;
-    await updateGoal(db, { ...goal, archived: 1 });
-    show('Goal removed');
-    onClose();
+    try {
+      await updateGoal(db, { ...goal, archived: 1 });
+      show('Goal removed', async () => {
+        await updateGoal(db, { ...goal, archived: 0 });
+      });
+      onClose();
+    } catch (e) {
+      void logDiagnostic(db, e, { screen: 'goal' });
+      show("Couldn't remove. Try again.");
+    }
   };
 
   return (
@@ -125,11 +161,17 @@ export function GoalSheet({
           className="text-field"
           inputMode="decimal"
           autoComplete="off"
-          value={text}
+          value={shown}
           onChange={(e) => setText(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'goal-err' : undefined}
         />
+        {unit === 'lb' || unit === 'in' ? (
+          <p className="field__hint">
+            {value != null ? `= ${value} ${kind === 'weight' ? 'kg' : 'cm'} · ` : ''}saved in{' '}
+            {kind === 'weight' ? 'kg' : 'cm'}
+          </p>
+        ) : null}
         {error ? (
           <p id="goal-err" className="field__error">
             {error}

@@ -11,6 +11,7 @@ import { liftHistory } from '../../db/repos/training';
 import { levelUpStatus } from '../../db/repos/weekly';
 import type { Goal } from '../../db/schema';
 import { bestE1rmByDate, bodyFatSeries } from '../../domain/body';
+import { DEFICIT_MAX_KCAL } from '../../domain/constants';
 import { trendOn, trendSeries } from '../../domain/trend';
 import { today } from '../../lib/clock';
 import { kcalText } from '../food/foodNav';
@@ -60,7 +61,11 @@ export function MeScreen() {
   const sorted = [...goals].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   const below = targets ? targets.tdee_estimate - targets.kcal : null;
   const perKg = targets && trendKg ? (targets.protein_g / trendKg).toFixed(1) : null;
-  const weekType = week?.week.label.replace(/ week$/i, '').toLowerCase() ?? '';
+  const weekType =
+    week?.week.label
+      .replace(/ week$/i, '')
+      .replace('-', ' ')
+      .toLowerCase() ?? '';
 
   return (
     <>
@@ -105,9 +110,8 @@ export function MeScreen() {
         </div>
       ) : null}
       <p className="goals-why">
-        Calories keep a deficit of at most 500 kcal below maintenance so you lose fat, not muscle.
-        Protein near 2 g per kg protects muscle while you cut. The weekly check-in adjusts both from
-        your logs.
+        Calories stay at most {DEFICIT_MAX_KCAL} kcal below maintenance and protein near 2 g per kg,
+        to help keep muscle while you lose fat. The weekly check-in adjusts them from your logs.
       </p>
 
       <section className="goals-card" aria-labelledby="goals-title">
@@ -123,22 +127,23 @@ export function MeScreen() {
         {sorted.map((g) => {
           const v = goalView(g, now, t);
           return (
-            <button key={g.id} type="button" className="goal" onClick={() => setEditing(g)}>
-              <span className="goal__head">
+            <button
+              key={g.id}
+              type="button"
+              className="goal"
+              aria-label={`${v.name}, ${v.eta}, ${Math.round(v.progress * 100)} % there. Edit goal`}
+              onClick={() => setEditing(g)}
+            >
+              <span className="goal__head" aria-hidden="true">
                 <span className="goal__name">{v.name}</span>
                 <span className={v.reached ? 'goal__eta tone-good' : 'goal__eta'}>{v.eta}</span>
               </span>
-              <span
-                className="goal__bar"
-                role="progressbar"
-                aria-label={`${v.name} progress`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(v.progress * 100)}
-              >
+              <span className="goal__bar" aria-hidden="true">
                 <span style={{ width: `${v.progress * 100}%` }} />
               </span>
-              <span className="goal__sub">{v.sub}</span>
+              <span className="goal__sub" aria-hidden="true">
+                {v.sub}
+              </span>
             </button>
           );
         })}

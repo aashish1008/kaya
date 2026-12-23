@@ -145,7 +145,8 @@ describe('weekly check-in', () => {
     // 21/12–02/01 is only 13 complete days (Sunday's log is still in progress).
     expect(tdeeWindow(START, d('2027-01-03'))).toEqual({
       ok: false,
-      reason: 'Calorie needs update once there are 14 full days after week 1 (from 04/01/2027)',
+      reason:
+        'Maintenance updates from your logs once 14 full days after week 1 are logged (from 04/01/2027 on)',
     });
     expect(tdeeWindow(START, d('2027-01-10'))).toEqual({
       ok: true,

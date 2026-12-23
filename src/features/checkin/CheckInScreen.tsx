@@ -9,7 +9,9 @@ import { loadCheckin, saveCheckinDecision, type CheckinEventKind } from '../../d
 import { addDays, formatDisplayDate, isLocalDate, type LocalDate } from '../../domain/localDate';
 import { useToastStore } from '../../stores/toastStore';
 import { kcalText } from '../food/foodNav';
-import { arrow, EVENT_CHIPS, recommendationTitle } from './checkinText';
+import { Delta } from '../../components/Delta';
+import { DEFICIT_MAX_KCAL } from '../../domain/constants';
+import { EVENT_CHIPS, recommendationTitle } from './checkinText';
 import './checkin.css';
 
 /** Weekly check-in (CheckIn.dc.html): the week in numbers, one recommendation, Keep or Accept. */
@@ -57,6 +59,8 @@ export function CheckInScreen() {
     }
   };
   const rec = s.recommendation;
+  // Nothing changes: one Done button (saves the check-in) instead of Keep / Accept.
+  const nothingToAccept = s.kcal === s.currentKcal && rec.stepsDelta === 0;
 
   return (
     <SubScreen
@@ -64,7 +68,16 @@ export function CheckInScreen() {
       eyebrow={eyebrow}
       backTo="/"
       actions={
-        saved ? undefined : (
+        saved ? undefined : nothingToAccept ? (
+          <button
+            type="button"
+            className="btn-lg btn-lg--primary"
+            disabled={busy}
+            onClick={() => void decide(false)}
+          >
+            Done
+          </button>
+        ) : (
           <div className="bottom-actions__row">
             <button
               type="button"
@@ -78,6 +91,7 @@ export function CheckInScreen() {
               type="button"
               className="btn-lg btn-lg--primary"
               disabled={busy || events.length > 0}
+              aria-describedby={events.length > 0 ? 'accept-off' : undefined}
               onClick={() => void decide(true)}
             >
               Accept
@@ -94,9 +108,14 @@ export function CheckInScreen() {
             <span className="checkin-tile__unit">kg</span>
           </span>
           <span className="checkin-tile__sub">
-            {s.weekRatePct != null
-              ? `${arrow(s.weekRatePct)} ${Math.abs(s.weekRatePct).toFixed(1)} % a week`
-              : 'Weigh in each morning'}
+            {s.weekRatePct != null ? (
+              <Delta
+                value={s.weekRatePct}
+                text={`${Math.abs(s.weekRatePct).toFixed(1)} % a week`}
+              />
+            ) : (
+              'Weigh in each morning'
+            )}
           </span>
         </div>
         <div className="checkin-tile">
@@ -115,11 +134,13 @@ export function CheckInScreen() {
             <span className="checkin-tile__unit">cm</span>
           </span>
           <span className="checkin-tile__sub">
-            {s.waistChangeCm == null
-              ? 'Measure on Sunday'
-              : s.waistChangeCm === 0
-                ? 'no change'
-                : `${arrow(s.waistChangeCm)} ${Math.abs(s.waistChangeCm).toFixed(1)} cm`}
+            {s.waistChangeCm == null ? (
+              'Measure on Sunday'
+            ) : s.waistChangeCm === 0 ? (
+              'no change'
+            ) : (
+              <Delta value={s.waistChangeCm} text={`${Math.abs(s.waistChangeCm).toFixed(1)} cm`} />
+            )}
           </span>
         </div>
         <div className="checkin-tile">
@@ -145,7 +166,7 @@ export function CheckInScreen() {
       {s.floor ? (
         <p className="checkin-note">
           {s.floor === 'max_deficit'
-            ? `Calories set to ${kcalText(s.kcal)} to stay within 500 kcal of your maintenance.`
+            ? `Calories set to ${kcalText(s.kcal)} to stay within ${DEFICIT_MAX_KCAL} kcal of your maintenance.`
             : s.floor === 'bmr'
               ? `Calories kept at ${kcalText(s.kcal)} so they never drop below your resting needs.`
               : `Calories kept at the ${kcalText(s.kcal)} kcal minimum.`}
@@ -187,6 +208,11 @@ export function CheckInScreen() {
               );
             })}
           </div>
+          {events.length > 0 ? (
+            <p id="accept-off" className="checkin-note">
+              Accept is off while a box is ticked; Keep current saves what you ticked.
+            </p>
+          ) : null}
         </fieldset>
       )}
     </SubScreen>
