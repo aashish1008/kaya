@@ -7,7 +7,8 @@ import { ListRow, SubScreen } from '../../components/SubScreen';
 import { importAll, parseImport, type ParsedImport } from '../../db/backup/exportImport';
 import { importPhotosZip } from '../../db/backup/photos';
 import { useDb } from '../../db/DbContext';
-import { getMeta, logDiagnostic } from '../../db/repos/meta';
+import { diagnosticsFile } from '../../db/backup/diagnostics';
+import { getMeta, listDiagnostics, logDiagnostic } from '../../db/repos/meta';
 import {
   getSessionMinutes,
   getUnits,
@@ -22,7 +23,7 @@ import { METRIC, type LengthUnit, type WeightUnit } from '../../domain/units';
 import { BACKUP_STALE_DAYS, backupLabel, daysSinceBackup } from '../../lib/backupStatus';
 import type { WeekPattern } from '../../lib/calendar';
 import { localDateOf, nowMs, timeZone } from '../../lib/clock';
-import { readPickedFile } from '../../lib/share';
+import { readPickedFile, shareFiles } from '../../lib/share';
 import { usePwaStore } from '../../stores/pwaStore';
 import { useToastStore } from '../../stores/toastStore';
 import { ResetApp } from './ResetApp';
@@ -69,11 +70,29 @@ export function SettingsScreen() {
       getSessionMinutes(db),
       getMeta<number>(db, 'last_backup_at'),
     ]);
+    const errors = (await listDiagnostics(db)).length;
     const program = schedule ? await db.program.get(schedule.program_id) : undefined;
-    return { profile, first, schedule, program, units, minutes, lastBackup };
+    return { profile, first, schedule, program, units, minutes, lastBackup, errors };
   }, [db, t]);
   if (!data) return null;
-  const { profile, first, schedule, program, units = METRIC, minutes = 60, lastBackup } = data;
+  const {
+    profile,
+    first,
+    schedule,
+    program,
+    units = METRIC,
+    minutes = 60,
+    lastBackup,
+    errors,
+  } = data;
+  const sendDiagnostics = async () => {
+    try {
+      await shareFiles([await diagnosticsFile(db)], 'Kaya diagnostics');
+    } catch (e) {
+      void logDiagnostic(db, e, { screen: 'diagnostics' });
+      show("Couldn't make the file. Try again.");
+    }
+  };
 
   const update = async (patch: Partial<Profile>) => {
     try {
@@ -244,6 +263,26 @@ export function SettingsScreen() {
         <p className="me-section__text" role="status" aria-live="polite">
           {importMsg ?? backup.message ?? ''}
         </p>
+      </section>
+
+      <section className="list-card" aria-label="Diagnostics">
+        <span className="list-card__title">Diagnostics</span>
+        <p className="me-section__text">
+          {errors === 0
+            ? 'No errors logged on this phone.'
+            : `${errors} ${errors === 1 ? 'error' : 'errors'} logged on this phone`}
+        </p>
+        <p className="me-section__text">
+          Only error messages, the screen they happened on, and app and browser versions. Nothing is
+          sent unless you share the file.
+        </p>
+        <button
+          type="button"
+          className="btn-lg btn-lg--secondary"
+          onClick={() => void sendDiagnostics()}
+        >
+          Send diagnostics
+        </button>
       </section>
 
       <section className="me-section" aria-labelledby="reset-heading">

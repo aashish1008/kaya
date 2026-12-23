@@ -4,7 +4,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '../../app/routes';
 import { DbProvider } from '../../db/DbContext';
 import { KayaDB } from '../../db/db';
-import { setMeta } from '../../db/repos/meta';
+import { logDiagnostic, setMeta } from '../../db/repos/meta';
+import { diagnosticsFile } from '../../db/backup/diagnostics';
 import { getProfile } from '../../db/repos/profile';
 import { onboardTestUser } from '../../db/testing';
 import { fixedClock, nowMs, resetClock, setClock } from '../../lib/clock';
@@ -83,5 +84,27 @@ describe('Settings', () => {
     renderSettings();
     expect(await screen.findByText(/^Kaya \d+\.\d+\.\d+$/)).toBeInTheDocument();
     expect(screen.getByText(/not medical advice/)).toBeInTheDocument();
+  });
+
+  it('says how many errors are logged and offers Send diagnostics', async () => {
+    await logDiagnostic(db, new Error('boom'), { area: 'Food' });
+    renderSettings();
+    expect(await screen.findByText('1 error logged on this phone')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send diagnostics' })).toBeInTheDocument();
+  });
+
+  it('the diagnostics file holds the errors and the app version, nothing else', async () => {
+    await logDiagnostic(db, new Error('boom'), { area: 'Food' });
+    const file = await diagnosticsFile(db);
+    expect(file.name).toBe('kaya-diagnostics-2026-12-22.json');
+    const body = JSON.parse(await file.text()) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual([
+      'app',
+      'entries',
+      'exported_at',
+      'user_agent',
+      'version',
+    ]);
+    expect((body.entries as { message: string }[])[0]?.message).toBe('boom');
   });
 });
