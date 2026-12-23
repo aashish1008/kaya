@@ -90,7 +90,8 @@ export function CheckInScreen() {
         <div className="checkin-tile">
           <span className="checkin-tile__label">Trend weight</span>
           <span className="checkin-tile__value">
-            {s.trendKg != null ? `${s.trendKg.toFixed(2)} kg` : '–'}
+            {s.trendKg != null ? s.trendKg.toFixed(2) : '–'}{' '}
+            <span className="checkin-tile__unit">kg</span>
           </span>
           <span className="checkin-tile__sub">
             {s.weekRatePct != null
@@ -100,7 +101,9 @@ export function CheckInScreen() {
         </div>
         <div className="checkin-tile">
           <span className="checkin-tile__label">Food logged</span>
-          <span className="checkin-tile__value">{s.daysLogged} / 7 days</span>
+          <span className="checkin-tile__value">
+            {s.daysLogged} / 7 <span className="checkin-tile__unit">days</span>
+          </span>
           <span className="checkin-tile__sub">
             {s.avgKcal != null ? `avg ${kcalText(s.avgKcal)} kcal` : 'Nothing logged'}
           </span>
@@ -108,7 +111,8 @@ export function CheckInScreen() {
         <div className="checkin-tile">
           <span className="checkin-tile__label">Waist</span>
           <span className="checkin-tile__value">
-            {s.waistCm != null ? `${s.waistCm.toFixed(1)} cm` : '–'}
+            {s.waistCm != null ? s.waistCm.toFixed(1) : '–'}{' '}
+            <span className="checkin-tile__unit">cm</span>
           </span>
           <span className="checkin-tile__sub">
             {s.waistChangeCm == null
@@ -153,9 +157,7 @@ export function CheckInScreen() {
           above already accounts for it.
         </p>
       ) : null}
-      {s.maintenanceNote ? (
-        <p className="checkin-note">Maintenance not updated yet: {s.maintenanceNote}.</p>
-      ) : null}
+      {s.maintenanceNote ? <p className="checkin-note">{s.maintenanceNote}.</p> : null}
 
       {saved ? (
         <p className="checkin-note" role="status">

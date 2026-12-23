@@ -68,3 +68,9 @@
   padding: 0;
   margin-bottom: var(--gap-sm);
 }
+
+.checkin-tile__unit {
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
