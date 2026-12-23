@@ -201,7 +201,16 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
     plateau,
     recommendation: applied.recommendation,
     kcal: applied.kcal,
-    macros: applied.macros,
+    // Same calories → the same macros (no rebalancing of targets that were rounded at setup).
+    macros:
+      applied.kcal === targets.kcal
+        ? {
+            proteinG: targets.proteinG,
+            carbsG: targets.carbsG,
+            fatG: targets.fatG,
+            fibreG: targets.fibreG,
+          }
+        : applied.macros,
     steps: targets.steps + applied.recommendation.stepsDelta,
     deficit: applied.deficit,
     floor: applied.floor,

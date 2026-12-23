@@ -220,6 +220,19 @@ describe('fitness review fixes', () => {
     expect(c.recommendation.kind).not.toBe('recomposition');
   });
 
+  it('when calories stay the same, protein, carbs and fat stay exactly as they were', () => {
+    // Macros that add up to 1,900 kcal against a 2,000 target must not be "rebalanced" on keep.
+    const c = buildCheckin(
+      input({
+        weights: [{ date: START, weightKg: 80 }],
+        targets: { ...input().targets, proteinG: 150, carbsG: 190, fatG: 60 },
+      }),
+    );
+    expect(c.recommendation.kind).toBe('keep');
+    expect(c.kcal).toBe(2000);
+    expect(c.macros).toEqual({ proteinG: 150, carbsG: 190, fatG: 60, fibreG: 30 });
+  });
+
   it('keeps the trend a week before for the snapshot', () => {
     expect(buildCheckin(input()).trendWeekAgoKg).toBe(80);
   });

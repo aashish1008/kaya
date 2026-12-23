@@ -180,6 +180,7 @@ grams = round1(unit.g * qty)
 // Maintenance: tdeeUsed when the §5 window allows (≥ 14 days after week 1, ≥ 80 % logged, no
 //   creatine), else the current targets.tdee_estimate, with the reason shown.
 // currentDeficit = maintenance − current kcal target. New targets via applyCheckin (floors, cap);
+//   when the calories come out the same, protein, carbs and fat are kept exactly as they were;
 //   when a floor or the cap sets the calories, the check-in says so (calories can then change
 //   even on "keep"). Steps: +1,000 never past 10,000 (§16 max); at 10,000 the extra activity is
 //   the other §6 option, one more 30-minute walk or easy bike session a week.
