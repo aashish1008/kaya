@@ -178,6 +178,12 @@ describe('weekly check-in', () => {
     expect(dueCheckin(START, d('2026-12-10'), SUNDAY, null)).toBeNull();
   });
 
+  it('the first check-in comes after two full program weeks (§6 compares 2 weeks)', () => {
+    // Start Mon 14/12/2026: Sun 20/12 closes week 1 only, so no check-in yet.
+    expect(dueCheckin(START, d('2026-12-21'), SUNDAY, null)).toBeNull();
+    expect(dueCheckin(START, d('2026-12-27'), SUNDAY, null)).toBe('2026-12-27');
+  });
+
   it('supports another check-in weekday', () => {
     const SATURDAY = 6;
     expect(isCheckinDay(d('2027-01-02'), SATURDAY)).toBe(true);

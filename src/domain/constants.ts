@@ -38,6 +38,8 @@ export const CHECKIN_MIN_LOGGED_DAYS = 14;
 export const CHECKIN_MAX_WINDOW_DAYS = 28;
 /** Week 1 is skipped: early water/glycogen shifts distort the trend. */
 export const CHECKIN_SKIP_FIRST_DAYS = 7;
+/** §6 compares two weeks: the first check-in is on a check-in day ≥ 13 days after the start. */
+export const FIRST_CHECKIN_AFTER_DAYS = 13;
 export const TDEE_BLEND_PREVIOUS = 0.5;
 export const LOGGING_ADHERENCE_MIN = 0.8;
 export const CONFOUNDER_DAYS = 14;

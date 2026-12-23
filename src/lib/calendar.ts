@@ -14,6 +14,7 @@ import {
   CHECKIN_MAX_WINDOW_DAYS,
   CHECKIN_MIN_LOGGED_DAYS,
   CHECKIN_SKIP_FIRST_DAYS,
+  FIRST_CHECKIN_AFTER_DAYS,
 } from '../domain/constants';
 
 /** One entry of `programs.json` → `week_pattern`. */
@@ -144,8 +145,8 @@ export function lastCheckinDay(today: LocalDate, checkinWeekday: number): LocalD
 }
 
 /**
- * Check-in due on open: the latest check-in day that has passed (or is today),
- * is on/after the program start, and has no saved check-in yet. Shown once.
+ * Check-in due on open: the latest check-in day that has passed (or is today), at least
+ * two full program weeks after the start, with no saved check-in yet. Shown once.
  */
 export function dueCheckin(
   programStart: LocalDate,
@@ -154,7 +155,8 @@ export function dueCheckin(
   lastDoneFor: LocalDate | null,
 ): LocalDate | null {
   const day = lastCheckinDay(today, checkinWeekday);
-  if (compareLocalDate(day, programStart) < 0) return null;
+  // §6 compares two weeks, so the first check-in waits until two full weeks are done.
+  if (daysBetween(programStart, day) < FIRST_CHECKIN_AFTER_DAYS) return null;
   if (lastDoneFor && compareLocalDate(lastDoneFor, day) >= 0) return null;
   return day;
 }
