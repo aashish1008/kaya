@@ -40,7 +40,17 @@ export function SetRow({
   return (
     <div className="set-row" role="group" aria-label={`Set ${label}`}>
       <span className="set-row__n">{label}</span>
-      <span className="set-row__last">{lastTime}</span>
+      <span className="set-row__last">
+        <span className="visually-hidden">Last time: </span>
+        {lastTime === '—' ? (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="visually-hidden">none</span>
+          </>
+        ) : (
+          lastTime
+        )}
+      </span>
       {noWeight || timed ? (
         <span className="set-row__cell set-row__cell--static" aria-hidden="true">
           —

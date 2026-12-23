@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Exercise } from '../../db/schema';
 import { muscleLabel } from '../plan/labels';
 
@@ -18,7 +19,17 @@ export function SwapSheet({ current, options, onCancel, onSwap, initial }: Props
   const [picked, setPicked] = useState(initial ?? current.id);
   const [always, setAlways] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title.current?.focus(), []);
+  // Modal for VoiceOver: the workout behind is inert, focus returns on close.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const root = document.getElementById('root');
+    root?.setAttribute('inert', '');
+    title.current?.focus();
+    return () => {
+      root?.removeAttribute('inert');
+      before?.focus?.();
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
     document.addEventListener('keydown', onKey);
@@ -28,7 +39,7 @@ export function SwapSheet({ current, options, onCancel, onSwap, initial }: Props
     .map(muscleLabel)
     .join(' · ');
 
-  return (
+  return createPortal(
     <div className="sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onCancel()}>
       <section className="swap" role="dialog" aria-modal="true" aria-labelledby="swap-title">
         <div className="swap__grabber" aria-hidden="true" />
@@ -92,6 +103,7 @@ export function SwapSheet({ current, options, onCancel, onSwap, initial }: Props
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

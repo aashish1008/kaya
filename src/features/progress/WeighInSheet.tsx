@@ -1,3 +1,4 @@
+import { ChangeText } from '../../components/ChangeText';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Plus } from 'lucide-react';
@@ -181,8 +182,7 @@ function WeighInBody({ onClose }: { onClose: () => void }) {
                   <span className="list-row__sub">Change in the trend</span>
                 </span>
                 <span className="list-row__value">
-                  {weekChange < 0 ? '▼' : weekChange > 0 ? '▲' : '±'}{' '}
-                  {Math.abs(weekChange).toFixed(1)} kg
+                  <ChangeText change={weekChange} unit="kg" />
                 </span>
               </div>
             ) : null}

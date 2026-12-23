@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '../../app/routes';
@@ -204,7 +204,10 @@ describe('Review fixes', () => {
     await saveMeasurementQuick();
     renderAt('/progress');
     const grid = await screen.findByRole('region', { name: 'Measurements' });
-    expect(within(grid).getByText('▼ 1.0 cm')).toHaveClass('tone-good');
+    expect(within(grid).getByText('▼ 1.0 cm').closest('.progress-grid__change')).toHaveClass(
+      'tone-good',
+    );
+    expect(within(grid).getByText('down 1.0 cm')).toBeInTheDocument(); // what VoiceOver reads
   });
 });
 
@@ -221,6 +224,17 @@ async function saveMeasurementQuick() {
     notes: '',
   });
 }
+
+describe('Toasts on full-screen pages', () => {
+  it('a toast (with Undo) shows on a page without the tab bar', async () => {
+    const { useToastStore } = await import('../../stores/toastStore');
+    renderAt('/progress/photos');
+    await screen.findByRole('heading', { level: 1, name: 'Photos' });
+    act(() => useToastStore.getState().show('Photo deleted', async () => {}));
+    expect(await screen.findByText('Photo deleted')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+  });
+});
 
 describe('Weigh-in loading', () => {
   it('Save weight stays off until earlier weigh-ins have loaded, so the 3 % check always runs', async () => {

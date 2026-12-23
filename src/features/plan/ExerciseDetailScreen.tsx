@@ -36,7 +36,13 @@ function E1rmChart({ points }: { points: { date: string; e1rm: number }[] }) {
   const first = xy[0] ?? [0, 0];
   const last = xy[xy.length - 1] ?? first;
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      className="chart"
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={`Estimated max from ${kg(values[0] ?? 0)} to ${kg(values[values.length - 1] ?? 0)} over ${points.length} sessions`}
+    >
       <polyline
         points={xy.map((p) => p.join(',')).join(' ')}
         fill="none"
