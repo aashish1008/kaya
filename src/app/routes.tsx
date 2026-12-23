@@ -23,6 +23,8 @@ import { MeasurementSavedScreen } from '../features/progress/MeasurementSavedScr
 import { PhotosScreen } from '../features/progress/PhotosScreen';
 import { CompareScreen } from '../features/progress/CompareScreen';
 import { MeScreen } from '../features/me/MeScreen';
+import { SettingsScreen } from '../features/me/SettingsScreen';
+import { CheckinHistoryScreen } from '../features/me/CheckinHistoryScreen';
 import { CheckInScreen } from '../features/checkin/CheckInScreen';
 import { NewTargetsScreen } from '../features/checkin/NewTargetsScreen';
 import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
@@ -50,6 +52,8 @@ export const routes: RouteObject[] = [
       { path: 'progress/photos', element: <PhotosScreen /> },
       { path: 'progress/compare', element: <CompareScreen /> },
       { path: 'checkin/:date', element: <CheckInScreen /> },
+      { path: 'me/settings', element: <SettingsScreen /> },
+      { path: 'me/checkins', element: <CheckinHistoryScreen /> },
       { path: 'checkin/:date/targets', element: <NewTargetsScreen /> },
     ],
   },

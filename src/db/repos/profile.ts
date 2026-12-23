@@ -24,6 +24,16 @@ export async function saveProfile(db: KayaDB, input: ProfileInput): Promise<Prof
   });
 }
 
+/** Change some profile fields (Settings); everything else stays as it is. */
+export async function updateProfile(
+  db: KayaDB,
+  patch: Partial<Omit<Profile, 'id' | 'created_at' | 'updated_at'>>,
+): Promise<Profile | undefined> {
+  const existing = await getProfile(db);
+  if (!existing) return undefined;
+  return putRow(db, 'profile', { ...existing, ...patch, updated_at: nowMs() });
+}
+
 // ---- Targets (history; the latest effective row on or before a date wins) --------
 
 export async function addTargets(db: KayaDB, input: Omit<Targets, 'id'>): Promise<Targets> {

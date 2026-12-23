@@ -44,7 +44,7 @@ describe('units for typing', () => {
 });
 
 describe('workout length', () => {
-  it('Me changes workout length', async () => {
+  it('Settings changes workout length', async () => {
     const u = userEvent.setup();
     await saveProfile(db, {
       name: 'Me',
@@ -63,7 +63,7 @@ describe('workout length', () => {
       level_started_on: localDate('2026-12-14'),
       equipment: ['machines'],
     });
-    const router = createMemoryRouter(routes, { initialEntries: ['/me'] });
+    const router = createMemoryRouter(routes, { initialEntries: ['/me/settings'] });
     render(
       <DbProvider db={db}>
         <RouterProvider router={router} />
@@ -99,7 +99,7 @@ describe('reset app', () => {
       level_started_on: localDate('2026-12-14'),
       equipment: ['machines'],
     });
-    const router = createMemoryRouter(routes, { initialEntries: ['/me'] });
+    const router = createMemoryRouter(routes, { initialEntries: ['/me/settings'] });
     render(
       <DbProvider db={db}>
         <RouterProvider router={router} />
