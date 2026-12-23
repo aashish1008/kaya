@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- If a screen or sheet ever fails, it shows "Something went wrong" with Try again and Export my data instead of a blank app; the error is kept in a local log
+- Settings → Send diagnostics shares that error log (error messages, screen and versions only) when you choose
+- A clear screen when iPhone storage can't be opened (Private Browsing or a full phone), with what to do
+- Today and the other tabs move to the new day at midnight and when you come back to the app
+- Before your program starts, Today says when week 1 begins
+- Launch screen: the lime barbell on dark while Kaya opens from the Home Screen
+- Undo and "Couldn't save" messages now also show on full-screen pages such as Photos and Saved meals
+- The weigh-in always checks a weight against your trend before saving, even with a quick tap
+- VoiceOver: changes read as "down 1.0 cm", rest over is announced, set rows say "Last time", charts and goals have text, sheets are modal; hold exercises can be paused
+
 ## 0.8.0 (23/12/2026)
 
 - Today: week number and week type, weekly streak, calories ring with protein, carbs and fat, trend weight with this week's change, and steps you type in from the Steps tile
