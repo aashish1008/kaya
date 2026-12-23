@@ -56,12 +56,15 @@ export async function loadWeek(
     if (p) plans.set(id, p);
   }
   const budgetMin = await getSessionMinutes(db);
+  // The program's own level (after moving up, this week keeps the old level until Monday).
+  const program = await db.program.get(schedule.program_id);
+  const level = (program?.level as Profile['level'] | undefined) ?? profile.level;
   return {
     profile,
     schedule,
     pattern,
     week,
-    plans: fitPlans(week, plans, budgetMin, profile.level),
+    plans: fitPlans(week, plans, budgetMin, level),
     budgetMin,
   };
 }

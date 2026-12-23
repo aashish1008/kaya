@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "programs": [
   {
    "id": "beginner_alt",
@@ -575,6 +575,21 @@
    "level": "intermediate",
    "days_per_week": 4,
    "notes": "Optional 5th day Arms+Abs. Deload every 5-6 weeks.",
+   "week_pattern": [
+    {
+     "week": "every",
+     "label": "Upper / Lower week",
+     "schedule": {
+      "mon": "ul_us",
+      "tue": "ul_ls",
+      "wed": "rest",
+      "thu": "ul_uv",
+      "fri": "ul_lv",
+      "sat": "ul_arms",
+      "sun": "rest"
+     }
+    }
+   ],
    "days": [
     {
      "id": "ul_us",
@@ -810,6 +825,7 @@
     {
      "id": "ul_arms",
      "name": "Arms + Abs (optional)",
+     "optional": true,
      "exercises": [
       {
        "exercise_id": "dip",
@@ -866,6 +882,21 @@
    "level": "advanced",
    "days_per_week": 6,
    "notes": "4-6 week blocks; add 1-2 sets/week to chest, arms, abs; RIR 3 -> 0; then deload.",
+   "week_pattern": [
+    {
+     "week": "every",
+     "label": "Push / Pull / Legs week",
+     "schedule": {
+      "mon": "ppl_push_a",
+      "tue": "ppl_pull_a",
+      "wed": "ppl_legs_a",
+      "thu": "ppl_push_b",
+      "fri": "ppl_pull_b",
+      "sat": "ppl_legs_b",
+      "sun": "rest"
+     }
+    }
+   ],
    "days": [
     {
      "id": "ppl_push_a",
