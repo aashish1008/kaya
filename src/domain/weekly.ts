@@ -11,9 +11,9 @@ import {
   type Recommendation,
   type WeekRate,
 } from './checkin';
-import { PLATEAU_WINDOW_DAYS } from './constants';
+import { PLATEAU_WINDOW_DAYS, STEP_TARGET_MAX } from './constants';
 import { addDays, type LocalDate } from './localDate';
-import type { Macros } from './macros';
+import type { CalorieTarget, Macros } from './macros';
 import type { Result } from './result';
 import { mean } from './rounding';
 import { trendOn, trendSeries, type WeightEntry } from './trend';
@@ -42,6 +42,8 @@ export type CheckinSummary = {
   checkinDate: LocalDate;
   reviewWeeks: readonly number[];
   trendKg: number | null;
+  /** Trend 7 days before the check-in (for the snapshot). */
+  trendWeekAgoKg: number | null;
   /** Trend change over the 7 days to the check-in morning, %/week (negative = loss). */
   weekRatePct: number | null;
   /** Days with food logged in the 7 full days before the check-in, and their average. */
@@ -61,6 +63,8 @@ export type CheckinSummary = {
   macros: Macros;
   steps: number;
   deficit: number;
+  /** Set when a floor or the 500 kcal cap set the calories (so "no change" can say why). */
+  floor: CalorieTarget['floor'];
 };
 
 const ratePct = (from: number | null, to: number | null): number | null =>
@@ -88,11 +92,22 @@ export function liftsUpSince(
  */
 export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
   const c = input.checkinDate;
-  const series = trendSeries(input.weights, c);
-  const trendAt = (d: LocalDate) => (input.weights.length ? trendOn(series, d) : null);
+  // Nothing after the check-in date counts (a check-in done late reviews its own week).
+  const weights = input.weights.filter((w) => w.date <= c);
+  const lifts = input.lifts.map((points) => points.filter((p) => p.date <= c));
+  const series = trendSeries(weights, c);
+  const trendAt = (d: LocalDate) => (weights.length ? trendOn(series, d) : null);
+  // The trend carries forward over days without a weigh-in (§4); a span with no weigh-in at all
+  // must not read as flat weight, so every rate needs a real weigh-in in its end week.
+  const weighedIn = (after: LocalDate, upTo: LocalDate) =>
+    weights.some((w) => w.date > after && w.date <= upTo);
+  const rateOver = (from: LocalDate, to: LocalDate) =>
+    weighedIn(addDays(to, -7), to) && weights.some((w) => w.date <= from)
+      ? ratePct(trendAt(from), trendAt(to))
+      : null;
   const trendKg = trendAt(c);
-  const lastWeek = ratePct(trendAt(addDays(c, -7)), trendKg);
-  const weekBefore = ratePct(trendAt(addDays(c, -14)), trendAt(addDays(c, -7)));
+  const lastWeek = rateOver(addDays(c, -7), c);
+  const weekBefore = rateOver(addDays(c, -14), addDays(c, -7));
   const [w1, w2] = input.reviewWeeks.length === 2 ? input.reviewWeeks : [null, null];
   const weeklyRates: WeekRate[] = [];
   if (w1 != null && weekBefore != null) weeklyRates.push({ weekIndex: w1, ratePct: weekBefore });
@@ -107,16 +122,22 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
   const last = waists.at(-1);
   const prev = waists.at(-2);
   const lastTwo = last && prev ? ([prev.cm, last.cm] as const) : null;
+  // §6 rule 3 asks whether the waist *is* shrinking: only a pair whose latest measurement falls
+  // in the two reviewed weeks counts, so an old drop can't hold "recomposition" on for weeks.
+  const recentPair = last != null && last.date > addDays(c, -14) ? lastTwo : null;
   const waistChangeCm = lastTwo ? Math.round((lastTwo[1] - lastTwo[0]) * 10) / 10 : null;
 
   let tdee: Result<AdaptiveTdee>;
   if (!input.window.ok) {
     tdee = input.window;
   } else {
-    const start = trendAt(input.window.value.trendFrom);
-    const end = trendAt(input.window.value.trendTo);
+    const { trendFrom, trendTo } = input.window.value;
+    const start = trendAt(trendFrom);
+    const end = trendAt(trendTo);
+    const measured =
+      weighedIn(addDays(trendFrom, -7), trendFrom) && weighedIn(addDays(trendTo, -7), trendTo);
     tdee =
-      start == null || end == null
+      start == null || end == null || !measured
         ? { ok: false, reason: 'Weigh in through the window so the change can be measured' }
         : adaptiveTdee({
             intake: input.intake,
@@ -132,8 +153,8 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
   const recommendation = weeklyRecommendation({
     loggedDaysThisWeek: week.length,
     weeklyRates,
-    waists: lastTwo,
-    mainLiftE1rmUp: prev != null && liftsUpSince(input.lifts, prev.date),
+    waists: recentPair,
+    mainLiftE1rmUp: prev != null && liftsUpSince(lifts, prev.date),
     currentDeficit: maintenance - input.targets.kcal,
   });
   const { targets } = input;
@@ -147,12 +168,12 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
       fatG: targets.fatG,
       fibreG: targets.fibreG,
     },
-    weightKg: trendKg ?? input.weights.at(-1)?.weightKg ?? 0,
-    recommendation,
+    weightKg: trendKg ?? weights.at(-1)?.weightKg ?? input.weights[0]?.weightKg ?? 0,
+    recommendation: capSteps(recommendation, targets.steps),
   });
 
   const plateauFrom = addDays(c, -PLATEAU_WINDOW_DAYS);
-  const rate21 = ratePct(trendAt(plateauFrom), trendKg);
+  const rate21 = weighedIn(addDays(plateauFrom, -7), plateauFrom) ? rateOver(plateauFrom, c) : null;
   const plateau =
     rate21 != null &&
     isPlateau({
@@ -167,6 +188,7 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
     checkinDate: c,
     reviewWeeks: input.reviewWeeks,
     trendKg: trendKg == null ? null : Math.round(trendKg * 100) / 100,
+    trendWeekAgoKg: lastWeek == null ? null : (trendAt(addDays(c, -7)) ?? null),
     weekRatePct: lastWeek == null ? null : Math.round(lastWeek * 100) / 100,
     daysLogged: week.length,
     avgKcal,
@@ -182,5 +204,22 @@ export function buildCheckin(input: CheckinBuildInput): CheckinSummary {
     macros: applied.macros,
     steps: targets.steps + applied.recommendation.stepsDelta,
     deficit: applied.deficit,
+    floor: applied.floor,
+  };
+}
+
+/**
+ * §16: the step target never goes above 10,000. At the cap, the extra activity of §6 rule 3 is
+ * the other option it names: one extra 30-minute walk or bike session.
+ */
+function capSteps(r: Recommendation, steps: number): Recommendation {
+  if (r.kind !== 'add_activity') return r;
+  const room = Math.max(0, STEP_TARGET_MAX - steps);
+  if (room >= r.stepsDelta) return r;
+  if (room > 0) return { ...r, stepsDelta: room };
+  return {
+    ...r,
+    stepsDelta: 0,
+    message: `${r.message.split(':')[0]}: keep calories and steps, and add one extra 30-minute walk or easy bike session a week.`,
   };
 }

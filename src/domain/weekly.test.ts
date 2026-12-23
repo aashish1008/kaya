@@ -120,8 +120,11 @@ describe('weekly check-in (§5–7 together)', () => {
     const c = buildCheckin(input({ weights }));
     expect(c.weekRatePct).toBeLessThan(-1);
     expect(c.recommendation.kind).toBe('increase');
-    // +150, or more if the 500 kcal cap against the new maintenance raises it further.
-    expect(c.kcal).toBeGreaterThanOrEqual(2150);
+    // 2,000 + 150 = 2,150, then the 500 kcal cap against the new maintenance (2,826 from the
+    // logs) raises it to 2,330, and the summary says so.
+    expect(c.maintenance).toBe(2826);
+    expect(c.kcal).toBe(2330);
+    expect(c.floor).toBe('max_deficit');
   });
 
   it('no weigh-ins: no trend, no rate, and still a recommendation from logging', () => {
@@ -129,6 +132,108 @@ describe('weekly check-in (§5–7 together)', () => {
     expect(c.trendKg).toBeNull();
     expect(c.weekRatePct).toBeNull();
     expect(c.recommendation.kind).toBe('keep');
+  });
+});
+
+describe('fitness review fixes', () => {
+  it('no recent weigh-ins: no rates, no new maintenance and no cut (a carried-forward trend is not flat weight)', () => {
+    const c = buildCheckin(input({ weights: [{ date: START, weightKg: 80 }] }));
+    expect(c.weekRatePct).toBeNull();
+    expect(c.maintenanceFromLogs).toBe(false);
+    expect(c.maintenance).toBe(2405);
+    expect(c.plateau).toBe(false);
+    expect(c.recommendation.kind).toBe('keep');
+  });
+
+  it('a week without a weigh-in gives no rate for that week only', () => {
+    const weights = everyDay(START, CHECKIN, (date) => ({ date, weightKg: 80 })).filter(
+      (w) => w.date <= d('2026-12-27') || w.date > d('2027-01-03'),
+    );
+    const c = buildCheckin(input({ weights }));
+    expect(c.weekRatePct).toBe(0);
+    // Only one reviewed week has a rate, so rule 3 (2 weeks) cannot fire.
+    expect(c.recommendation.kind).toBe('keep');
+  });
+
+  it('steps never go past 10,000; at the cap the extra activity is a 30-minute walk', () => {
+    const c = buildCheckin(
+      input({
+        targets: { ...input().targets, kcal: 1750, steps: 10000 },
+      }),
+    );
+    expect(c.recommendation.kind).toBe('add_activity');
+    expect(c.steps).toBe(10000);
+    expect(c.recommendation.stepsDelta).toBe(0);
+    expect(c.recommendation.message).toMatch(/30-minute/);
+  });
+
+  it('an old waist drop does not keep "recomposition" on week after week', () => {
+    const c = buildCheckin(
+      input({
+        waists: [
+          { date: START, cm: 92.5 },
+          { date: d('2026-12-20'), cm: 92 },
+        ],
+        lifts: [
+          [
+            { date: d('2026-12-14'), e1rm: 50 },
+            { date: d('2027-01-06'), e1rm: 52.5 },
+          ],
+        ],
+      }),
+    );
+    expect(c.recommendation.kind).toBe('decrease');
+  });
+
+  it('reports when a floor or the 500 kcal cap set the calories', () => {
+    const c = buildCheckin(input({ targets: { ...input().targets, kcal: 1500 } }));
+    expect(c.floor).not.toBeNull();
+    expect(c.kcal).toBeGreaterThan(1500);
+  });
+
+  it('creatine started in the window pauses the maintenance update', () => {
+    const c = buildCheckin(input({ events: [{ date: d('2027-01-02'), kind: 'creatine_start' }] }));
+    expect(c.maintenanceFromLogs).toBe(false);
+    expect(c.maintenanceNote).toMatch(/[Cc]reatine/);
+  });
+
+  it('ignores lifts and weigh-ins after the check-in date (a late check-in)', () => {
+    const c = buildCheckin(
+      input({
+        weights: [
+          ...everyDay(START, CHECKIN, (date) => ({ date, weightKg: 80 })),
+          { date: d('2027-01-12'), weightKg: 70 },
+        ],
+        waists: [
+          { date: d('2027-01-03'), cm: 92 },
+          { date: CHECKIN, cm: 91.5 },
+        ],
+        lifts: [
+          [
+            { date: d('2027-01-02'), e1rm: 50 },
+            { date: d('2027-01-12'), e1rm: 60 },
+          ],
+        ],
+      }),
+    );
+    expect(c.trendKg).toBe(80);
+    expect(c.recommendation.kind).not.toBe('recomposition');
+  });
+
+  it('keeps the trend a week before for the snapshot', () => {
+    expect(buildCheckin(input()).trendWeekAgoKg).toBe(80);
+  });
+
+  it('plateau is false when logging is under 80 %', () => {
+    const c = buildCheckin(
+      input({
+        intake: everyDay(START, addDays(CHECKIN, -1), (date, i) => ({
+          date,
+          kcal: i % 2 ? 2000 : null,
+        })),
+      }),
+    );
+    expect(c.plateau).toBe(false);
   });
 });
 
