@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { Camera, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -19,7 +20,6 @@ import {
 import { NAVY_ERROR_LABEL } from '../../domain/constants';
 import { type LocalDate } from '../../domain/localDate';
 import { trendSeries } from '../../domain/trend';
-import { today } from '../../lib/clock';
 import { WeighInSheet } from './WeighInSheet';
 import { changeText, dateOnly, isGoodChange, SITES } from './progressText';
 import '../../components/screen.css';
@@ -46,7 +46,7 @@ const RANGE_WORDS: Record<ProgressRange, string> = {
 /** Progress tab (Progress.dc.html): trends, the measurement grid and photos. */
 export function ProgressScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const [metric, setMetric] = useState<Metric>('weight');
   const [range, setRange] = useState<ProgressRange>('12w');
   const [lift, setLift] = useState<string | null>(null);

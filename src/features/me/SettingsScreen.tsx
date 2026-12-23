@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChoiceChips } from '../../components/ChoiceChips';
@@ -20,7 +21,7 @@ import { formatDisplayDate, WEEKDAY_KEYS } from '../../domain/localDate';
 import { METRIC, type LengthUnit, type WeightUnit } from '../../domain/units';
 import { BACKUP_STALE_DAYS, backupLabel, daysSinceBackup } from '../../lib/backupStatus';
 import type { WeekPattern } from '../../lib/calendar';
-import { localDateOf, nowMs, timeZone, today } from '../../lib/clock';
+import { localDateOf, nowMs, timeZone } from '../../lib/clock';
 import { readPickedFile } from '../../lib/share';
 import { usePwaStore } from '../../stores/pwaStore';
 import { useToastStore } from '../../stores/toastStore';
@@ -53,7 +54,7 @@ function trainingDays(pattern: WeekPattern | null): string {
 /** Settings (Settings.dc.html): training, reminders, diet and data, storage, reset. */
 export function SettingsScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const show = useToastStore((s) => s.show);
   const storage = usePwaStore((s) => s.storagePersistence);
   const backup = useBackup('settings_backup');

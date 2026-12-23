@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
@@ -6,7 +7,6 @@ import { ListCard, ListRow } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { LEVEL_MIN_WEEKS } from '../../domain/constants';
 import { formatShortDate } from '../../domain/localDate';
-import { today } from '../../lib/clock';
 import { weekRangeLabel, type DayStatus } from '../../lib/weekPlan';
 import { muscleLabel } from './labels';
 import { loadWeek, weekVolume } from './weekData';
@@ -30,7 +30,7 @@ const TAG: Partial<Record<DayStatus, string>> = {
 /** Plan tab (mockup Plan): this week Mon–Sun with statuses, the other week type, weekly sets. */
 export function PlanScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const current = useLiveQuery(() => loadWeek(db, null, t), [db, t]);
   const [showOther, setShowOther] = useState(false);
   const otherIndex = current ? current.week.index + (current.week.index % 2 === 1 ? 1 : -1) : null;

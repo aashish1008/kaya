@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronRight, Plus, Settings } from 'lucide-react';
@@ -13,7 +14,6 @@ import type { Goal } from '../../db/schema';
 import { bestE1rmByDate, bodyFatSeries } from '../../domain/body';
 import { DEFICIT_MAX_KCAL } from '../../domain/constants';
 import { trendOn, trendSeries } from '../../domain/trend';
-import { today } from '../../lib/clock';
 import { kcalText } from '../food/foodNav';
 import { loadWeek } from '../plan/weekData';
 import { GoalSheet } from './GoalSheet';
@@ -24,7 +24,7 @@ import './me.css';
 /** Goals tab (Goals.dc.html): targets and why, goals with ETAs, level-up, check-ins. */
 export function MeScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const [editing, setEditing] = useState<Goal | 'new' | null>(null);
   const data = useLiveQuery(async () => {
     const [profile, targets, w, m, goals, lifts, level, form, week] = await Promise.all([

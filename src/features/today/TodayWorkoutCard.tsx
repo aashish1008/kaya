@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { logDiagnostic } from '../../db/repos/meta';
@@ -5,7 +6,6 @@ import { Play } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
 import { findInProgress } from '../../db/repos/training';
-import { today } from '../../lib/clock';
 import { estimateMinutes } from '../plan/labels';
 import { loadWeek } from '../plan/weekData';
 import { startPlannedSession } from '../workout/sessionData';
@@ -15,7 +15,7 @@ import './today.css';
 export function TodayWorkoutCard() {
   const db = useDb();
   const navigate = useNavigate();
-  const t = today();
+  const t = useToday();
   const [starting, setStarting] = useState(false);
   const data = useLiveQuery(async () => {
     const week = await loadWeek(db, null, t);

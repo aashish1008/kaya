@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarCheck, Flame, HardDriveDownload, Plus } from 'lucide-react';
@@ -14,7 +15,7 @@ import { addDays, formatDisplayDate, isoWeekday } from '../../domain/localDate';
 import { sumNutrients } from '../../domain/nutrition';
 import { trendOn, trendSeries } from '../../domain/trend';
 import { BACKUP_STALE_DAYS, backupLabel, daysSinceBackup } from '../../lib/backupStatus';
-import { nowMs, timeZone, today } from '../../lib/clock';
+import { nowMs, timeZone } from '../../lib/clock';
 import { kcalText } from '../food/foodNav';
 import { useBackup } from '../me/useBackup';
 import { loadWeek } from '../plan/weekData';
@@ -30,7 +31,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export function TodayScreen() {
   const db = useDb();
   const navigate = useNavigate();
-  const t = today();
+  const t = useToday();
   const [sheet, setSheet] = useState<'weigh' | 'steps' | null>(null);
   const backup = useBackup('today_backup');
   const data = useLiveQuery(async () => {
