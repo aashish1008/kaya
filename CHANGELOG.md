@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.8.0 (23/12/2026)
+
 - Today: week number and week type, weekly streak, calories ring with protein, carbs and fat, trend weight with this week's change, and steps you type in from the Steps tile
 - Weekly check-in on your check-in day (first after two full weeks): trend, food logged, waist and maintenance from your logs, one recommendation, then Keep current or Accept; a missed check-in opens once the next time you open Kaya
 - New targets after Accept: each target old → new, why, and the next check-in date; calories never more than 500 kcal below maintenance
