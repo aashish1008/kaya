@@ -157,6 +157,50 @@ grams = round1(unit.g * qty)
 //   use a 1e-9 tolerance.
 ```
 
+## 20. Weekly check-in, streak and level-up from the logs (v0.8.0, `src/domain/weekly.ts`, `src/db/repos/weekly.ts`)
+```ts
+// When: the check-in weekday (profile.checkin_weekday, default Sunday), first on the check-in day
+//   ≥ 13 days after the program start (§6 compares 2 weeks; a week-1 check-in could only say
+//   "keep"). Start Mon 14/12/2026 → first check-in Sun 27/12/2026 (weeks 1–2).
+//   Missed: opens by itself once on the next app open, then stays as a Today banner.
+// Reviewed weeks: the program weeks of the 7 days before the check-in and the week before
+//   (checkinReview on check-in − 1; the same weeks as checkinReview for a Sunday check-in).
+// Rates (§6): one per reviewed week, trend(check-in morning) vs trend 7 days before, and the
+//   week before that vs 14 days before. The §4 trend carries forward over missed days, so a
+//   rate needs ≥ 1 real weigh-in in its own 7 days; otherwise that week has no rate (never 0 %).
+//   The §5 update needs a weigh-in in the first and last 7 days of its window, and the §7
+//   plateau needs one in the first and last 7 days of its 21. Anything dated after the
+//   check-in (a late check-in) is ignored.
+// Logged days (§6 rule 1): days with kcal > 0 in the 7 full days before the check-in (the
+//   check-in day's log is still open). Average kcal over those days.
+// Recomposition (§6 rule 3) uses the last two waist measurements only when the latest is in
+//   the 14 days before the check-in ("is shrinking"), so an old drop can't hold it on. Strength
+//   test: any of the top 4 main lifts (§19) has a best e1RM after the previous waist
+//   measurement above its best on or before it.
+// Maintenance: tdeeUsed when the §5 window allows (≥ 14 days after week 1, ≥ 80 % logged, no
+//   creatine), else the current targets.tdee_estimate, with the reason shown.
+// currentDeficit = maintenance − current kcal target. New targets via applyCheckin (floors, cap);
+//   when the calories come out the same, protein, carbs and fat are kept exactly as they were;
+//   when a floor or the cap sets the calories, the check-in says so (calories can then change
+//   even on "keep"). Steps: +1,000 never past 10,000 (§16 max); at 10,000 the extra activity is
+//   the other §6 option, one more 30-minute walk or easy bike session a week.
+// Plateau (§7): rate over the 21 days to the check-in, divided by 3, logging over those 21 days.
+// Accept: new targets row effective the day after the check-in, or today if done late (past days
+//   are never re-targeted). Keep current: snapshot only. Recorded events (creatine started, ill,
+//   salty food) are dated to the check-in day; creatine then pauses §5 for 14 days. While any
+//   is ticked, only Keep current is offered (RESEARCH: these shift water weight, so the week's
+//   numbers can't justify a change). One snapshot per check-in (saving again replaces it).
+// Streak (§15): finished weeks only. planned = days with a session (a moved session counts once,
+//   on its new day; a skipped one still counts as planned; an optional day, program_day.optional,
+//   is never planned but counts as done when done); done = finished on its day;
+//   daysLogged = days with kcal > 0. Each week uses the schedule in force on its Monday.
+// Level-up (§14): weeksAtLevel = whole weeks since profile.level_started_on; attendance =
+//   done / planned over the last 6 finished weeks (capped at 100 %); main lifts = compound
+//   exercises in the program in force today. Moving up (allowed early, with a warning) starts
+//   the next level's program next Monday and resets the form self-check; until then the week
+//   keeps the old program's level rules (RIR, fitting) and no second move is offered.
+```
+
 ## Implementation decisions (Phase 1, 21/12/2026)
 Where the rules above were silent or ambiguous, `src/domain` does the following. Each is covered by a unit test.
 

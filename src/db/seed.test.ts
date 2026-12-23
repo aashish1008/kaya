@@ -63,7 +63,7 @@ describe('seed data', () => {
     expect(await db.exercise.count()).toBe(70);
     expect(await db.food.count()).toBe(164);
     expect(await db.program_day.where('program_id').equals('beginner_alt').count()).toBe(10);
-    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@3+foods@2');
+    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@4+foods@2');
     expect(await seedDatabase(db)).toBe('up_to_date');
     expect(await db.food.count()).toBe(164);
   });
@@ -168,5 +168,27 @@ describe('seed data', () => {
       'incline_bb_press',
       'bb_bench_press',
     ]);
+  });
+});
+
+describe('program week patterns', () => {
+  it('every program has a week pattern that names only its own days (or rest)', async () => {
+    const programs = (await import('../../data/programs.json')).default as {
+      programs: {
+        id: string;
+        days: { id: string }[];
+        week_pattern?: { schedule: Record<string, string> }[];
+      }[];
+    };
+    for (const p of programs.programs) {
+      expect(p.week_pattern?.length, p.id).toBeGreaterThan(0);
+      const own = new Set(p.days.map((x) => x.id));
+      for (const entry of p.week_pattern ?? []) {
+        for (const slot of Object.values(entry.schedule)) {
+          for (const id of slot.split('|'))
+            expect(id === 'rest' || own.has(id), `${p.id}: ${id}`).toBe(true);
+        }
+      }
+    }
   });
 });

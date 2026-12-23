@@ -11,7 +11,11 @@ export type MetaKey =
   | 'units'
   | 'rest_timer'
   | 'session_state'
-  | 'session_minutes';
+  | 'session_minutes'
+  /** §14 form self-check ticked for the current level. */
+  | 'form_checked'
+  /** The missed check-in date that already opened by itself once. */
+  | 'checkin_opened_for';
 
 export async function getMeta<T = unknown>(db: KayaDB, key: MetaKey): Promise<T | undefined> {
   return (await db.meta.get(key))?.value as T | undefined;
@@ -19,6 +23,10 @@ export async function getMeta<T = unknown>(db: KayaDB, key: MetaKey): Promise<T 
 
 export async function setMeta(db: KayaDB, key: MetaKey, value: unknown): Promise<void> {
   await db.meta.put({ key, value });
+}
+
+export async function deleteMeta(db: KayaDB, key: MetaKey): Promise<void> {
+  await db.meta.delete(key);
 }
 
 export const DIAGNOSTICS_KEPT = 200;

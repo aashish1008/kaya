@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.8.0 (23/12/2026)
+
+- Today: week number and week type, weekly streak, calories ring with protein, carbs and fat, trend weight with this week's change, and steps you type in from the Steps tile
+- Weekly check-in on your check-in day (first after two full weeks): trend, food logged, waist and maintenance from your logs, one recommendation, then Keep current or Accept; a missed check-in opens once the next time you open Kaya
+- New targets after Accept: each target old → new, why, and the next check-in date; calories never more than 500 kcal below maintenance
+- Tick "Started creatine", "Been ill" or "Very salty food" on the check-in to skip the change; creatine also pauses the maintenance estimate for 2 weeks
+- Goals tab: calories, protein, steps and training with why; goals with progress bars, weight and body-fat ETAs as week ranges; edit, remove or add a goal
+- Level-up checklist with a form self-check and "Move up", which starts the next program the following Monday
+- Check-in history: weight change, food logged, maintenance and what was decided each week
+- Settings: check-in day, dumbbell jump, workout length, diet type and units; reminders to set in the iPhone Clock or Reminders app; Back up now with "Last backup" (amber after 8 days); import a backup; app version
+- Weekly "Back up now" card on Today on your check-in day, or whenever the last backup is over 8 days old
+
 ## 0.7.0 (23/12/2026)
 
 - Morning weigh-in from Today and Progress: step by 0.1 kg (pounds accepted), see the trend before and after, and get asked "Is 86.0 kg right?" when a weight is more than 3 % away from your trend

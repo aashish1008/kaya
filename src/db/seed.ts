@@ -51,7 +51,13 @@ type RawProgram = {
   days_per_week: number;
   notes?: string;
   week_pattern?: unknown;
-  days: { id: string; name: string; cardio?: unknown; exercises?: RawProgramExercise[] }[];
+  days: {
+    id: string;
+    name: string;
+    cardio?: unknown;
+    optional?: boolean;
+    exercises?: RawProgramExercise[];
+  }[];
 };
 type RawFood = Omit<
   Food,
@@ -137,6 +143,7 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
           day_index: dayIndex,
           name: d.name,
           cardio: d.cardio ?? null,
+          optional: d.optional ? 1 : 0,
         }),
       );
       (d.exercises ?? []).forEach((pe, order) => {
