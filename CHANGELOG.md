@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.9.0 (23/12/2026)
+
 - If a screen or sheet ever fails, it shows "Something went wrong" with Try again and Export my data instead of a blank app; the error is kept in a local log
 - Settings → Send diagnostics shares that error log (error messages, screen and versions only) when you choose
 - A clear screen when iPhone storage can't be opened (Private Browsing or a full phone), with what to do
