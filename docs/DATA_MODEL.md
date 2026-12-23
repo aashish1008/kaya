@@ -139,3 +139,11 @@ backup_snapshots(id PK, created_at, from_version int, to_version int, data json)
 - `food.source` adds `'INDB'` (Indian Nutrient Databank 2024, recipe-based values for home dishes such as dal tadka, sabzis and curries). INDB works from raw ingredient weights without cooking losses, so thick home versions are denser than listed; every INDB food is `verified = 0` with a note saying so. `foods.json` v2 holds 164 foods; where each value came from is in `docs/FOOD_SOURCES.md`.
 - Carbohydrate follows the source: IFCT and INDB report available carbohydrate (fibre excluded), USDA reports carbohydrate by difference (fibre included). The difference matters only for fibre-rich foods.
 
+**v0.8.0 (Today, Goals, check-in)**
+- `schedule` can have more than one row: moving up a level adds the next program's row starting next Monday. The row in force on a date is the latest one started on or before it; the first row's `start_date` is the program and diet start, which check-in windows count from.
+- `weekly_checkin.week_start` = the first of the 7 days the check-in closes (check-in date − 6), so the check-in date is `week_start + 6` whatever the check-in weekday. `recommendation` holds the message shown; `accepted` 1 = Accept, 0 = Keep current.
+- `targets.reason` for a check-in row reads `Check-in YYYY-MM-DD: <recommendation>`; one targets row per `effective_from` day (a second accept the same day replaces it).
+- `supplement_event` rows are written from the check-in (`creatine_start`, `illness`, `high_sodium`), dated to the check-in day.
+- `steps_log`: one manual row per date, entered from Today.
+- `meta.form_checked` (bool): §14 form self-check for the current level; cleared on moving up. `meta.checkin_opened_for` (date): the missed check-in that already opened by itself once.
+- `programs.json` v4: `week_pattern` for `intermediate_ul` (Mon Upper-Strength, Tue Lower-Strength, Thu Upper-Volume, Fri Lower-Volume, Sat Arms + Abs, PROGRAM.md) and `advanced_ppl` (Mon–Sat Push A, Pull A, Legs A, Push B, Pull B, Legs B).
