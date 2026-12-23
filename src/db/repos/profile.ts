@@ -1,4 +1,4 @@
-import { nowMs } from '../../lib/clock';
+import { nowMs, today } from '../../lib/clock';
 import type { LocalDate } from '../../domain/localDate';
 import { newId, type KayaDB } from '../db';
 import type { Goal, Profile, Schedule, Targets, WeeklyCheckin } from '../schema';
@@ -61,9 +61,23 @@ export async function saveSchedule(
   return putRow(db, 'schedule', { ...input, id: input.id ?? newId() });
 }
 
-export async function currentSchedule(db: KayaDB): Promise<Schedule | undefined> {
+/**
+ * The schedule in force on `date`: the latest one started on or before it (a level-up adds one
+ * from next Monday), else the first (setup before the program starts).
+ */
+export async function scheduleOn(db: KayaDB, date: LocalDate): Promise<Schedule | undefined> {
+  const all = (await db.schedule.toArray()).sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
+  return all.filter((x) => x.start_date <= date).at(-1) ?? all[0];
+}
+
+/** The first schedule: its start is the diet and program start (check-in windows count from it). */
+export async function firstSchedule(db: KayaDB): Promise<Schedule | undefined> {
   const all = await db.schedule.toArray();
-  return all.sort((a, b) => (a.start_date < b.start_date ? 1 : -1))[0];
+  return all.sort((a, b) => (a.start_date < b.start_date ? -1 : 1))[0];
+}
+
+export async function currentSchedule(db: KayaDB): Promise<Schedule | undefined> {
+  return scheduleOn(db, today());
 }
 
 // ---- Weekly check-ins ---------------------------------------------------------------
