@@ -145,6 +145,46 @@ describe('weekly check-in', () => {
   });
 });
 
+describe('fitness review fixes', () => {
+  it('an optional day (Upper/Lower Saturday arms) is not counted as planned', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    at('2026-12-22T07:00');
+    await moveUpLevel(db, d('2026-12-22'));
+    at('2027-01-05T07:00');
+    const last = (await weekHistory(db, d('2027-01-05'))).at(-1);
+    expect(last).toMatchObject({ from: '2026-12-28', planned: 4, done: 0 });
+  });
+
+  it('a second move up before Monday does nothing (no skipping a level)', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    at('2026-12-22T07:00');
+    await moveUpLevel(db, d('2026-12-22'));
+    const status = await levelUpStatus(db, d('2026-12-22'));
+    expect(status.next).toBeNull();
+    expect(status.pendingFrom).toBe('2026-12-28');
+    await moveUpLevel(db, d('2026-12-22'));
+    expect(await getProfile(db)).toMatchObject({ level: 'intermediate' });
+    expect((await db.schedule.toArray()).map((x) => x.program_id).sort()).toEqual([
+      'beginner_alt',
+      'intermediate_ul',
+    ]);
+  });
+
+  it('saving the same check-in twice keeps one row', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    for (let x = START; x <= d('2026-12-27'); x = addDays(x, 1)) await saveWeight(db, x, 80);
+    at('2026-12-27T08:00');
+    const s = await loadCheckin(db, d('2026-12-27'));
+    await saveCheckinDecision(db, s!, { accepted: false, events: [] });
+    await saveCheckinDecision(db, s!, { accepted: false, events: [] });
+    expect(await checkinHistory(db)).toHaveLength(1);
+    expect((await checkinHistory(db))[0]?.trend_start).toBe(80);
+  });
+});
+
 describe('level up (§14)', () => {
   it('lists the checks, and moving up switches program from next Monday', async () => {
     const db = getDb();

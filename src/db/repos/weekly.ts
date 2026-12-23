@@ -47,11 +47,13 @@ export async function weekHistory(db: KayaDB, today: LocalDate): Promise<WeekRec
     const to = addDays(from, 6);
     const schedule = await scheduleOn(db, from);
     if (!schedule) continue;
-    const [sessions, overrides, food] = await Promise.all([
+    const [sessions, overrides, food, programDays] = await Promise.all([
       db.workout_session.where('date').between(from, to, true, true).toArray(),
       overridesBetween(db, from, to),
       foodLogBetween(db, from, to),
+      db.program_day.where('program_id').equals(schedule.program_id).toArray(),
     ]);
+    const optional = new Set(programDays.filter((x) => x.optional === 1).map((x) => x.id));
     const week = planWeek({
       pattern: schedule.week_pattern as WeekPattern,
       programStart: schedule.start_date,
@@ -61,9 +63,10 @@ export async function weekHistory(db: KayaDB, today: LocalDate): Promise<WeekRec
       overrides,
     });
     const sessionDays = week.days.filter((d) => d.dayId != null && d.status !== 'moved');
+    // An optional day is never planned; doing it still counts as done (attendance caps at 1).
     out.push({
       from,
-      planned: sessionDays.length,
+      planned: sessionDays.filter((d) => !optional.has(d.dayId as string)).length,
       done: sessionDays.filter((d) => d.status === 'done').length,
       daysLogged: new Set(food.filter((f) => f.kcal > 0).map((f) => f.date)).size,
     });
@@ -131,10 +134,14 @@ export async function loadCheckin(
       loaded: byId.get(l.exerciseId)?.load === 'external',
     })),
   );
-  const lastWeight = w.filter((x) => x.date <= checkinDate).at(-1)?.weight_kg ?? 0;
+  // No weigh-in yet on or before the check-in: the first one (setup) keeps the BMR floor real.
+  const lastWeight =
+    w.filter((x) => x.date <= checkinDate).at(-1)?.weight_kg ?? w[0]?.weight_kg ?? 0;
   return buildCheckin({
     checkinDate,
-    reviewWeeks: checkinReview(start, checkinDate),
+    // The 7 days a check-in closes end the day before it; for a Sunday check-in that is the
+    // same program week, for other weekdays the week before.
+    reviewWeeks: checkinReview(start, addDays(checkinDate, -1)),
     window: tdeeWindow(start, checkinDate),
     weights: w.map((x) => ({ date: x.date, weightKg: x.weight_kg })),
     intake,
@@ -174,14 +181,14 @@ export async function saveCheckinDecision(
   const c = s.checkinDate;
   const day = clockToday();
   const effective = addDays(c, 1) > day ? addDays(c, 1) : day;
-  const trendStart =
-    s.trendKg != null && s.weekRatePct != null
-      ? Math.round((s.trendKg / (1 + s.weekRatePct / 100)) * 100) / 100
-      : null;
+  const trendStart = s.trendWeekAgoKg == null ? null : Math.round(s.trendWeekAgoKg * 100) / 100;
+  const weekStart = addDays(c, -6);
   await db.transaction('rw', [db.weekly_checkin, db.targets, db.supplement_event], async () => {
+    // One row per check-in: a double tap or a second save replaces the first.
+    const existing = await db.weekly_checkin.where('week_start').equals(weekStart).first();
     await db.weekly_checkin.put({
-      id: newId(),
-      week_start: addDays(c, -6),
+      id: existing?.id ?? newId(),
+      week_start: weekStart,
       trend_start: trendStart,
       trend_end: s.trendKg,
       pct_change: s.weekRatePct,
@@ -218,17 +225,42 @@ export async function saveCheckinDecision(
   });
 }
 
-export type LevelStatus = LevelGate & { weeksAtLevel: number; attendance6w: number };
+export type LevelStatus = LevelGate & {
+  weeksAtLevel: number;
+  attendance6w: number;
+  /** Set after moving up, until the new program starts (Monday): no second move meanwhile. */
+  pendingFrom: LocalDate | null;
+};
+
+/** Compound exercises in the program in force on `date` (the §14 "main lifts"). */
+async function mainLiftIds(db: KayaDB, date: LocalDate): Promise<Set<string>> {
+  const schedule = await scheduleOn(db, date);
+  if (!schedule) return new Set();
+  const days = await db.program_day.where('program_id').equals(schedule.program_id).toArray();
+  const pes = await db.program_exercise
+    .where('program_day_id')
+    .anyOf(days.map((x) => x.id))
+    .toArray();
+  const ids = [...new Set(pes.map((pe) => pe.exercise_id))];
+  const exercises = await db.exercise.bulkGet(ids);
+  return new Set(exercises.flatMap((e) => (e && e.mechanic === 'compound' ? [e.id] : [])));
+}
 
 /** §14 gate from the logs: weeks at level, stalled main lifts, 6-week attendance, form check. */
 export async function levelUpStatus(db: KayaDB, today: LocalDate): Promise<LevelStatus> {
-  const [profile, history, states, exercises, formChecked] = await Promise.all([
+  const [profile, history, states, main, formChecked, schedules] = await Promise.all([
     getProfile(db),
     weekHistory(db, today),
     db.exercise_state.toArray(),
-    db.exercise.toArray(),
+    mainLiftIds(db, today),
     getMeta<boolean>(db, 'form_checked'),
+    db.schedule.toArray(),
   ]);
+  const pendingFrom =
+    schedules
+      .filter((x) => x.start_date > today)
+      .map((x) => x.start_date)
+      .sort()[0] ?? null;
   const level = profile?.level ?? 'beginner';
   const started = profile?.level_started_on ?? today;
   const weeksAtLevel = Math.max(0, Math.floor(daysBetween(started, today) / 7));
@@ -237,15 +269,16 @@ export async function levelUpStatus(db: KayaDB, today: LocalDate): Promise<Level
     last6.reduce((n, w) => n + w.planned, 0),
     last6.reduce((n, w) => n + w.done, 0),
   );
-  const compound = new Set(exercises.filter((e) => e.mechanic === 'compound').map((e) => e.id));
   const gate = levelUpGate({
     level,
     weeksAtLevel,
-    mainLiftStates: states.filter((s) => compound.has(s.exercise_id)).map(toDomainState),
+    mainLiftStates: states.filter((s) => main.has(s.exercise_id)).map(toDomainState),
     attendance6w: att,
     formChecked: formChecked === true,
   });
-  return { ...gate, weeksAtLevel, attendance6w: att };
+  return pendingFrom
+    ? { ...gate, next: null, eligible: false, weeksAtLevel: 0, attendance6w: att, pendingFrom }
+    : { ...gate, weeksAtLevel, attendance6w: att, pendingFrom: null };
 }
 
 /**
@@ -257,14 +290,11 @@ export async function moveUpLevel(db: KayaDB, today: LocalDate): Promise<void> {
   const profile = await getProfile(db);
   if (!profile) return;
   const status = await levelUpStatus(db, today);
-  if (!status.next) return;
+  if (!status.next || status.pendingFrom) return;
   const program = await db.program.where('level').equals(status.next).first();
   if (!program?.week_pattern) throw new Error(`No ${status.next} program loaded`);
   const monday = addDays(startOfWeekMonday(today), 7);
   await db.transaction('rw', [db.profile, db.schedule, db.meta], async () => {
-    // A move up already waiting for Monday is replaced, not stacked.
-    const pending = (await db.schedule.toArray()).filter((x) => x.start_date > today);
-    await db.schedule.bulkDelete(pending.map((x) => x.id));
     await db.schedule.put({
       id: newId(),
       program_id: program.id,

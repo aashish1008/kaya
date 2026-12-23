@@ -1,7 +1,7 @@
 import type { KayaDB } from '../../db/db';
 import { getMeta, setMeta } from '../../db/repos/meta';
 import { lastSessionSets, loadDayPlan } from '../../db/repos/plan';
-import { currentSchedule, getProfile } from '../../db/repos/profile';
+import { getProfile, scheduleOn } from '../../db/repos/profile';
 import { setsForSession, workSetHistory } from '../../db/repos/training';
 import type { Exercise, SetLog, WorkoutSession } from '../../db/schema';
 import { planExercise, type PlannedExercise } from '../../lib/training';
@@ -63,8 +63,12 @@ export async function loadWorkout(db: KayaDB, sessionId: string): Promise<Workou
       : await fittedDayPlan(db, session.program_day_id, session.date)
     : null;
   const sets = await setsForSession(db, sessionId);
-  const schedule = await currentSchedule(db);
+  const schedule = await scheduleOn(db, session.date);
   const week = schedule ? Math.max(1, weekIndex(schedule.start_date, session.date)) : 1;
+  // The level of the program in force that day: after moving up, the rest of the week keeps
+  // the old level's reps in reserve until the new program starts on Monday.
+  const program = schedule ? await db.program.get(schedule.program_id) : undefined;
+  const level = (program?.level as typeof profile.level | undefined) ?? profile.level;
   const allExercises = await db.exercise.toArray();
   const exercisesById = new Map(allExercises.map((e) => [e.id, e]));
 
@@ -89,7 +93,7 @@ export async function loadWorkout(db: KayaDB, sessionId: string): Promise<Workou
     const found = state.weights[exercise.id];
     items.push({
       ...base,
-      rir: targetRir({ level: profile.level, weekIndex: week, mechanic: exercise.mechanic }),
+      rir: targetRir({ level, weekIndex: week, mechanic: exercise.mechanic }),
       weightKg: base.weightKg ?? found ?? null,
       needsStartingWeight: base.needsStartingWeight && found == null,
       hint:
