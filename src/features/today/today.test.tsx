@@ -60,6 +60,17 @@ describe('Today', () => {
     ).toBeInTheDocument();
   });
 
+  it('before the program starts, says when week 1 begins instead of "rest day"', async () => {
+    at('2026-12-12T08:00');
+    renderAt();
+    expect(
+      await screen.findByRole('heading', { name: 'Week 1 starts Monday' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Program starts Mon 14/12/2026')).toBeInTheDocument();
+    expect(screen.getByText('Sat 12/12/2026')).toBeInTheDocument(); // no "Week 1" yet
+    expect(screen.queryByText('Rest and recover')).toBeNull();
+  });
+
   it('shows the trend weight and its change this week', async () => {
     for (let i = 0; i <= 7; i++) await saveWeight(db, addDays(d('2026-12-14'), i), 80 - i * 0.2);
     renderAt();

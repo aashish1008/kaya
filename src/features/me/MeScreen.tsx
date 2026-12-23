@@ -123,7 +123,11 @@ export function MeScreen() {
             Weekly check-ins <ChevronRight size={16} aria-hidden="true" />
           </Link>
         </div>
-        {sorted.length === 0 ? <p className="empty">No goals yet.</p> : null}
+        {sorted.length === 0 ? (
+          <p className="empty">
+            No goals yet. Tap Add goal to set a weight, waist or body-fat target.
+          </p>
+        ) : null}
         {sorted.map((g) => {
           const v = goalView(g, now, t);
           return (

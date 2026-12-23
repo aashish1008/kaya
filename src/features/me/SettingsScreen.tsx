@@ -292,9 +292,7 @@ export function SettingsScreen() {
         <ResetApp />
       </section>
 
-      <p className="me-storage" aria-live="polite">
-        Storage: {STORAGE_LABEL[storage]}
-      </p>
+      <p className="me-storage">Storage: {STORAGE_LABEL[storage]}</p>
       <p className="me-section__text">
         General fitness information, not medical advice. Check with a doctor if you have a health
         condition.

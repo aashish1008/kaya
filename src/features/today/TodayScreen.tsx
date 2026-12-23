@@ -63,7 +63,7 @@ export function TodayScreen() {
 
   const idx = week?.week.index ?? 0;
   const eyebrow =
-    idx >= 1
+    idx >= 1 && week && t >= week.week.from
       ? `${formatDisplayDate(t)} · Week ${idx} · ${week?.week.label.replace(/ week$/i, '')}`
       : formatDisplayDate(t);
 

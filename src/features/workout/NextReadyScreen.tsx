@@ -60,7 +60,26 @@ export function NextReadyScreen() {
     return { session, next, rows, volume };
   }, [db, sessionId]);
 
-  if (!data) return null;
+  if (data === undefined) return null;
+  if (data === null) {
+    return (
+      <SubScreen
+        title="Workout saved"
+        backTo="/plan"
+        actions={
+          <button
+            type="button"
+            className="btn-lg btn-lg--primary"
+            onClick={() => navigate('/', { replace: true })}
+          >
+            Done
+          </button>
+        }
+      >
+        <p className="empty">Your workout is saved. Open the Plan tab to see what&apos;s next.</p>
+      </SubScreen>
+    );
+  }
   const { next, rows, volume } = data;
 
   return (

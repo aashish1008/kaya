@@ -2,7 +2,8 @@ import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { logDiagnostic } from '../../db/repos/meta';
-import { Play } from 'lucide-react';
+import { ChevronRight, Play } from 'lucide-react';
+import { formatDisplayDate } from '../../domain/localDate';
 import { Link, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
 import { findInProgress } from '../../db/repos/training';
@@ -20,16 +21,18 @@ export function TodayWorkoutCard() {
   const data = useLiveQuery(async () => {
     const week = await loadWeek(db, null, t);
     const open = await findInProgress(db);
-    if (!week) return { open, day: null, plan: null, n: 0, total: 0, budget: 60 };
+    if (!week) return { open, day: null, plan: null, n: 0, total: 0, budget: 60, startsOn: null };
+    // Before the program's first Monday the week index is clamped to 1: say when it starts.
+    const startsOn = t < week.week.from ? week.week.from : null;
     const sessions = week.week.days.filter((d) => d.dayId != null && d.status !== 'rest');
     const day = week.week.days.find((d) => d.date === t) ?? null;
     const plan = day?.dayId ? (week.plans.get(day.dayId) ?? null) : null;
     const n = day ? sessions.findIndex((d) => d.date === day.date) + 1 : 0;
-    return { open, day, plan, n, total: sessions.length, budget: week.budgetMin };
+    return { open, day, plan, n, total: sessions.length, budget: week.budgetMin, startsOn };
   }, [db, t]);
 
   if (!data) return null;
-  const { open, day, plan, n, total, budget } = data;
+  const { open, day, plan, n, total, budget, startsOn } = data;
 
   if (open) {
     return (
@@ -47,6 +50,21 @@ export function TodayWorkoutCard() {
     );
   }
 
+  if (startsOn && !open) {
+    return (
+      <section className="today-card today-card--rest" aria-label="Today">
+        <span className="today-card__eyebrow">Program starts {formatDisplayDate(startsOn)}</span>
+        <h2 className="today-card__title">Week 1 starts Monday</h2>
+        <p className="today-card__list">
+          Until then, weigh in each morning and log your food. Your first check-in uses it.
+        </p>
+        <Link to="/plan" className="today-card__link">
+          See week 1 <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      </section>
+    );
+  }
+
   if (!day || !plan || day.status === 'rest') {
     return (
       <section className="today-card today-card--rest" aria-label="Today">
@@ -54,7 +72,7 @@ export function TodayWorkoutCard() {
         <h2 className="today-card__title">Rest and recover</h2>
         <p className="today-card__list">Weigh in, measure, and get your steps in.</p>
         <Link to="/plan" className="today-card__link">
-          See your plan ›
+          See your plan <ChevronRight size={16} aria-hidden="true" />
         </Link>
       </section>
     );
@@ -89,7 +107,8 @@ export function TodayWorkoutCard() {
         <p className="today-card__done">Done today. Nice work.</p>
       ) : status === 'skipped' || status === 'moved' ? (
         <Link to={`/plan/day/${day.date}`} className="today-card__link">
-          {status === 'moved' ? 'Moved to Sunday' : 'Skipped'} · change ›
+          {status === 'moved' ? 'Moved to Sunday' : 'Skipped'} · change{' '}
+          <ChevronRight size={16} aria-hidden="true" />
         </Link>
       ) : (
         <button

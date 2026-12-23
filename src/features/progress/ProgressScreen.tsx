@@ -1,7 +1,7 @@
 import { ChangeText } from '../../components/ChangeText';
 import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
-import { Camera, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -295,11 +295,7 @@ export function ProgressScreen() {
             <span className="list-row__sub">Front · side · back, every 2 weeks</span>
           </span>
           <span className="list-row__value tone-accent">
-            {sets ? (
-              `${sets} ${sets === 1 ? 'set' : 'sets'}`
-            ) : (
-              <Camera size={18} aria-label="Take photos" />
-            )}
+            {sets ? `${sets} ${sets === 1 ? 'set' : 'sets'}` : 'None yet'}
           </span>
         </Link>
       </div>

@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -78,7 +79,7 @@ export function PlanScreen() {
         </span>
         <span className="plan-why__text">{WHY[w.label] ?? ''}</span>
         <Link to="/plan/workouts" className="plan-why__link">
-          See every exercise, set and rep ›
+          See every exercise, set and rep <ChevronRight size={16} aria-hidden="true" />
         </Link>
       </section>
 

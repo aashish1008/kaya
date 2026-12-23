@@ -7,9 +7,9 @@ type Props = { howto: NonNullable<Exercise['howto']> };
 export function HowTo({ howto }: Props) {
   return (
     <section className="list-card howto-card" aria-labelledby="howto-title">
-      <span id="howto-title" className="list-card__title">
+      <h2 id="howto-title" className="list-card__title">
         How to
-      </span>
+      </h2>
       <div className="howto-part">
         <h3 className="howto-part__title">Set up</h3>
         <ul className="howto-list">
