@@ -1,4 +1,5 @@
 import { nowMs, timeZone, today } from '../../lib/clock';
+import type { LocalDate } from '../../domain/localDate';
 import { newId, type KayaDB } from '../db';
 import { validate, type ExerciseStateRow, type SetLog, type WorkoutSession } from '../schema';
 import { alive, putRow, softDelete } from './base';
@@ -139,4 +140,45 @@ export async function sessionsBetween(
   to: string,
 ): Promise<WorkoutSession[]> {
   return db.workout_session.where('date').between(from, to, true, true).toArray();
+}
+
+export type LiftHistory = {
+  exerciseId: string;
+  sessions: number;
+  sets: { date: LocalDate; weightKg: number; reps: number }[];
+};
+
+/**
+ * Completed work sets (no warm-ups) of finished workouts, by lift, oldest first, with the
+ * workout's date. Used by Progress → Strength. Lifts appear in order of first use.
+ */
+export async function liftHistory(db: KayaDB): Promise<LiftHistory[]> {
+  const sessions = new Map(
+    (await db.workout_session.toArray()).filter((s) => s.ended_at != null).map((s) => [s.id, s]),
+  );
+  const sets = (await db.set_log.toArray())
+    .filter(
+      (s) =>
+        alive(s) &&
+        s.completed === 1 &&
+        s.is_warmup === 0 &&
+        s.reps != null &&
+        sessions.has(s.session_id),
+    )
+    .sort((a, b) => (a.completed_at ?? 0) - (b.completed_at ?? 0));
+  const out = new Map<string, LiftHistory & { ids: Set<string> }>();
+  for (const s of sets) {
+    const session = sessions.get(s.session_id);
+    if (!session) continue;
+    const row = out.get(s.exercise_id) ?? {
+      exerciseId: s.exercise_id,
+      sessions: 0,
+      sets: [],
+      ids: new Set(),
+    };
+    row.ids.add(s.session_id);
+    row.sets.push({ date: session.date, weightKg: s.weight_kg, reps: s.reps ?? 0 });
+    out.set(s.exercise_id, row);
+  }
+  return [...out.values()].map(({ ids, ...r }) => ({ ...r, sessions: ids.size }));
 }
