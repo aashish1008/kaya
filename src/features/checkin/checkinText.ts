@@ -11,7 +11,9 @@ export function recommendationTitle(r: Recommendation): string {
     case 'decrease':
       return `Eat ${kcalText(-r.kcalDelta)} kcal less`;
     case 'add_activity':
-      return `Add ${kcalText(r.stepsDelta)} steps a day`;
+      return r.stepsDelta > 0
+        ? `Add ${kcalText(r.stepsDelta)} steps a day`
+        : 'Add one 30-minute walk a week';
     case 'recomposition':
       return 'Recomposition: no change';
     case 'keep':

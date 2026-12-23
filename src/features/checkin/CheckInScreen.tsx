@@ -138,6 +138,15 @@ export function CheckInScreen() {
         </p>
       </section>
 
+      {s.floor ? (
+        <p className="checkin-note">
+          {s.floor === 'max_deficit'
+            ? `Calories set to ${kcalText(s.kcal)} to stay within 500 kcal of your maintenance.`
+            : s.floor === 'bmr'
+              ? `Calories kept at ${kcalText(s.kcal)} so they never drop below your resting needs.`
+              : `Calories kept at the ${kcalText(s.kcal)} kcal minimum.`}
+        </p>
+      ) : null}
       {s.plateau ? (
         <p className="hint">
           Weight and waist have held steady for 3 weeks while you logged. This happens; the check-in
