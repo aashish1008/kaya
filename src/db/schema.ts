@@ -153,6 +153,8 @@ export const programDaySchema = z.object({
   day_index: z.number().int().min(0),
   name: z.string().min(1),
   cardio: json.nullable(),
+  /** 1 = an optional day (e.g. Upper/Lower Saturday arms): not counted as planned (§20). */
+  optional: flag.default(0),
 });
 
 export const programExerciseSchema = z

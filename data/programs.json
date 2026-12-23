@@ -825,6 +825,7 @@
     {
      "id": "ul_arms",
      "name": "Arms + Abs (optional)",
+     "optional": true,
      "exercises": [
       {
        "exercise_id": "dip",
