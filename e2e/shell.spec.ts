@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { onboard } from './helpers';
 
 test('tabs, install guide and no external requests', async ({ page }) => {
   const external: string[] = [];
@@ -9,6 +10,8 @@ test('tabs, install guide and no external requests', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('dialog', { name: 'Install Kaya on your iPhone' })).toBeVisible();
   await page.getByRole('button', { name: 'Got it' }).click();
+  // The tabs need a finished setup.
+  await onboard(page);
 
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const [tab, header] of [
@@ -22,7 +25,7 @@ test('tabs, install guide and no external requests', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(header);
   }
 
-  await page.reload();
+  await page.goto('./');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(external).toEqual([]);
 });

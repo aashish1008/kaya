@@ -166,7 +166,7 @@ export function CustomFoodScreen() {
         <NumberField label="Fat" unit="g" value={fat} onChange={setFat} decimals={1} />
         <NumberField label="Fibre" unit="g" value={fibre} onChange={setFibre} decimals={1} />
       </div>
-      <p className="muted-note" aria-live="polite">
+      <p className="muted-note">
         {check
           ? check.ok
             ? `Check: 4×protein + 4×carbs + 9×fat = ${check.computed} kcal, close to the ${kcal} you entered (${per}).`

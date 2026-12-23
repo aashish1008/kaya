@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -6,14 +7,13 @@ import { checkinHistory, firstSchedule, getProfile } from '../../db/repos/profil
 import { dueCheckinOn } from '../../db/repos/weekly';
 import { FIRST_CHECKIN_AFTER_DAYS } from '../../domain/constants';
 import { addDays, formatDisplayDate, isoWeekday } from '../../domain/localDate';
-import { today } from '../../lib/clock';
 import { kcalText } from '../food/foodNav';
 import './me.css';
 
 /** Weekly check-in history (PRD Me: weight change, avg kcal, adherence, TDEE, adjustment). */
 export function CheckinHistoryScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const data = useLiveQuery(async () => {
     const [history, due, first, profile] = await Promise.all([
       checkinHistory(db),

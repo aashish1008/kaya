@@ -173,7 +173,7 @@ export function GoalSheet({
           </p>
         ) : null}
         {error ? (
-          <p id="goal-err" className="field__error">
+          <p id="goal-err" className="field__error" role="alert">
             {error}
           </p>
         ) : null}

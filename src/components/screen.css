@@ -72,6 +72,7 @@
 }
 
 .list-card__title {
+  margin: 0;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -420,4 +421,26 @@ a.list-row {
 
 .nowrap {
   white-space: nowrap;
+}
+
+/* RELIABILITY §4: error boundary fallback */
+.error-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  margin: var(--gap-xl) 0;
+  padding: var(--card-pad);
+  border-radius: var(--radius-card-sm);
+  border: 1px solid var(--warn);
+  background: var(--surface);
+}
+.error-box__title {
+  margin: 0;
+  font-size: var(--fs-section);
+}
+.error-box__text {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  line-height: 1.45;
 }

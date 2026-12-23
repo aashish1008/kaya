@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { ErrorBoundary } from './ErrorBoundary';
 import '../pwa/pwa.css';
 import './screen.css';
 
@@ -19,7 +20,7 @@ type Props = {
 };
 
 /** A small modal bottom sheet asking to confirm one action (Cancel / confirm). */
-export function ConfirmSheet({
+function ConfirmSheetBody({
   title,
   message,
   confirmLabel,
@@ -81,5 +82,14 @@ export function ConfirmSheet({
       </section>
     </div>,
     document.body,
+  );
+}
+
+/** A small modal bottom sheet asking to confirm one action; a crash inside stays in the sheet. */
+export function ConfirmSheet(props: Props) {
+  return (
+    <ErrorBoundary area={props.title} onClose={props.onCancel}>
+      <ConfirmSheetBody {...props} />
+    </ErrorBoundary>
   );
 }

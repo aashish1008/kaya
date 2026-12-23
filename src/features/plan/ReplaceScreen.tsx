@@ -46,7 +46,14 @@ export function ReplaceScreen() {
     return { current, options };
   }, [db, id]);
 
-  if (!data) return null;
+  if (data === undefined) return null;
+  if (data === null) {
+    return (
+      <SubScreen title="Exercise not found" backTo="/plan">
+        <p className="empty">This exercise is not in the library.</p>
+      </SubScreen>
+    );
+  }
   const { current, options } = data;
   const shown = options.filter((e) => filter === 'all' || e.equipment === filter);
   const choice = options.find((e) => e.id === picked);
@@ -129,7 +136,11 @@ export function ReplaceScreen() {
         exercise.
       </p>
       {!pe ? <p className="empty">Open this from a day in your plan to replace it there.</p> : null}
-      {error ? <p className="field__error">{error}</p> : null}
+      {error ? (
+        <p className="field__error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </SubScreen>
   );
 }

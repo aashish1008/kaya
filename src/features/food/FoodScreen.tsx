@@ -1,3 +1,4 @@
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -19,7 +20,6 @@ import type { FoodLog } from '../../db/schema';
 import { addDays, formatDisplayDate } from '../../domain/localDate';
 import { isLowProteinMeal, mealsOfDay, sumNutrients } from '../../domain/nutrition';
 import { MEAL_PROTEIN_MIN_G } from '../../domain/constants';
-import { today } from '../../lib/clock';
 import { useToastStore } from '../../stores/toastStore';
 import { defaultMeal, gText, kcalText, mealLabel, useFoodParams } from './foodNav';
 import '../../components/screen.css';
@@ -37,7 +37,7 @@ export function FoodScreen() {
   const db = useDb();
   const navigate = useNavigate();
   const { date } = useFoodParams();
-  const t = today();
+  const t = useToday();
   const show = useToastStore((s) => s.show);
   const [item, setItem] = useState<FoodLog | null>(null);
   const [saving, setSaving] = useState<string | null>(null);

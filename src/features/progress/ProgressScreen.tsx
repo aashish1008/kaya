@@ -1,5 +1,7 @@
+import { ChangeText } from '../../components/ChangeText';
+import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
-import { Camera, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -19,9 +21,8 @@ import {
 import { NAVY_ERROR_LABEL } from '../../domain/constants';
 import { type LocalDate } from '../../domain/localDate';
 import { trendSeries } from '../../domain/trend';
-import { today } from '../../lib/clock';
 import { WeighInSheet } from './WeighInSheet';
-import { changeText, dateOnly, isGoodChange, SITES } from './progressText';
+import { dateOnly, isGoodChange, SITES } from './progressText';
 import '../../components/screen.css';
 import './progress.css';
 
@@ -46,7 +47,7 @@ const RANGE_WORDS: Record<ProgressRange, string> = {
 /** Progress tab (Progress.dc.html): trends, the measurement grid and photos. */
 export function ProgressScreen() {
   const db = useDb();
-  const t = today();
+  const t = useToday();
   const [metric, setMetric] = useState<Metric>('weight');
   const [range, setRange] = useState<ProgressRange>('12w');
   const [lift, setLift] = useState<string | null>(null);
@@ -211,7 +212,7 @@ export function ProgressScreen() {
                 </p>
                 {change != null && line.length > 1 ? (
                   <p className={`progress-chart__change${good ? ' tone-good' : ''}`}>
-                    {changeText(change, unit)}
+                    <ChangeText change={change} unit={unit} />
                   </p>
                 ) : null}
               </div>
@@ -265,7 +266,7 @@ export function ProgressScreen() {
                 <span
                   className={`progress-grid__change${c && isGoodChange(s.key, c.change) ? ' tone-good' : ''}`}
                 >
-                  {c ? changeText(c.change, 'cm') : 'Not yet'}
+                  {c ? <ChangeText change={c.change} unit="cm" /> : 'Not yet'}
                 </span>
               </div>
             );
@@ -279,10 +280,10 @@ export function ProgressScreen() {
               <span
                 className={`progress-grid__change${(topLiftSeries.at(-1)?.e1rm ?? 0) > (topLiftSeries[0]?.e1rm ?? 0) ? ' tone-good' : ''}`}
               >
-                {changeText(
-                  (topLiftSeries.at(-1)?.e1rm ?? 0) - (topLiftSeries[0]?.e1rm ?? 0),
-                  'kg',
-                )}
+                <ChangeText
+                  change={(topLiftSeries.at(-1)?.e1rm ?? 0) - (topLiftSeries[0]?.e1rm ?? 0)}
+                  unit="kg"
+                />
               </span>
             </div>
           ) : null}
@@ -294,11 +295,7 @@ export function ProgressScreen() {
             <span className="list-row__sub">Front · side · back, every 2 weeks</span>
           </span>
           <span className="list-row__value tone-accent">
-            {sets ? (
-              `${sets} ${sets === 1 ? 'set' : 'sets'}`
-            ) : (
-              <Camera size={18} aria-label="Take photos" />
-            )}
+            {sets ? `${sets} ${sets === 1 ? 'set' : 'sets'}` : 'None yet'}
           </span>
         </Link>
       </div>

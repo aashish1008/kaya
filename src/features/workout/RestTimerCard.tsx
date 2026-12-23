@@ -35,8 +35,11 @@ export function RestTimerCard({ timer, defaultSec, onChange }: Props) {
         <p className="rest__label">
           {timer ? (left === 0 ? 'Rest over' : 'Rest timer') : 'Rest timer'}
         </p>
-        <p className="rest__time" role="timer" aria-live={left === 0 ? 'assertive' : 'off'}>
+        <p className="rest__time" role="timer">
           {formatMinSec(left)}
+        </p>
+        <p className="visually-hidden" role="status">
+          {timer && left === 0 ? 'Rest over. Start your next set.' : ''}
         </p>
         {!timer ? <p className="rest__note">Starts when you tick a set</p> : null}
       </div>
