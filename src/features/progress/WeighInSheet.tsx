@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Minus, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { useDb } from '../../db/DbContext';
 import { saveWeight, weights } from '../../db/repos/body';
 import { logDiagnostic } from '../../db/repos/meta';
@@ -21,7 +22,7 @@ import './progress.css';
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Morning weigh-in (WeighIn.dc.html): one weight per day, checked against the trend. */
-export function WeighInSheet({ onClose }: { onClose: () => void }) {
+function WeighInBody({ onClose }: { onClose: () => void }) {
   const db = useDb();
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -234,5 +235,14 @@ export function WeighInSheet({ onClose }: { onClose: () => void }) {
       </section>
     </div>,
     document.body,
+  );
+}
+
+/** Morning weigh-in sheet; a crash inside shows Try again / Close in the sheet, not the tab. */
+export function WeighInSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <ErrorBoundary area="Weigh-in" onClose={onClose}>
+      <WeighInBody onClose={onClose} />
+    </ErrorBoundary>
   );
 }
