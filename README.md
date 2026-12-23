@@ -54,14 +54,14 @@ Kaya tells you exactly what to do in the gym each day, logs every set and meal (
 - Every tap is saved instantly. An unfinished workout survives closing the app or locking the phone.
 - Dark theme, 44 px touch targets, metric units, DD/MM/YYYY dates and a 24-hour clock.
 
-Some of these features are still being built. [Status and roadmap](#status-and-roadmap) shows what is available today.
-
 ## Install on iPhone
 1. Open **https://aashish1008.github.io/kaya/** in **Safari**.
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 3. Open **Kaya** from the Home Screen icon. It runs full screen and works offline from then on.
 
 When a new version is published, the app shows **New version ready — Reload**. Tap it when you're not in the middle of a workout.
+
+The full guide, with setup, your first backup to iCloud Drive, restoring on a new phone and troubleshooting, is in [`docs/INSTALL.md`](docs/INSTALL.md).
 
 > Open Kaya from the Home Screen icon rather than a Safari tab. The installed app keeps its own storage; data in a normal tab is more likely to be cleared.
 
@@ -81,11 +81,11 @@ Kaya is built in phases. Each phase ships as a release (see [Releases](https://g
 | 0.3.0 | On-device storage, seed data, backups and restore | Released |
 | 0.4.0 | Onboarding and starting targets | Released |
 | 0.5.0 | Plan and workout logging | Released |
-| 0.6.0 | Food logging | Planned |
-| 0.7.0 | Body tracking and Progress | Planned |
-| 0.8.0 | Today, Goals, weekly check-in, Settings | Planned |
-| 0.9.0 | Reliability and polish | Planned |
-| 1.0.0 | Go live on iPhone | Planned |
+| 0.6.0 | Food logging | Released |
+| 0.7.0 | Body tracking and Progress | Released |
+| 0.8.0 | Today, Goals, weekly check-in, Settings | Released |
+| 0.9.0 | Reliability and polish | Released |
+| 1.0.0 | Go live on iPhone | Released |
 
 What this edition can't do, because it's a free web app: it can't read Apple Health steps (you enter them by hand), it has no scheduled notifications (use the iPhone Clock or Reminders app), and the rest timer needs the screen on. A paid native edition is described in [`docs/IOS_PUBLISH.md`](docs/IOS_PUBLISH.md).
 
@@ -164,7 +164,9 @@ This is a personal project, built one phase at a time ([`docs/BUILD_PLAN.md`](do
 | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) | Tables and fields |
 | [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md) | Every formula and rule, with implementation decisions |
 | [`docs/PROGRAM.md`](docs/PROGRAM.md) | Training programs and exercise swaps |
+| [`docs/INSTALL.md`](docs/INSTALL.md) | Install on iPhone, first backup, restore, updates, troubleshooting |
 | [`docs/RELIABILITY.md`](docs/RELIABILITY.md) | Calendar, crash-safe logging, validation, test plan |
+| [`docs/RELIABILITY_CHECKLIST.md`](docs/RELIABILITY_CHECKLIST.md) | Each reliability requirement and the test that covers it |
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | The evidence behind every number |
 | [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md) | Phases 0–9 |
 
