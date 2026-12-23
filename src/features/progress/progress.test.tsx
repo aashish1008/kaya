@@ -222,6 +222,29 @@ async function saveMeasurementQuick() {
   });
 }
 
+describe('Weigh-in loading', () => {
+  it('Save weight stays off until earlier weigh-ins have loaded, so the 3 % check always runs', async () => {
+    const body = await import('../../db/repos/body');
+    const u = userEvent.setup();
+    renderAt('/');
+    const open = await screen.findByRole('button', { name: 'Weigh in' });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const real = body.weights;
+    const spy = vi.spyOn(body, 'weights').mockImplementation(async (d) => {
+      await gate;
+      return real(d);
+    });
+    await u.click(open);
+    expect(screen.getByRole('button', { name: 'Save weight' })).toBeDisabled();
+    release();
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save weight' })).toBeEnabled(),
+    );
+    spy.mockRestore();
+  });
+});
+
 describe('Fitness review fixes', () => {
   it('first measurement: no comparison wording, no recomposition hint', async () => {
     await db.measurement.clear();

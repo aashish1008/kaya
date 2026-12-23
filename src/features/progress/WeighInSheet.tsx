@@ -82,7 +82,8 @@ function WeighInBody({ onClose }: { onClose: () => void }) {
   const weekChange = newTrend != null && weekAgo != null ? r1(newTrend - weekAgo) : null;
 
   const save = async (confirmed = false) => {
-    if (!valid || kg == null) return;
+    // Earlier weigh-ins must be loaded, or the 3 % check would have nothing to compare with.
+    if (!valid || kg == null || !data) return;
     const outlier = confirmed ? null : weighInOutlierPct(kg, trendBefore);
     if (outlier != null) {
       setAsking(outlier);
@@ -225,7 +226,7 @@ function WeighInBody({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               className="btn-lg btn-lg--primary"
-              disabled={busy || !valid}
+              disabled={busy || !valid || !data}
               onClick={() => void save()}
             >
               Save weight
