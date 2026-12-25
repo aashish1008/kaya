@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
-import { addToDay } from '../../db/repos/plan';
+import { addManyToDay } from '../../db/repos/plan';
 import { findInProgress } from '../../db/repos/training';
 import type { Exercise } from '../../db/schema';
 import { isLocalDate, type LocalDate } from '../../domain/localDate';
@@ -25,6 +25,8 @@ export function AddExerciseScreen() {
   const navigate = useNavigate();
   const { date: param } = useParams();
   const [busy, setBusy] = useState(false);
+  // Picked exercise ids, in the order tapped (v1.1.0: add several at once).
+  const [picked, setPicked] = useState<string[]>([]);
   const t = today();
   const date = param && isLocalDate(param) ? (param as LocalDate) : null;
   const back = date ? `/plan/day/${date}?edit=1` : '/plan';
@@ -83,10 +85,12 @@ export function AddExerciseScreen() {
     )
     .slice(0, SUGGESTED_MAX);
 
-  const add = async (ex: Exercise) => {
+  const add = async () => {
+    const chosen = picked.flatMap((id) => all.find((e) => e.id === id) ?? []);
+    if (!chosen.length) return;
     setBusy(true);
     try {
-      await addToDay(db, plan.day.id, ex, level, fitted);
+      await addManyToDay(db, plan.day.id, chosen, level, fitted);
       navigate(-1);
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'add_exercise' });
@@ -94,14 +98,17 @@ export function AddExerciseScreen() {
     }
   };
 
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const pick = (ex: Exercise) => (
     <button
       key={ex.id}
       type="button"
       className="list-row"
       disabled={busy}
-      aria-label={`Add ${ex.name}`}
-      onClick={() => void add(ex)}
+      aria-label={ex.name}
+      aria-pressed={picked.includes(ex.id)}
+      onClick={() => toggle(ex.id)}
     >
       <span className="list-row__main">
         <span className="list-row__title">{ex.name}</span>
@@ -109,12 +116,33 @@ export function AddExerciseScreen() {
           {[ex.primary_muscle, ...ex.secondary_muscles.slice(0, 1)].map(muscleLabel).join(' · ')}
         </span>
       </span>
-      <Plus size={20} aria-hidden="true" className="list-row__value" />
+      {picked.includes(ex.id) ? (
+        <Check size={20} aria-hidden="true" className="list-row__value tone-accent" />
+      ) : (
+        <Plus size={20} aria-hidden="true" className="list-row__value" />
+      )}
     </button>
   );
+  const n = picked.length;
 
   return (
-    <SubScreen eyebrow={plan.day.name} title="Add exercise" backTo={back} backLabel="Back to day">
+    <SubScreen
+      eyebrow={plan.day.name}
+      title="Add exercise"
+      backTo={back}
+      backLabel="Back to day"
+      actions={
+        <button
+          type="button"
+          className="btn-lg btn-lg--primary"
+          disabled={busy || n === 0}
+          onClick={() => void add()}
+        >
+          {n === 0 ? 'Add exercises' : `Add ${n} ${n === 1 ? 'exercise' : 'exercises'}`}
+        </button>
+      }
+    >
+      <p className="muted-note">Tap to pick one or more, then add them together.</p>
       {suggested.length ? (
         <section className="list-card" aria-labelledby="sec-suggested">
           <h2 id="sec-suggested" className="list-card__title">
