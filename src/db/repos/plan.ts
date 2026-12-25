@@ -196,8 +196,19 @@ export async function removeFromDay(
   exerciseId: string,
   fitted?: FittedSets,
 ): Promise<void> {
+  return removeManyFromDay(db, programDayId, [exerciseId], fitted);
+}
+
+/** Remove several exercises in one save; a day always keeps at least one. */
+export async function removeManyFromDay(
+  db: KayaDB,
+  programDayId: string,
+  exerciseIds: readonly string[],
+  fitted?: FittedSets,
+): Promise<void> {
   const items = await startCustomDay(db, programDayId, fitted);
-  const next = items.filter((i) => i.exercise_id !== exerciseId);
+  const drop = new Set(exerciseIds);
+  const next = items.filter((i) => !drop.has(i.exercise_id));
   if (next.length === items.length) return;
   if (next.length === 0) throw new LastExerciseError();
   await saveCustom(db, programDayId, next);
@@ -210,12 +221,24 @@ export async function addToDay(
   level: Level,
   fitted?: FittedSets,
 ): Promise<void> {
+  return addManyToDay(db, programDayId, [exercise], level, fitted);
+}
+
+/** Add several exercises at the end, in the order picked, in one save (duplicates skipped). */
+export async function addManyToDay(
+  db: KayaDB,
+  programDayId: string,
+  exercises: readonly Exercise[],
+  level: Level,
+  fitted?: FittedSets,
+): Promise<void> {
   const items = await startCustomDay(db, programDayId, fitted);
-  if (items.some((i) => i.exercise_id === exercise.id)) return;
-  await saveCustom(db, programDayId, [
-    ...items,
-    { exercise_id: exercise.id, ...defaultPrescription(exercise, level) },
-  ]);
+  const have = new Set(items.map((i) => i.exercise_id));
+  const added = exercises
+    .filter((e, i) => !have.has(e.id) && exercises.findIndex((x) => x.id === e.id) === i)
+    .map((e) => ({ exercise_id: e.id, ...defaultPrescription(e, level) }));
+  if (!added.length) return;
+  await saveCustom(db, programDayId, [...items, ...added]);
 }
 
 export async function moveInDay(

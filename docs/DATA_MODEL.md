@@ -111,7 +111,7 @@ exercise_setting(exercise_id PK, lightest_kg real, updated_at)
     -- the lightest setting on the machine / smallest dumbbell, asked once per exercise
 program_day_custom(program_day_id PK, items json, updated_at)        -- v0.5.2: the user's own version of a day
 ```
-`meta.units` = `{length: 'cm'|'in', weight: 'kg'|'lb'}` (entry only; storage and display stay metric).
+`meta.units` = `{length: 'cm'|'in', weight: 'kg'|'lb', height?: 'cm'|'ft'|'in'}` (entry only; storage and display stay metric). `height` (v1.1.0) is the height field's own choice: `ft` = feet + inches, converted to cm (0.1 cm).
 `meta.rest_timer` = `{session_id, exercise_id, ends_at, total_sec}` so the rest timer survives the app closing.
 
 **Added tables**
@@ -148,3 +148,4 @@ backup_snapshots(id PK, created_at, from_version int, to_version int, data json)
 - `meta.form_checked` (bool): §14 form self-check for the current level; cleared on moving up. `meta.checkin_opened_for` (date): the missed check-in that already opened by itself once.
 - `program_day.optional` (0/1, default 0): an optional day such as Upper/Lower "Arms + Abs (optional)"; not counted as planned for the streak and attendance. Not indexed, so no schema version bump; older rows and backups read as 0.
 - `programs.json` v4: `week_pattern` for `intermediate_ul` (Mon Upper-Strength, Tue Lower-Strength, Thu Upper-Volume, Fri Lower-Volume, Sat Arms + Abs, PROGRAM.md) and `advanced_ppl` (Mon–Sat Push A, Pull A, Legs A, Push B, Pull B, Legs B).
+- `food.source` adds `'RECIPE'` (v1.1.0, `foods.json` v3): a recipe estimate calculated from named USDA/INDB ingredient values, always `verified = 0`. See `docs/FOOD_SOURCES.md` → v3 additions. 48 foods added (212 in all).

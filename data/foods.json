@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "note": "verified=false values must be checked against IFCT 2017 (nin.res.in) or USDA FoodData Central before relying on them. Dals/rice/atta/soya are RAW weights. INDB = Indian Nutrient Databank (recipe-based home dishes; read low for thick home cooking). Sources per food: docs/FOOD_SOURCES.md.",
  "foods": [
   {
@@ -252,7 +252,7 @@
    "source": "NVIF",
    "verified": true,
    "check": null,
-   "aliases": "kidney beans",
+   "aliases": "kidney beans, red beans, red kidney beans, rajmah",
    "units": [
     {
      "name": "1 katori cooked",
@@ -764,7 +764,7 @@
    "source": "USDA",
    "verified": false,
    "check": null,
-   "aliases": "basmati, chawal, bhaat",
+   "aliases": "basmati, chawal, bhaat, bhat",
    "units": [
     {
      "name": "1 katori",
@@ -955,7 +955,7 @@
   },
   {
    "name": "Lobia",
-   "aliases": "lobia, chawli, black-eyed peas, cowpea",
+   "aliases": "lobia, chawli, black-eyed peas, cowpea, karamani, red karamani, white karamani, white beans",
    "category": "legume",
    "basis": "per100g",
    "kcal": 320,
@@ -1532,7 +1532,7 @@
   },
   {
    "name": "Rajma curry",
-   "aliases": "rajma, rajma masala, kidney bean curry",
+   "aliases": "rajma, rajma masala, kidney bean curry, red bean curry, red beans curry, rajmah",
    "category": "dish",
    "basis": "per100g",
    "kcal": 144,
@@ -4090,6 +4090,1209 @@
     {
      "name": "1 tbsp",
      "g": 13.8
+    }
+   ]
+  },
+  {
+   "name": "Banana milkshake",
+   "aliases": "banana shake, kele milkshake, banana milk shake",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 65,
+   "protein_g": 1.8,
+   "carbs_g": 9.1,
+   "fat_g": 2.4,
+   "fibre_g": 0.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe with sugar; shop shakes are often sweeter",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 346
+    }
+   ]
+  },
+  {
+   "name": "Mango milkshake",
+   "aliases": "mango shake, aam milkshake",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 57,
+   "protein_g": 1.7,
+   "carbs_g": 7.2,
+   "fat_g": 2.3,
+   "fibre_g": 0.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe with sugar; shop shakes are often sweeter",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 356
+    }
+   ]
+  },
+  {
+   "name": "Banana milkshake with ice cream",
+   "aliases": "banana shake with ice cream",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 76,
+   "protein_g": 2.0,
+   "carbs_g": 11.2,
+   "fat_g": 2.8,
+   "fibre_g": 0.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe; ice cream scoop size varies",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 340
+    }
+   ]
+  },
+  {
+   "name": "Milkshake, flavoured",
+   "aliases": "strawberry milkshake, vanilla milkshake, rose milkshake, flavoured milk, milk shake",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 67,
+   "protein_g": 2.1,
+   "carbs_g": 8.6,
+   "fat_g": 2.8,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB flavoured milkshake (syrup and sugar)",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 285
+    }
+   ]
+  },
+  {
+   "name": "Chocolate milkshake",
+   "aliases": "chocolate shake, choco milkshake",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 120,
+   "protein_g": 3.5,
+   "carbs_g": 13.5,
+   "fat_g": 6.1,
+   "fibre_g": 0.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS home-recipe chocolate shake",
+   "units": [
+    {
+     "name": "1 glass",
+     "g": 280
+    },
+    {
+     "name": "1 cup",
+     "g": 224
+    }
+   ]
+  },
+  {
+   "name": "Oreo milkshake",
+   "aliases": "oreo shake, cookies and cream shake, cookie milkshake",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 139,
+   "protein_g": 3.5,
+   "carbs_g": 16.4,
+   "fat_g": 6.8,
+   "fibre_g": 0.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: 200 ml milk, 1 scoop (66 g) ice cream, 3 cookies; cafe versions are often larger and sweeter",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 300
+    }
+   ]
+  },
+  {
+   "name": "Cold coffee",
+   "aliases": "iced coffee, cold coffee with cream",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 83,
+   "protein_g": 1.9,
+   "carbs_g": 12.0,
+   "fat_g": 3.3,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe with cream and sugar",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 251
+    }
+   ]
+  },
+  {
+   "name": "Cold coffee with ice cream",
+   "aliases": "iced coffee with ice cream",
+   "category": "beverage",
+   "basis": "per100g",
+   "kcal": 68,
+   "protein_g": 1.6,
+   "carbs_g": 11.2,
+   "fat_g": 2.1,
+   "fibre_g": 0.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe; ice cream scoop size varies",
+   "units": [
+    {
+     "name": "1 tall glass",
+     "g": 301
+    }
+   ]
+  },
+  {
+   "name": "Lobia curry",
+   "aliases": "karamani curry, karamani kuzhambu, white karamani, red karamani, cowpea curry, black-eyed pea curry, white bean curry, white beans curry, chawli curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 149,
+   "protein_g": 6.1,
+   "carbs_g": 17.9,
+   "fat_g": 5.6,
+   "fibre_g": 4.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; red and white karamani (cowpea) are near-identical",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 120
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo rajma",
+   "aliases": "rajma aloo, potato rajma, potato and red bean curry, potato kidney bean curry, aloo and rajma",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 117,
+   "protein_g": 3.7,
+   "carbs_g": 13.4,
+   "fat_g": 5.1,
+   "fibre_g": 4.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: half INDB rajma curry, half INDB aloo sabzi; oil and the potato share vary",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Karamani sundal",
+   "aliases": "cowpea sundal, lobia sundal, black-eyed pea sundal, sundal",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 155,
+   "protein_g": 6.9,
+   "carbs_g": 19.2,
+   "fat_g": 6.1,
+   "fibre_g": 6.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: boiled cowpeas with coconut and a tempering; coconut and oil vary",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 120
+    }
+   ]
+  },
+  {
+   "name": "Matar curry",
+   "aliases": "green peas curry, pattani curry, pattani kurma, matar ki sabzi, peas masala, green pea curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 103,
+   "protein_g": 4.5,
+   "carbs_g": 9.2,
+   "fat_g": 5.1,
+   "fibre_g": 4.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; kurma with coconut or cashew is richer",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 277
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Soyabean curry",
+   "aliases": "soya bean curry, soybean curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 163,
+   "protein_g": 10.4,
+   "carbs_g": 6.8,
+   "fat_g": 10.2,
+   "fibre_g": 7.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 120
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Veg sandwich",
+   "aliases": "vegetable sandwich, veg club sandwich, vegetarian club sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 198,
+   "protein_g": 5.5,
+   "carbs_g": 19.7,
+   "fat_g": 11.3,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB vegetarian club sandwich; bread and butter amounts vary",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 83
+    }
+   ]
+  },
+  {
+   "name": "Veg mayo sandwich",
+   "aliases": "vegetable mayonnaise sandwich, mayo sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 244,
+   "protein_g": 4.5,
+   "carbs_g": 23.2,
+   "fat_g": 15.4,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe; mayonnaise amount varies",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 68
+    }
+   ]
+  },
+  {
+   "name": "Tomato cucumber sandwich",
+   "aliases": "cucumber tomato sandwich, salad sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 151,
+   "protein_g": 4.0,
+   "carbs_g": 20.5,
+   "fat_g": 6.3,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 79
+    }
+   ]
+  },
+  {
+   "name": "Cheese sandwich",
+   "aliases": "cheese tomato sandwich, cheese and tomato sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 243,
+   "protein_g": 7.9,
+   "carbs_g": 26.9,
+   "fat_g": 12.3,
+   "fibre_g": 2.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB cheese and tomato sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 58
+    }
+   ]
+  },
+  {
+   "name": "Grilled cheese sandwich",
+   "aliases": "toasted cheese sandwich, cheese toast sandwich, grilled sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 225,
+   "protein_g": 6.8,
+   "carbs_g": 21.4,
+   "fat_g": 13.0,
+   "fibre_g": 1.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB toasted cheese and tomato sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 76
+    }
+   ]
+  },
+  {
+   "name": "Aloo matar sandwich",
+   "aliases": "potato sandwich, bombay sandwich, aloo sandwich, toasted veg sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 165,
+   "protein_g": 4.6,
+   "carbs_g": 25.2,
+   "fat_g": 5.4,
+   "fibre_g": 2.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB toasted pea and potato sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 89
+    }
+   ]
+  },
+  {
+   "name": "Paneer sandwich",
+   "aliases": "paneer matar sandwich, paneer grilled sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 250,
+   "protein_g": 12.4,
+   "carbs_g": 24.1,
+   "fat_g": 12.0,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB toasted paneer and pea sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 89
+    }
+   ]
+  },
+  {
+   "name": "Chicken sandwich",
+   "aliases": "chicken mayo sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 253,
+   "protein_g": 13.1,
+   "carbs_g": 25.4,
+   "fat_g": 11.7,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB chicken sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 58
+    }
+   ]
+  },
+  {
+   "name": "Egg sandwich",
+   "aliases": "anda sandwich, egg mayo sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 286,
+   "protein_g": 8.7,
+   "carbs_g": 29.2,
+   "fat_g": 15.8,
+   "fibre_g": 1.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB egg sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 51
+    }
+   ]
+  },
+  {
+   "name": "Club sandwich",
+   "aliases": "chicken club sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 235,
+   "protein_g": 7.3,
+   "carbs_g": 18.5,
+   "fat_g": 15.1,
+   "fibre_g": 1.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB club sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 88
+    }
+   ]
+  },
+  {
+   "name": "Chutney sandwich",
+   "aliases": "green chutney sandwich, spicy chutney sandwich",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 250,
+   "protein_g": 8.7,
+   "carbs_g": 34.0,
+   "fat_g": 9.6,
+   "fibre_g": 3.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB spicy chutney sandwich",
+   "units": [
+    {
+     "name": "1 sandwich",
+     "g": 58
+    }
+   ]
+  },
+  {
+   "name": "Cheese pizza",
+   "aliases": "pizza, margherita pizza, cheese pizza slice",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 249,
+   "protein_g": 5.8,
+   "carbs_g": 30.6,
+   "fat_g": 12.4,
+   "fibre_g": 1.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; crust and cheese vary by shop",
+   "units": [
+    {
+     "name": "1 piece",
+     "g": 131
+    }
+   ]
+  },
+  {
+   "name": "Veg pizza",
+   "aliases": "vegetable pizza, veggie pizza, pizza with vegetables",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 242,
+   "protein_g": 10.3,
+   "carbs_g": 30.7,
+   "fat_g": 8.7,
+   "fibre_g": 2.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS restaurant cheese and vegetable pizza, medium crust",
+   "units": [
+    {
+     "name": "1 slice (medium pizza)",
+     "g": 97
+    },
+    {
+     "name": "1 slice (large pizza)",
+     "g": 133
+    },
+    {
+     "name": "1 personal pizza",
+     "g": 191
+    }
+   ]
+  },
+  {
+   "name": "Pepperoni pizza",
+   "aliases": "meat pizza, pizza with pepperoni",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 282,
+   "protein_g": 11.7,
+   "carbs_g": 32.0,
+   "fat_g": 11.9,
+   "fibre_g": 2.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS restaurant pepperoni pizza, medium crust",
+   "units": [
+    {
+     "name": "1 slice (medium pizza)",
+     "g": 88
+    },
+    {
+     "name": "1 slice (XL pizza)",
+     "g": 134
+    },
+    {
+     "name": "1 personal pizza",
+     "g": 184
+    }
+   ]
+  },
+  {
+   "name": "Veg burger",
+   "aliases": "vegetable burger, veggie burger",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 224,
+   "protein_g": 13.0,
+   "carbs_g": 30.8,
+   "fat_g": 5.2,
+   "fibre_g": 3.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS veggie burger on a bun; Indian aloo-tikki patties are often fried",
+   "units": [
+    {
+     "name": "1 burger",
+     "g": 160
+    }
+   ]
+  },
+  {
+   "name": "Chicken burger",
+   "aliases": "fried chicken burger, chicken fillet burger, zinger burger",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 281,
+   "protein_g": 12.2,
+   "carbs_g": 27.5,
+   "fat_g": 13.5,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS fast-food fried chicken fillet sandwich",
+   "units": [
+    {
+     "name": "1 burger",
+     "g": 140
+    },
+    {
+     "name": "1 large burger",
+     "g": 280
+    }
+   ]
+  },
+  {
+   "name": "French fries",
+   "aliases": "fries, potato fries, finger fries",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 198,
+   "protein_g": 1.9,
+   "carbs_g": 18.5,
+   "fat_g": 13.1,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS fries fried from fresh; portion grams are typical, check the pack or menu",
+   "units": [
+    {
+     "name": "1 small portion",
+     "g": 70
+    },
+    {
+     "name": "1 medium portion",
+     "g": 115
+    },
+    {
+     "name": "1 large portion",
+     "g": 155
+    }
+   ]
+  },
+  {
+   "name": "Veg chowmein",
+   "aliases": "chow mein, chowmein, hakka noodles, veg noodles, nepali chowmein",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 130,
+   "protein_g": 3.1,
+   "carbs_g": 15.4,
+   "fat_g": 6.4,
+   "fibre_g": 1.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 300
+    }
+   ]
+  },
+  {
+   "name": "Chicken chowmein",
+   "aliases": "chicken chow mein, chicken noodles, chicken hakka noodles",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 151,
+   "protein_g": 6.3,
+   "carbs_g": 13.3,
+   "fat_g": 8.2,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 344
+    }
+   ]
+  },
+  {
+   "name": "Fried rice",
+   "aliases": "veg fried rice, chinese fried rice",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 121,
+   "protein_g": 4.1,
+   "carbs_g": 13.4,
+   "fat_g": 5.4,
+   "fibre_g": 2.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB Chinese fried rice; oil varies",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 351
+    }
+   ]
+  },
+  {
+   "name": "Chicken manchurian",
+   "aliases": "chicken manchurian gravy",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 142,
+   "protein_g": 9.5,
+   "carbs_g": 6.1,
+   "fat_g": 12.0,
+   "fibre_g": 0.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; frying oil varies a lot; INDB energy (142) is below its macros (170 by 4-4-9), so kcal may be low",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Spring roll",
+   "aliases": "veg spring roll",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 270,
+   "protein_g": 5.6,
+   "carbs_g": 30.0,
+   "fat_g": 14.1,
+   "fibre_g": 2.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS meatless egg roll (fried)",
+   "units": [
+    {
+     "name": "1 roll",
+     "g": 64
+    }
+   ]
+  },
+  {
+   "name": "Paneer kathi roll",
+   "aliases": "paneer roll, paneer frankie, kathi roll, frankie",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 286,
+   "protein_g": 6.9,
+   "carbs_g": 20.1,
+   "fat_g": 19.6,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB",
+   "units": [
+    {
+     "name": "1 roll",
+     "g": 148
+    }
+   ]
+  },
+  {
+   "name": "Pasta, red sauce",
+   "aliases": "pasta in tomato sauce, red sauce pasta, arrabbiata, penne",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 160,
+   "protein_g": 3.4,
+   "carbs_g": 18.4,
+   "fat_g": 8.0,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS restaurant pasta with tomato sauce",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 300
+    },
+    {
+     "name": "1 cup",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "name": "Pasta, white sauce",
+   "aliases": "white sauce pasta, alfredo pasta, cream pasta",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 204,
+   "protein_g": 3.7,
+   "carbs_g": 15.6,
+   "fat_g": 13.9,
+   "fibre_g": 0.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS restaurant pasta with cream sauce",
+   "units": [
+    {
+     "name": "1 plate",
+     "g": 300
+    },
+    {
+     "name": "1 cup",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "name": "Instant noodles",
+   "aliases": "maggi, ramen, cup noodles, instant noodle soup",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 66,
+   "protein_g": 1.5,
+   "carbs_g": 9.0,
+   "fat_g": 2.6,
+   "fibre_g": 0.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS ramen noodles with water; 1 pack = soup from 70 g dry noodles (FNDDS 165 g per oz dry, about 407 g); masala packs differ, check the pack",
+   "units": [
+    {
+     "name": "1 pack (70 g dry)",
+     "g": 400
+    },
+    {
+     "name": "1 cup",
+     "g": 245
+    }
+   ]
+  },
+  {
+   "name": "Chicken momo",
+   "aliases": "momo, momos, chicken dumpling, steamed momo",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 113,
+   "protein_g": 6.9,
+   "carbs_g": 11.1,
+   "fat_g": 4.6,
+   "fibre_g": 1.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS steamed dumpling (meat) as a momo proxy; size and filling vary; Nepali momos are often fattier",
+   "units": [
+    {
+     "name": "1 momo",
+     "g": 25
+    },
+    {
+     "name": "1 plate (10)",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "name": "Veg momo",
+   "aliases": "veg momos, vegetable momo, veg dumpling, momo",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 157,
+   "protein_g": 3.9,
+   "carbs_g": 27.8,
+   "fat_g": 3.4,
+   "fibre_g": 2.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: flour wrapper with cabbage, onion and carrot; size varies",
+   "units": [
+    {
+     "name": "1 momo",
+     "g": 30
+    },
+    {
+     "name": "1 plate (10)",
+     "g": 300
+    }
+   ]
+  },
+  {
+   "name": "Thukpa, chicken",
+   "aliases": "thukpa, chicken noodle soup, nepali noodle soup",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 126,
+   "protein_g": 7.0,
+   "carbs_g": 15.4,
+   "fat_g": 3.9,
+   "fibre_g": 1.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS ramen bowl with chicken as a thukpa proxy; noodle share varies",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 400
+    },
+    {
+     "name": "1 cup",
+     "g": 245
+    }
+   ]
+  },
+  {
+   "name": "Thukpa, veg",
+   "aliases": "veg thukpa, vegetable noodle soup",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 108,
+   "protein_g": 4.0,
+   "carbs_g": 15.6,
+   "fat_g": 3.3,
+   "fibre_g": 1.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": false,
+   "check": "FNDDS vegetarian ramen bowl as a thukpa proxy",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 400
+    },
+    {
+     "name": "1 cup",
+     "g": 245
+    }
+   ]
+  },
+  {
+   "name": "Kwati",
+   "aliases": "kwati soup, mixed bean soup, nine bean soup, quati",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 94,
+   "protein_g": 4.3,
+   "carbs_g": 12.0,
+   "fat_g": 3.5,
+   "fibre_g": 3.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: mixed sprouted beans in broth; bean share and ghee vary",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Dhindo",
+   "aliases": "dhido, buckwheat dhindo, kodo dhindo, millet dhindo",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 84,
+   "protein_g": 3.2,
+   "carbs_g": 17.6,
+   "fat_g": 0.8,
+   "fibre_g": 2.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: buckwheat flour cooked in water, plain; firm dhindo is about 84-100 kcal per 100 g, add ghee separately",
+   "units": [
+    {
+     "name": "1 portion",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "name": "Aloo achar",
+   "aliases": "aloo sadeko, potato achar, aloo ko achar",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 145,
+   "protein_g": 2.4,
+   "carbs_g": 17.9,
+   "fat_g": 7.6,
+   "fibre_g": 2.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: boiled potato with sesame and mustard oil; oil varies",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 120
+    }
+   ]
+  },
+  {
+   "name": "Aloo tama",
+   "aliases": "aloo bodi tama, bamboo shoot curry, tama curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 88,
+   "protein_g": 2.3,
+   "carbs_g": 10.9,
+   "fat_g": 4.2,
+   "fibre_g": 2.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: potato, bamboo shoot and black-eyed beans curry",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Sel roti",
+   "aliases": "sel, nepali rice doughnut",
+   "category": "sweet",
+   "basis": "per100g",
+   "kcal": 393,
+   "protein_g": 3.3,
+   "carbs_g": 57.1,
+   "fat_g": 16.8,
+   "fibre_g": 1.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: rice-flour ring fried in oil; oil soaked up varies a lot; little water left assumed, so kcal may be 5-10 % high",
+   "units": [
+    {
+     "name": "1 sel roti",
+     "g": 40
+    }
+   ]
+  },
+  {
+   "name": "Potato chips (crisps)",
+   "aliases": "chips, crisps, wafers, potato wafers, lays",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 532,
+   "protein_g": 6.4,
+   "carbs_g": 53.8,
+   "fat_g": 34.0,
+   "fibre_g": 3.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 small pack",
+     "g": 28
+    },
+    {
+     "name": "22 chips",
+     "g": 28
     }
    ]
   }

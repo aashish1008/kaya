@@ -183,3 +183,10 @@
   border-color: var(--text);
   color: var(--bg);
 }
+
+/* Height in feet + inches: two short inputs in one box. */
+.field__box--pair .field__input {
+  min-width: 0;
+  width: 2.6em;
+  flex: 1 1 0;
+}

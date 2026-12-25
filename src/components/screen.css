@@ -444,3 +444,12 @@ a.list-row {
   color: var(--text-muted);
   line-height: 1.45;
 }
+
+/* v1.1.0: tick exercises to remove several at once (44 px target around a 22 px box). */
+.edit-row__tick {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 11px 4px 11px 0;
+  accent-color: var(--accent);
+}

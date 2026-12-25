@@ -112,7 +112,8 @@
 }
 .weigh__amount {
   display: grid;
-  grid-template-columns: 52px 1fr 52px;
+  /* minmax(0, 1fr): the number can shrink instead of running under the − / + buttons. */
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
   align-items: center;
   gap: var(--gap-sm);
 }
@@ -120,18 +121,23 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
+  overflow: hidden;
 }
 .weigh__qty input {
-  width: 4.4ch;
+  /* "108.5" or "239.2" (lb) fits: 5 digits plus the point, sized to the screen. */
+  flex: 0 1 auto;
+  width: 5.4ch;
+  max-width: 100%;
   min-width: 0;
+  padding: 0;
   border: 0;
   border-bottom: 1px solid transparent;
   background: none;
   color: var(--text);
   font-family: var(--font-heading);
-  font-size: 48px;
+  font-size: clamp(30px, 9.5vw, 44px);
   font-weight: 700;
   text-align: right;
 }
@@ -363,4 +369,9 @@
 }
 .measure-avg {
   font-family: var(--font-heading);
+}
+
+.weigh__amount .portion-step {
+  width: 48px;
+  height: 48px;
 }

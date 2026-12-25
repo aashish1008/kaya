@@ -237,7 +237,7 @@ export const foodSchema = z
     serving_name: z.string().max(60).nullable(),
     serving_g: z.number().positive().max(LIMITS.foodGrams[1]).nullable(),
     state: z.enum(['raw', 'cooked', 'na']),
-    source: z.enum(['IFCT2017', 'NVIF', 'INDB', 'USDA', 'LABEL', 'USER']),
+    source: z.enum(['IFCT2017', 'NVIF', 'INDB', 'USDA', 'LABEL', 'RECIPE', 'USER']),
     verified: flag,
     is_favourite: flag,
     is_seed: flag,

@@ -83,10 +83,11 @@ export type RemovalWarning = { muscle: Muscle; sets: number; band: Band };
  */
 export function removalWarnings(
   before: Partial<Record<Muscle, number>>,
-  removed: PlannedEntry,
+  removed: PlannedEntry | readonly PlannedEntry[],
   level: Level,
 ): RemovalWarning[] {
-  const loss = plannedVolume([removed]);
+  // Several exercises removed together: their sets add up (v1.1.0 multi-remove).
+  const loss = plannedVolume(Array.isArray(removed) ? removed : [removed as PlannedEntry]);
   const out: RemovalWarning[] = [];
   for (const [m, lost] of Object.entries(loss) as [Muscle, number][]) {
     const was = before[m] ?? 0;

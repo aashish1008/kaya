@@ -91,7 +91,7 @@ describe('settings kept in the database', () => {
     await saveLightest(db, 'machine_chest_press', 10);
     await expect(saveLightest(db, 'machine_chest_press', 600)).rejects.toThrow('lightest_kg');
     expect((await db.exercise_setting.get('machine_chest_press'))?.lightest_kg).toBe(10);
-    expect(await getUnits(db)).toEqual({ length: 'cm', weight: 'kg' });
+    expect(await getUnits(db)).toEqual({ length: 'cm', weight: 'kg', height: 'cm' });
     await setUnits(db, { length: 'in', weight: 'kg' });
     expect((await getUnits(db)).length).toBe('in');
     await setRestTimer(db, { sessionId: 's', exerciseId: 'e', endsAt: 5, totalSec: 120 });
@@ -136,7 +136,7 @@ describe('reset app', () => {
     await resetApp(db, storage);
     expect(await getProfile(db)).toBeUndefined();
     expect(await db.exercise.count()).toBe(70);
-    expect(await db.food.count()).toBe(164);
+    expect(await db.food.count()).toBe(213);
     expect([...store.keys()]).toEqual(['other.app']);
     expect(RESET_CONFIRM_WORD).toBe('RESET');
   });
