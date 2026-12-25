@@ -764,7 +764,7 @@
    "source": "USDA",
    "verified": false,
    "check": null,
-   "aliases": "basmati, chawal, bhaat, bhat, dal bhat rice",
+   "aliases": "basmati, chawal, bhaat, bhat",
    "units": [
     {
      "name": "1 katori",
@@ -4227,7 +4227,7 @@
    "state": "na",
    "source": "RECIPE",
    "verified": false,
-   "check": "Recipe estimate: 200 ml milk, 2 scoops ice cream, 3 cookies; cafe versions are often larger and sweeter",
+   "check": "Recipe estimate: 200 ml milk, 1 scoop (66 g) ice cream, 3 cookies; cafe versions are often larger and sweeter",
    "units": [
     {
      "name": "1 tall glass",
@@ -4733,14 +4733,22 @@
    "check": "FNDDS restaurant pepperoni pizza, medium crust",
    "units": [
     {
+     "name": "1 slice (medium pizza)",
+     "g": 88
+    },
+    {
      "name": "1 slice (XL pizza)",
      "g": 134
+    },
+    {
+     "name": "1 personal pizza",
+     "g": 184
     }
    ]
   },
   {
    "name": "Veg burger",
-   "aliases": "vegetable burger, aloo tikki burger, veggie burger",
+   "aliases": "vegetable burger, veggie burger",
    "category": "dish",
    "basis": "per100g",
    "kcal": 224,
@@ -4790,7 +4798,7 @@
   },
   {
    "name": "French fries",
-   "aliases": "fries, finger chips, chips, potato fries",
+   "aliases": "fries, potato fries, finger fries",
    "category": "snack",
    "basis": "per100g",
    "kcal": 198,
@@ -4903,7 +4911,7 @@
    "state": "cooked",
    "source": "INDB",
    "verified": false,
-   "check": "Recipe-based INDB; frying oil varies a lot",
+   "check": "Recipe-based INDB; frying oil varies a lot; INDB energy (142) is below its macros (170 by 4-4-9), so kcal may be low",
    "units": [
     {
      "name": "1 katori",
@@ -4913,7 +4921,7 @@
   },
   {
    "name": "Spring roll",
-   "aliases": "veg spring roll, egg roll",
+   "aliases": "veg spring roll",
    "category": "snack",
    "basis": "per100g",
    "kcal": 270,
@@ -5026,11 +5034,11 @@
    "state": "cooked",
    "source": "USDA",
    "verified": false,
-   "check": "FNDDS ramen noodles with water; check the pack (masala packs differ)",
+   "check": "FNDDS ramen noodles with water; 1 pack = soup from 70 g dry noodles (FNDDS 165 g per oz dry, about 407 g); masala packs differ, check the pack",
    "units": [
     {
-     "name": "1 pack, cooked",
-     "g": 280
+     "name": "1 pack (70 g dry)",
+     "g": 400
     },
     {
      "name": "1 cup",
@@ -5053,7 +5061,7 @@
    "state": "cooked",
    "source": "USDA",
    "verified": false,
-   "check": "FNDDS steamed dumpling (meat) as a momo proxy; size and filling vary",
+   "check": "FNDDS steamed dumpling (meat) as a momo proxy; size and filling vary; Nepali momos are often fattier",
    "units": [
     {
      "name": "1 momo",
@@ -5067,7 +5075,7 @@
   },
   {
    "name": "Veg momo",
-   "aliases": "veg momos, vegetable momo, veg dumpling",
+   "aliases": "veg momos, vegetable momo, veg dumpling, momo",
    "category": "dish",
    "basis": "per100g",
    "kcal": 157,
@@ -5184,7 +5192,7 @@
    "state": "cooked",
    "source": "RECIPE",
    "verified": false,
-   "check": "Recipe estimate: buckwheat flour cooked in water, plain; add ghee separately",
+   "check": "Recipe estimate: buckwheat flour cooked in water, plain; firm dhindo is about 84-100 kcal per 100 g, add ghee separately",
    "units": [
     {
      "name": "1 portion",
@@ -5253,11 +5261,38 @@
    "state": "cooked",
    "source": "RECIPE",
    "verified": false,
-   "check": "Recipe estimate: rice-flour ring fried in oil; oil soaked up varies a lot",
+   "check": "Recipe estimate: rice-flour ring fried in oil; oil soaked up varies a lot; little water left assumed, so kcal may be 5-10 % high",
    "units": [
     {
      "name": "1 sel roti",
      "g": 40
+    }
+   ]
+  },
+  {
+   "name": "Potato chips (crisps)",
+   "aliases": "chips, crisps, wafers, potato wafers, lays",
+   "category": "snack",
+   "basis": "per100g",
+   "kcal": 532,
+   "protein_g": 6.4,
+   "carbs_g": 53.8,
+   "fat_g": 34.0,
+   "fibre_g": 3.1,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 small pack",
+     "g": 28
+    },
+    {
+     "name": "22 chips",
+     "g": 28
     }
    ]
   }

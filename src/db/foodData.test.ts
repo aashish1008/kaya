@@ -15,9 +15,9 @@ const per100 = (f: (typeof foods)[number]) => {
 };
 
 describe('food data (foods.json v3)', () => {
-  it('has 212 foods with unique names', () => {
+  it('has 213 foods with unique names', () => {
     expect(foodsJson.version).toBe(3);
-    expect(new Set(foods.map((f) => f.name)).size).toBe(212);
+    expect(new Set(foods.map((f) => f.name)).size).toBe(213);
   });
 
   it('every unverified food except the originals says what to check', () => {
@@ -57,6 +57,11 @@ describe('food data (foods.json v3)', () => {
       expect.arrayContaining(['Chicken momo', 'Veg momo']),
     );
     expect(first('maggi')).toBe('Instant noodles');
+    // Review: common words must not land on the wrong food.
+    expect(first('chips')).toBe('Potato chips (crisps)');
+    expect(idx.search('egg roll').map((f) => f.name)).not.toContain('Spring roll');
+    expect(idx.search('aloo tikki').map((f) => f.name)).not.toContain('Veg burger');
+    expect(idx.search('dal bhat').map((f) => f.name)).not.toContain('Rice, cooked');
   });
 
   it('units are metric, named for people, and plausible', () => {

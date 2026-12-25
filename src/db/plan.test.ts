@@ -136,7 +136,7 @@ describe('reset app', () => {
     await resetApp(db, storage);
     expect(await getProfile(db)).toBeUndefined();
     expect(await db.exercise.count()).toBe(70);
-    expect(await db.food.count()).toBe(212);
+    expect(await db.food.count()).toBe(213);
     expect([...store.keys()]).toEqual(['other.app']);
     expect(RESET_CONFIRM_WORD).toBe('RESET');
   });
