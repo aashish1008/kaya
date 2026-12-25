@@ -1,4 +1,13 @@
-import { cmToFeetInches, feetInchesToCm, fromCm, fromKg, toCm, toKg, toLoadKg } from './units';
+import {
+  cmToFeetInches,
+  feetInchesToCm,
+  fromCm,
+  fromKg,
+  toCm,
+  toKg,
+  toLoadKg,
+  validInches,
+} from './units';
 
 describe('units (input only; storage stays metric)', () => {
   it('inches ↔ cm', () => {
@@ -28,5 +37,16 @@ describe('height in feet and inches (input only)', () => {
   });
   it('missing inches count as 0', () => {
     expect(feetInchesToCm(6, null)).toBe(182.9);
+  });
+});
+
+describe('height inches are checked', () => {
+  it('accepts 0 to under 12 inches; rejects 12 or more and negatives', () => {
+    expect(validInches(0)).toBe(true);
+    expect(validInches(11.5)).toBe(true);
+    expect(validInches(null)).toBe(true);
+    expect(validInches(12)).toBe(false);
+    expect(validInches(14)).toBe(false);
+    expect(validInches(-1)).toBe(false);
   });
 });

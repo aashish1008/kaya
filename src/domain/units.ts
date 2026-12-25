@@ -50,3 +50,8 @@ export function cmToFeetInches(cm: number): { feet: number; inches: number } {
   const total = Math.round((cm / CM_PER_IN) * 2) / 2;
   return { feet: Math.floor(total / IN_PER_FT), inches: total % IN_PER_FT };
 }
+
+/** The inches part of a feet + inches height: 0 up to (not including) 12; empty is fine. */
+export function validInches(inches: number | null): boolean {
+  return inches == null || (inches >= 0 && inches < IN_PER_FT);
+}

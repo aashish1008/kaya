@@ -8,6 +8,7 @@ import {
   fromCm,
   METRIC,
   toCm,
+  validInches,
   type HeightUnit,
 } from '../domain/units';
 import { parseNumber } from '../lib/number';
@@ -76,25 +77,28 @@ function FeetInches({
   const start = value == null ? null : cmToFeetInches(value);
   const [ft, setFt] = useState(start ? String(start.feet) : '');
   const [inch, setInch] = useState(start ? String(start.inches) : '');
+  const inchesBad = !validInches(parseNumber(inch));
   const commit = (f: string, i: string) => {
     const feet = parseNumber(f);
     const inches = parseNumber(i);
-    onChange(feet == null ? null : feetInchesToCm(feet, inches));
+    // 5 ft 14 in is a typo, not 190.5 cm: save nothing until the inches are 0–11.5.
+    onChange(feet == null || !validInches(inches) ? null : feetInchesToCm(feet, inches));
   };
+  const message = inchesBad ? 'Inches go from 0 to 11.5.' : error;
   return (
     <div className="field">
       <span className="field__label" id={`${id}-l`}>
         Height
       </span>
-      <div className={`field__box field__box--pair${error ? ' field__box--error' : ''}`}>
+      <div className={`field__box field__box--pair${message ? ' field__box--error' : ''}`}>
         <input
           className="field__input"
           type="text"
           inputMode="numeric"
           autoComplete="off"
           aria-label="Height, feet"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-invalid={error && !inchesBad ? true : undefined}
+          aria-describedby={message ? `${id}-error` : undefined}
           value={ft}
           onChange={(e) => {
             setFt(e.target.value);
@@ -110,7 +114,8 @@ function FeetInches({
           inputMode="decimal"
           autoComplete="off"
           aria-label="Height, inches"
-          aria-invalid={error ? true : undefined}
+          aria-invalid={message ? true : undefined}
+          aria-describedby={message ? `${id}-error` : undefined}
           value={inch}
           onChange={(e) => {
             setInch(e.target.value);
@@ -129,9 +134,9 @@ function FeetInches({
           </span>
         </button>
       </div>
-      {error ? (
-        <span id={`${id}-error`} className="field__error">
-          {error}
+      {message ? (
+        <span id={`${id}-error`} className="field__error" role={inchesBad ? 'alert' : undefined}>
+          {message}
         </span>
       ) : null}
     </div>

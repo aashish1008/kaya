@@ -64,4 +64,14 @@ describe('height in cm, feet + inches or inches', () => {
     await u.click(screen.getByRole('button', { name: /Switch to centimetres/ }));
     expect(await screen.findByRole('textbox', { name: 'Height, cm' })).toHaveValue('175');
   });
+
+  it('5 ft 14 in is refused with a message instead of saving 190.5 cm', async () => {
+    const u = userEvent.setup();
+    render(<Harness />);
+    await u.click(await screen.findByRole('button', { name: /Switch to feet and inches/ }));
+    await u.type(await screen.findByRole('textbox', { name: 'Height, feet' }), '5');
+    await u.type(screen.getByRole('textbox', { name: 'Height, inches' }), '14');
+    expect(screen.getByText('Inches go from 0 to 11.5.')).toBeInTheDocument();
+    expect(screen.getByTestId('cm')).toHaveTextContent('null');
+  });
 });

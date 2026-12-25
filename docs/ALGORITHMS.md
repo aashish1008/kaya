@@ -88,6 +88,7 @@ Estimated 1RM (Epley): `w * (1 + reps/30)` for reps ≤ 12; PR = new best e1RM o
 ## 11. Weekly volume (fractional sets)
 Each completed work set counts 1 for `primary_muscle`, 0.5 for each `secondary_muscles`. Compare against band for the user's level:
 - Beginner 6–10 (abs 3–6) · Intermediate 10–16 (priority chest/biceps/triceps/abs 12–16) · Advanced priority 14–20, others 8–12. Warn < 4, flag > 25.
+Removing several exercises together (v1.1.0) adds up their sets before the check, so two removals that are each fine alone can still warn together.
 
 ## 12. Effort, reps, rest defaults
 RIR: weeks 1–4 = 3–4; weeks 5–12 = 1–3; intermediate compounds 1–2, isolation 0–1; advanced block RIR 3 → 0.
