@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 (25/12/2026)
+
 - Weigh-in: the number fits between the − and + buttons on every iPhone, in kg or lb
 - Height can be typed in cm, feet and inches (5 ft 9 in) or inches; it's still saved in cm
 - Edit day: tick several exercises and remove them together; Add exercise lets you pick several and add them at once
