@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.0 (23/12/2026)
+
+- Install guide for iPhone (`docs/INSTALL.md`): add to Home Screen, set up, check storage, first backup to iCloud Drive, restore on a new phone, updates, reminders and troubleshooting
+- The live site was checked offline: after the first visit every file is on the phone, and Kaya opens and reaches any page with no network
+
 ## 0.9.0 (23/12/2026)
 
 - If a screen or sheet ever fails, it shows "Something went wrong" with Try again and Export my data instead of a blank app; the error is kept in a local log
