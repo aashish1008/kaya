@@ -14,10 +14,10 @@ const per100 = (f: (typeof foods)[number]) => {
   };
 };
 
-describe('food data (foods.json v2)', () => {
-  it('has 164 foods with unique names', () => {
-    expect(foodsJson.version).toBe(2);
-    expect(new Set(foods.map((f) => f.name)).size).toBe(164);
+describe('food data (foods.json v3)', () => {
+  it('has 212 foods with unique names', () => {
+    expect(foodsJson.version).toBe(3);
+    expect(new Set(foods.map((f) => f.name)).size).toBe(212);
   });
 
   it('every unverified food except the originals says what to check', () => {
@@ -26,8 +26,37 @@ describe('food data (foods.json v2)', () => {
     expect(missing.every((n) => foodsJson.foods.findIndex((f) => f.name === n) < 32)).toBe(true);
   });
 
-  it('recipe estimates (INDB) are never marked verified', () => {
-    expect(foods.filter((f) => f.source === 'INDB' && f.verified)).toEqual([]);
+  it('recipe estimates (INDB, RECIPE) are never marked verified', () => {
+    expect(
+      foods.filter((f) => (f.source === 'INDB' || f.source === 'RECIPE') && f.verified),
+    ).toEqual([]);
+  });
+
+  it('v3: every recipe estimate says what it is made of and what to check', () => {
+    for (const f of foods.filter((x) => x.source === 'RECIPE')) {
+      expect(f.check_note, f.name).toMatch(/^Recipe estimate/);
+    }
+  });
+
+  it('v3: what people search for finds the food (user test, 25/12/2026)', () => {
+    const idx = buildFoodIndex(foods);
+    const first = (q: string) => idx.search(q)[0]?.name;
+    expect(first('red bean curry')).toBe('Rajma curry');
+    expect(first('banana milkshake')).toBe('Banana milkshake');
+    expect(first('oreo')).toBe('Oreo milkshake');
+    expect(first('white bean curry')).toBe('Lobia curry');
+    expect(first('karamani curry')).toBe('Lobia curry');
+    expect(idx.search('karamani').map((f) => f.name)).toEqual(
+      expect.arrayContaining(['Lobia', 'Lobia curry', 'Karamani sundal']),
+    );
+    expect(first('aloo rajma')).toBe('Aloo rajma');
+    expect(first('pattani')).toBe('Matar curry');
+    expect(idx.search('sandwich').length).toBeGreaterThanOrEqual(10);
+    expect(idx.search('pizza').length).toBeGreaterThanOrEqual(3);
+    expect(idx.search('momo').map((f) => f.name)).toEqual(
+      expect.arrayContaining(['Chicken momo', 'Veg momo']),
+    );
+    expect(first('maggi')).toBe('Instant noodles');
   });
 
   it('units are metric, named for people, and plausible', () => {

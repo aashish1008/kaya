@@ -24,7 +24,7 @@ describe('seed data', () => {
       'intermediate_ul',
       'advanced_ppl',
     ]);
-    expect(rows.foods).toHaveLength(164);
+    expect(rows.foods).toHaveLength(212);
     expect(seedFoodId('Dosa, plain')).toBe('food_dosa_plain');
     const sprouts = rows.foods.find((f) => f.name === 'Moong sprouts');
     expect(sprouts).toMatchObject({
@@ -61,11 +61,11 @@ describe('seed data', () => {
     const db = getDb();
     expect(await seedDatabase(db)).toBe('seeded');
     expect(await db.exercise.count()).toBe(70);
-    expect(await db.food.count()).toBe(164);
+    expect(await db.food.count()).toBe(212);
     expect(await db.program_day.where('program_id').equals('beginner_alt').count()).toBe(10);
-    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@4+foods@2');
+    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@4+foods@3');
     expect(await seedDatabase(db)).toBe('up_to_date');
-    expect(await db.food.count()).toBe(164);
+    expect(await db.food.count()).toBe(212);
   });
 
   it('re-seeds when a data file changes, keeping favourites and custom rows', async () => {
@@ -74,7 +74,7 @@ describe('seed data', () => {
     await setFavourite(db, 'food_dosa_plain', true);
     await db.exercise.put({ ...(await db.exercise.get('plank'))!, id: 'my_custom', is_custom: 1 });
 
-    const bumped = { ...foodsJson, version: 3 };
+    const bumped = { ...foodsJson, version: foodsJson.version + 1 };
     expect(
       await seedDatabase(db, { exercises: exercisesJson, programs: programsJson, foods: bumped }),
     ).toBe('seeded');
