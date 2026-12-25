@@ -5,10 +5,10 @@
 - Weigh-in: the number fits between the − and + buttons on every iPhone, in kg or lb
 - Height can be typed in cm, feet and inches (5 ft 9 in) or inches; it's still saved in cm
 - Edit day: tick several exercises and remove them together; Add exercise lets you pick several and add them at once
-- 48 more foods:
+- 49 more foods:
   - milkshakes (banana, mango, flavoured, chocolate, Oreo) and cold coffee
   - lobia/karamani curry, aloo rajma, karamani sundal, matar (pattani) curry, soyabean curry
-  - sandwiches, pizza, burgers, fries, chowmein, fried rice, manchurian, spring roll, kathi roll, pasta, instant noodles
+  - sandwiches, pizza, burgers, fries, potato chips (crisps), chowmein, fried rice, manchurian, spring roll, kathi roll, pasta, instant noodles
   - momo, thukpa, kwati, dhindo, aloo achar, aloo tama, sel roti
 - Searching "red bean", "karamani" or "white beans" now finds rajma and lobia; dishes worked out from a recipe are marked as estimates
 
