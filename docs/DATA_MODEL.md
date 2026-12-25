@@ -111,7 +111,7 @@ exercise_setting(exercise_id PK, lightest_kg real, updated_at)
     -- the lightest setting on the machine / smallest dumbbell, asked once per exercise
 program_day_custom(program_day_id PK, items json, updated_at)        -- v0.5.2: the user's own version of a day
 ```
-`meta.units` = `{length: 'cm'|'in', weight: 'kg'|'lb'}` (entry only; storage and display stay metric).
+`meta.units` = `{length: 'cm'|'in', weight: 'kg'|'lb', height?: 'cm'|'ft'|'in'}` (entry only; storage and display stay metric). `height` (v1.1.0) is the height field's own choice: `ft` = feet + inches, converted to cm (0.1 cm).
 `meta.rest_timer` = `{session_id, exercise_id, ends_at, total_sec}` so the rest timer survives the app closing.
 
 **Added tables**

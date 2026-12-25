@@ -7,8 +7,10 @@ export const KG_PER_LB = 0.45359237;
 
 export type LengthUnit = 'cm' | 'in';
 export type WeightUnit = 'kg' | 'lb';
-export type UnitPrefs = { length: LengthUnit; weight: WeightUnit };
-export const METRIC: UnitPrefs = { length: 'cm', weight: 'kg' };
+/** Height can also be typed as feet + inches (5 ft 9 in); stored in cm like every length. */
+export type HeightUnit = LengthUnit | 'ft';
+export type UnitPrefs = { length: LengthUnit; weight: WeightUnit; height?: HeightUnit };
+export const METRIC: UnitPrefs = { length: 'cm', weight: 'kg', height: 'cm' };
 
 const round = (n: number, dp: number) => Math.round(n * 10 ** dp) / 10 ** dp;
 
@@ -34,4 +36,17 @@ export function fromKg(kg: number, unit: WeightUnit): number {
 /** A typed gym load → kg to 0.01 (plates in lb, e.g. 45 lb → 20.41 kg; not snapped to the kg increment). */
 export function toLoadKg(value: number, unit: WeightUnit): number {
   return unit === 'kg' ? value : round(value * KG_PER_LB, 2);
+}
+
+const IN_PER_FT = 12;
+
+/** Feet + inches → cm, to 0.1 cm (5 ft 9 in → 175.3). Missing inches count as 0. */
+export function feetInchesToCm(feet: number, inches: number | null): number {
+  return round((feet * IN_PER_FT + (inches ?? 0)) * CM_PER_IN, 1);
+}
+
+/** cm → feet + inches for the field, inches to the nearest 0.5 (12 in carries to a foot). */
+export function cmToFeetInches(cm: number): { feet: number; inches: number } {
+  const total = Math.round((cm / CM_PER_IN) * 2) / 2;
+  return { feet: Math.floor(total / IN_PER_FT), inches: total % IN_PER_FT };
 }

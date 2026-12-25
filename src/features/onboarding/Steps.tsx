@@ -2,6 +2,7 @@ import { SESSION_MINUTES } from '../../db/repos/plan';
 import type { Ref } from 'react';
 import { Check } from 'lucide-react';
 import { ChoiceChips } from '../../components/ChoiceChips';
+import { HeightField } from '../../components/HeightField';
 import { MeasureField } from '../../components/MeasureField';
 import { NumberField } from '../../components/NumberField';
 import { BODY_FAT_LABEL } from '../../domain/bodyfat';
@@ -205,10 +206,7 @@ export function BodyStep(p: StepProps) {
   return (
     <>
       <div className="onb__grid2">
-        <MeasureField
-          kind="length"
-          label="Height"
-          decimals={0}
+        <HeightField
           value={draft.heightCm}
           onChange={(v) => update({ heightCm: v })}
           error={errorFor(p, 'heightCm')}

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { UNIT_WORDS } from './unitWords';
 import { parseNumber } from '../lib/number';
 import './fields.css';
 
@@ -19,13 +20,6 @@ type Props = {
   /** Makes the unit a button that switches between these (e.g. ['cm', 'in']). */
   unitOptions?: readonly string[];
   onUnitChange?: (unit: string) => void;
-};
-
-const UNIT_WORDS: Record<string, string> = {
-  cm: 'centimetres',
-  in: 'inches',
-  kg: 'kilograms',
-  lb: 'pounds',
 };
 
 const nextUnit = (options: readonly string[], unit: string) =>
