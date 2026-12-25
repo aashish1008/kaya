@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Weigh-in: the number fits between the − and + buttons on every iPhone, in kg or lb
+- Height can be typed in cm, feet and inches (5 ft 9 in) or inches; it's still saved in cm
+- Edit day: tick several exercises and remove them together; Add exercise lets you pick several and add them at once
+- 48 more foods:
+  - milkshakes (banana, mango, flavoured, chocolate, Oreo) and cold coffee
+  - lobia/karamani curry, aloo rajma, karamani sundal, matar (pattani) curry, soyabean curry
+  - sandwiches, pizza, burgers, fries, chowmein, fried rice, manchurian, spring roll, kathi roll, pasta, instant noodles
+  - momo, thukpa, kwati, dhindo, aloo achar, aloo tama, sel roti
+- Searching "red bean", "karamani" or "white beans" now finds rajma and lobia; dishes worked out from a recipe are marked as estimates
+
 ## 1.0.0 (23/12/2026)
 
 - Install guide for iPhone (`docs/INSTALL.md`): add to Home Screen, set up, check storage, first backup to iCloud Drive, restore on a new phone, updates, reminders and troubleshooting
