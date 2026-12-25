@@ -66,12 +66,12 @@ const FB_A = '/plan/day/2026-12-14';
 const row = (name: string) => screen.getByRole('group', { name });
 
 describe('Edit day', () => {
-  it('shows Remove and Move buttons and Done', async () => {
+  it('shows a tick box and Move buttons per exercise, and Add exercise and Done', async () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
     expect(row('Machine chest press')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove Machine chest press' })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Select Machine chest press' })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Move Machine chest press up' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Move Machine chest press down' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
@@ -82,7 +82,8 @@ describe('Edit day', () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(screen.getByRole('button', { name: 'Remove Machine chest press' }));
+    await u.click(screen.getByRole('checkbox', { name: 'Select Machine chest press' }));
+    await u.click(screen.getByRole('button', { name: 'Remove 1' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent(/Chest: down to 5 sets this week \(aim 6\u2060–\u206010\)\./);
     // The pec-deck on the same day also works the front delts, so they stay above their minimum.
@@ -110,20 +111,40 @@ describe('Edit day', () => {
     );
   });
 
-  it('Remove is disabled on the last exercise', async () => {
+  it('removes several exercises in one go', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    const before = screen.getAllByRole('group').length;
+    await u.click(screen.getByRole('checkbox', { name: 'Select Lat pulldown' }));
+    await u.click(screen.getByRole('checkbox', { name: 'Select Leg press' }));
+    await u.click(screen.getByRole('button', { name: 'Remove 2' }));
+    const dialog = screen.queryByRole('dialog');
+    if (dialog) await u.click(within(dialog).getByRole('button', { name: 'Remove anyway' }));
+    await waitFor(() => expect(screen.getAllByRole('group')).toHaveLength(before - 2));
+    expect(screen.queryByRole('group', { name: 'Lat pulldown' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Leg press' })).toBeNull();
+  });
+
+  it('Cancel clears the ticks; every exercise ticked cannot be removed', async () => {
     const u = userEvent.setup();
     renderAt('/plan/day/2026-12-15'); // Tue: Cardio + core (dead bug, side plank)
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(screen.getByRole('button', { name: 'Remove Dead bug' }));
-    await waitFor(() => expect(screen.queryByRole('group', { name: 'Dead bug' })).toBeNull());
-    expect(screen.getByRole('button', { name: 'Remove Side plank' })).toBeDisabled();
+    await u.click(screen.getByRole('checkbox', { name: 'Select Dead bug' }));
+    await u.click(screen.getByRole('checkbox', { name: 'Select Side plank' }));
+    expect(screen.getByRole('button', { name: 'Remove 2' })).toBeDisabled();
+    expect(screen.getByText('Keep at least one exercise.')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('checkbox', { name: 'Select Dead bug' })).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'Add exercise' })).toBeInTheDocument();
   });
 
   it('Reset to suggested restores the list', async () => {
     const u = userEvent.setup();
     renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(screen.getByRole('button', { name: 'Remove Plank' }));
+    await u.click(screen.getByRole('checkbox', { name: 'Select Plank' }));
+    await u.click(screen.getByRole('button', { name: 'Remove 1' }));
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Plank' })).toBeNull());
     await u.click(screen.getByRole('button', { name: 'Reset to suggested' }));
     const dialog = await screen.findByRole('dialog');
@@ -172,21 +193,29 @@ describe('Add exercise', () => {
     );
     expect(headings[0]).toBe('Suggested');
     expect(screen.queryByRole('button', { name: 'Add Machine chest press' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Add Barbell bench press' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Add Pull-up/ })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Add Cable fly' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Barbell bench press' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Pull-up/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Cable fly' }).length).toBeGreaterThan(0);
   });
 
-  it('adding cable fly returns to the day with it last and Your version shown', async () => {
+  it('adds several exercises at once and returns to the day with them last', async () => {
     const u = userEvent.setup();
     const router = renderAt(FB_A);
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
     await u.click(screen.getByRole('button', { name: 'Add exercise' }));
-    await u.click((await screen.findAllByRole('button', { name: 'Add Cable fly' }))[0]!);
+    expect(await screen.findByRole('button', { name: 'Add exercises' })).toBeDisabled();
+    const fly = (await screen.findAllByRole('button', { name: 'Cable fly' }))[0]!;
+    await u.click(fly);
+    expect(fly).toHaveAttribute('aria-pressed', 'true');
+    await u.click(screen.getAllByRole('button', { name: 'Hammer curl' })[0]!);
+    await u.click(screen.getByRole('button', { name: 'Add 2 exercises' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/plan/day/2026-12-14'));
     expect(router.state.location.search).toBe('?edit=1');
     const rows = await screen.findAllByRole('group');
-    expect(rows.at(-1)).toHaveAccessibleName('Cable fly');
+    expect(rows.slice(-2).map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Cable fly',
+      'Hammer curl',
+    ]);
     expect(screen.getByText('Your version')).toBeInTheDocument();
   });
 });

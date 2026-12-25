@@ -10,7 +10,7 @@ import {
   LastExerciseError,
   moveInDay,
   moveSession,
-  removeFromDay,
+  removeManyFromDay,
   resetDay,
   skipSession,
 } from '../../db/repos/plan';
@@ -43,6 +43,8 @@ export function DayDetailScreen() {
   const editing = sp.get('edit') === '1';
   const setEditing = (on: boolean) => setSp(on ? { edit: '1' } : {}, { replace: true });
   const [announce, setAnnounce] = useState('');
+  // Exercises ticked for removal (v1.1.0: remove several at once).
+  const [ticked, setTicked] = useState<string[]>([]);
   const [confirm, setConfirm] = useState<null | {
     title: string;
     message: string;
@@ -115,22 +117,35 @@ export function DayDetailScreen() {
   const inProgressHere = open?.session.program_day_id === dayId;
   const isEditing = editing && !inProgressHere;
   const fitted = Object.fromEntries(plan.items.map((i) => [i.exercise.id, i.pe.sets]));
-  const askRemove = (it: (typeof plan.items)[number]) => {
+  const chosen = plan.items.filter((it) => ticked.includes(it.exercise.id));
+  const keepsOne = chosen.length < plan.items.length;
+  const askRemove = () => {
+    if (!chosen.length || !keepsOne) return;
+    const times = timesInWeek(week, dayId);
     const warn = removalWarnings(
       plannedWeekVolume(week),
-      { sets: it.pe.sets, muscles: musclesOf(it.exercise), times: timesInWeek(week, dayId) },
+      chosen.map((it) => ({ sets: it.pe.sets, muscles: musclesOf(it.exercise), times })),
       week.profile.level,
     );
+    const names = chosen.map((it) => it.exercise.name);
     const remove = () =>
-      removeFromDay(db, dayId, it.exercise.id, fitted).then(
-        () => setAnnounce(`${it.exercise.name} removed`),
+      removeManyFromDay(
+        db,
+        dayId,
+        chosen.map((it) => it.exercise.id),
+        fitted,
+      ).then(
+        () => {
+          setTicked([]);
+          setAnnounce(`${names.join(', ')} removed`);
+        },
         (e: unknown) => {
           if (!(e instanceof LastExerciseError)) throw e;
         },
       );
     if (!warn.length) return void run(remove);
     setConfirm({
-      title: `Remove ${it.exercise.name}?`,
+      title: chosen.length === 1 ? `Remove ${names[0]}?` : `Remove ${chosen.length} exercises?`,
       message: warn
         .map(
           (w) =>
@@ -159,7 +174,28 @@ export function DayDetailScreen() {
       backTo="/plan"
       backLabel="Back to plan"
       actions={
-        isEditing ? (
+        isEditing && chosen.length ? (
+          <>
+            {!keepsOne ? <p className="muted-note">Keep at least one exercise.</p> : null}
+            <div className="bottom-actions__row">
+              <button
+                type="button"
+                className="btn-lg btn-lg--secondary"
+                onClick={() => setTicked([])}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn-lg btn-lg--secondary btn-lg--danger"
+                disabled={busy || !keepsOne}
+                onClick={askRemove}
+              >
+                Remove {chosen.length}
+              </button>
+            </div>
+          </>
+        ) : isEditing ? (
           <div className="bottom-actions__row">
             <button
               type="button"
@@ -289,6 +325,20 @@ export function DayDetailScreen() {
             <div key={it.pe.id} style={{ display: 'contents' }}>
               {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
               <div className="edit-row" role="group" aria-label={it.exercise.name}>
+                <input
+                  type="checkbox"
+                  className="edit-row__tick"
+                  aria-label={`Select ${it.exercise.name}`}
+                  checked={ticked.includes(it.exercise.id)}
+                  disabled={busy}
+                  onChange={(e) =>
+                    setTicked((t) =>
+                      e.target.checked
+                        ? [...t, it.exercise.id]
+                        : t.filter((x) => x !== it.exercise.id),
+                    )
+                  }
+                />
                 <span className="edit-row__main">
                   <span className="edit-row__title">{it.exercise.name}</span>
                   <span className="edit-row__sub">{setsReps(it.pe)}</span>
@@ -323,15 +373,6 @@ export function DayDetailScreen() {
                     }
                   >
                     <ChevronDown size={20} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    className="text-btn"
-                    aria-label={`Remove ${it.exercise.name}`}
-                    disabled={busy || plan.items.length === 1}
-                    onClick={() => askRemove(it)}
-                  >
-                    Remove
                   </button>
                 </span>
               </div>

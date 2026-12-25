@@ -119,6 +119,14 @@ describe('warning when a removal leaves a muscle short', () => {
     ]);
   });
 
+  it('removing two exercises at once adds up their sets: each alone is fine, both together warn', () => {
+    const two = { sets: 2, muscles: fly, times: 1 };
+    expect(removalWarnings({ chest: 9 }, two, 'beginner')).toEqual([]);
+    expect(removalWarnings({ chest: 9 }, [two, two], 'beginner')).toEqual([
+      { muscle: 'chest', sets: 5, band: { min: 6, max: 10 } },
+    ]);
+  });
+
   it('removing an arm exercise that keeps biceps in band warns nothing', () => {
     expect(
       removalWarnings({ biceps: 9 }, { sets: 2, muscles: curl, times: 1 }, 'beginner'),
