@@ -134,7 +134,7 @@ consistent = |atwater − kcal| ≤ 0.12 * kcal                   // fibre-rich 
 //   with that name or the same grams is already listed
 grams = round1(unit.g * qty)
 ```
-**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Favourites and recent foods −1. Ties keep database order. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
+**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Each word of the food's name that no query word matches +0.1 (not raw/cooked/dry), so "carrot" puts Carrot, raw above Carrot raita (v1.2.0). A query of two or more words found as a whole phrase in the name or one alias −0.2 ("red bean curry" → Rajma curry). Favourites and recent foods −1. Ties keep database order (by name). These are ranking tweaks only, kept below the alias penalty; no RESEARCH basis is needed. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
 
 ## 19. Body tracking (v0.7.0, `src/domain/body.ts`)
 ```ts

@@ -40,6 +40,21 @@ describe('food search', () => {
     expect(idx.search('chana', { boost: new Set(['chole']) })[0]?.id).toBe('chole');
   });
 
+  it('the plain food beats a dish named after it, whatever the list order', () => {
+    const list = [
+      { id: 'raita', name: 'Carrot raita', aliases: 'gajar raita' },
+      { id: 'poriyal', name: 'Carrot cabbage poriyal', aliases: '' },
+      { id: 'raw', name: 'Carrot, raw', aliases: 'gajar' },
+      { id: 'aloo', name: 'Aloo bhindi fry', aliases: 'okra' },
+      { id: 'fry', name: 'Bhindi fry', aliases: 'okra fry' },
+    ];
+    const idx = buildFoodIndex(list);
+    expect(idx.search('carrot')[0]?.id).toBe('raw');
+    expect(idx.search('gajar')[0]?.id).toBe('raw');
+    expect(idx.search('bhindi fry')[0]?.id).toBe('fry');
+    expect(idx.search('okra fry')[0]?.id).toBe('fry');
+  });
+
   it('an empty query returns nothing', () => {
     expect(buildFoodIndex(foods).search('  ')).toEqual([]);
   });

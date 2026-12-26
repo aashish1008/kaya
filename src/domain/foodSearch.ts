@@ -59,6 +59,12 @@ function wordScore(q: string, w: string): number | null {
 
 const ALIAS_PENALTY = 0.5;
 const BOOST = 1;
+/** Per word of the name the query did not match (v1.2.0): "Carrot, raw" beats "Carrot raita". */
+const EXTRA_NAME_WORD = 0.1;
+/** The whole query appears as a phrase in the name or aliases: "red bean curry" → Rajma curry. */
+const PHRASE_BONUS = 0.2;
+/** State words don't count as extra name words. */
+const STATE_WORDS = new Set(['raw', 'cooked', 'dry']);
 
 export function buildFoodIndex<T extends Searchable>(foods: readonly T[]) {
   const prepared = foods.map((f, i) => ({
@@ -66,6 +72,10 @@ export function buildFoodIndex<T extends Searchable>(foods: readonly T[]) {
     i,
     name: normalise(f.name).split(' ').filter(Boolean),
     aliases: normalise(f.aliases).split(' ').filter(Boolean),
+    phrases: ` ${normalise(f.name)} ${f.aliases
+      .split(',')
+      .map((a) => ` ${normalise(a)} `)
+      .join('|')} `,
   }));
 
   return {
@@ -94,6 +104,11 @@ export function buildFoodIndex<T extends Searchable>(foods: readonly T[]) {
           total += best;
         }
         if (!ok) continue;
+        for (const w of p.name) {
+          if (!STATE_WORDS.has(w) && !words.some((q) => wordScore(q, w) !== null))
+            total += EXTRA_NAME_WORD;
+        }
+        if (words.length > 1 && p.phrases.includes(` ${words.join(' ')} `)) total -= PHRASE_BONUS;
         if (opts.boost?.has(p.food.id)) total -= BOOST;
         hits.push({ food: p.food, score: total, i: p.i });
       }

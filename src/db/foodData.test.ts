@@ -39,7 +39,10 @@ describe('food data (foods.json v4)', () => {
   });
 
   it('v3: what people search for finds the food (user test, 25/12/2026)', () => {
-    const idx = buildFoodIndex(foods);
+    // Same order as the app (allFoods sorts by name in IndexedDB, which is code-unit order).
+    const idx = buildFoodIndex(
+      [...foods].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+    );
     const first = (q: string) => idx.search(q)[0]?.name;
     expect(first('red bean curry')).toBe('Rajma curry');
     expect(first('banana milkshake')).toBe('Banana milkshake');
@@ -69,6 +72,9 @@ describe('food data (foods.json v4)', () => {
     expect(first('cauliflower potato')).toBe('Aloo gobi');
     expect(first('cucumber raita')).toBe('Cucumber raita');
     expect(first('kachumber')).toBe('Kachumber salad');
+    for (const veg of ['carrot', 'potato', 'onion', 'tomato', 'cucumber', 'cabbage', 'cauliflower'])
+      expect(first(veg), veg).toMatch(/, (raw|cooked)$/);
+    expect(first('bhindi fry')).toBe('Bhindi fry');
     expect(first('red karamani sundal')).toBe('Karamani sundal (red)');
     expect(first('white karamani sundal')).toBe('Karamani sundal (white)');
     expect(idx.search('carrot').map((f) => f.name)).toEqual(
