@@ -53,7 +53,7 @@ export function AddFoodScreen() {
         : gText(g);
     const meta = [
       qty,
-      food.state === 'raw' ? 'raw weight' : null,
+      food.state === 'raw' ? 'raw weight' : food.state === 'cooked' ? 'cooked' : null,
       sourceLabel(food),
       food.verified ? null : 'check value',
     ]

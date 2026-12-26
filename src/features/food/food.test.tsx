@@ -181,6 +181,19 @@ describe('Add food', () => {
     expect(await screen.findByRole('button', { name: /Whey protein/ })).toBeInTheDocument();
   });
 
+  it('search results say whether a food is raw or cooked', async () => {
+    const u = userEvent.setup();
+    renderAt('/food/add?date=2026-12-21&meal=lunch');
+    await u.type(await screen.findByRole('searchbox', { name: 'Search foods' }), 'carrot');
+    expect(await screen.findByRole('button', { name: /^Carrot, raw/ })).toHaveTextContent(
+      /raw weight/,
+    );
+    expect(screen.getByRole('button', { name: /^Carrot, cooked/ })).toHaveTextContent(/cooked/);
+    await u.clear(screen.getByRole('searchbox', { name: 'Search foods' }));
+    await u.type(screen.getByRole('searchbox', { name: 'Search foods' }), 'aloo gobi');
+    expect(await screen.findByRole('button', { name: /^Aloo gobi/ })).toHaveTextContent(/cooked/);
+  });
+
   it('My meals: one tap adds every item', async () => {
     await saveMealTemplate(db, 'Post-workout', [
       { foodId: seedFoodId('Whey protein'), grams: 30 },
