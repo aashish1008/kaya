@@ -67,7 +67,10 @@ type RawFood = Omit<
   check: string | null;
   aliases?: string;
   units?: Food['units'];
-  /** Earlier names of this food (v1.2.0): their rows are merged into this one on re-seed. */
+  /**
+   * Every earlier name of this food (v1.2.0): their rows are merged into this one on re-seed.
+   * Never remove a name: a phone that skipped versions may still hold any of them.
+   */
   was?: string[];
 };
 
@@ -196,8 +199,11 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
   const renamedFoods = fd.foods.flatMap((f) =>
     (f.was ?? []).map((old) => ({ from: seedFoodId(old), to: seedFoodId(f.name) })),
   );
+  const froms = new Set<string>();
   for (const r of renamedFoods) {
     if (foodIds.has(r.from)) throw new Error(`Renamed food ${r.from} is still in the seed`);
+    if (froms.has(r.from)) throw new Error(`Food ${r.from} is renamed twice`);
+    froms.add(r.from);
   }
 
   return {

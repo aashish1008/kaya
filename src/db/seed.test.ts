@@ -116,6 +116,36 @@ describe('seed data', () => {
     expect(items.map((i) => i.food_id)).toEqual(['food_carrot_raw']);
   });
 
+  it('refuses a rename whose old name is still a food, or is claimed twice', () => {
+    const fd = foodsJson as { foods: { name: string; was?: string[] }[] };
+    const files = (foods: unknown[]) => ({
+      exercises: exercisesJson,
+      programs: programsJson,
+      foods: { ...foodsJson, foods },
+    });
+    const withWas = (name: string, was: string[]) =>
+      fd.foods.map((f) => (f.name === name ? { ...f, was } : f));
+    expect(() => buildSeedRows(files(withWas('Carrot, raw', ['Rice, cooked'])))).toThrow(
+      /still in the seed/,
+    );
+    const twice = withWas('Carrot, cooked', ['Carrot']);
+    expect(() => buildSeedRows(files(twice))).toThrow(/renamed twice/);
+  });
+
+  it('never merges a custom food that happens to have an old id', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const mine = {
+      ...(await db.food.get('food_carrot_raw'))!,
+      id: 'food_carrot',
+      is_seed: 0 as const,
+    };
+    await db.food.put(mine);
+    await db.meta.delete('seed_version');
+    await seedDatabase(db);
+    expect(await db.food.get('food_carrot')).toMatchObject({ is_seed: 0 });
+  });
+
   it('refuses broken seed data and writes nothing', async () => {
     const db = getDb();
     const broken = {
