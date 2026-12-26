@@ -55,6 +55,35 @@ describe('food search', () => {
     expect(idx.search('okra fry')[0]?.id).toBe('fry');
   });
 
+  it('only the part of the name before a comma or bracket counts as extra words', () => {
+    const idx = buildFoodIndex([
+      { id: 'coffee', name: 'Coffee with milk', aliases: '' },
+      { id: 'milk', name: 'Milk, cow, whole', aliases: '' },
+      { id: 'bread', name: 'Bread, white', aliases: '' },
+      { id: 'brown', name: 'Bread, brown (whole wheat)', aliases: '' },
+    ]);
+    expect(idx.search('milk')[0]?.id).toBe('milk');
+    expect(idx.search('bread').map((f) => f.id)).toEqual(['bread', 'brown']);
+  });
+
+  it('a word found only inside another word does not count as matched', () => {
+    // "raw" is inside "prawns"; that must not make Prawns look like a closer match.
+    const idx = buildFoodIndex([
+      { id: 'carrot', name: 'Carrot, raw', aliases: '' },
+      { id: 'prawns', name: 'Prawns, raw', aliases: '' },
+    ]);
+    expect(idx.search('raw').map((f) => f.id)).toEqual(['carrot', 'prawns']);
+  });
+
+  it('a query found as a whole phrase in an alias wins a tie', () => {
+    const idx = buildFoodIndex([
+      { id: 'lobia', name: 'Lobia curry', aliases: 'red karamani, white bean curry' },
+      { id: 'rajma', name: 'Rajma curry', aliases: 'red bean curry' },
+    ]);
+    expect(idx.search('red bean curry')[0]?.id).toBe('rajma');
+    expect(idx.search('white bean curry')[0]?.id).toBe('lobia');
+  });
+
   it('an empty query returns nothing', () => {
     expect(buildFoodIndex(foods).search('  ')).toEqual([]);
   });
