@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "note": "verified=false values must be checked against IFCT 2017 (nin.res.in) or USDA FoodData Central before relying on them. Dals/rice/atta/soya are RAW weights. INDB = Indian Nutrient Databank (recipe-based home dishes; read low for thick home cooking). Sources per food: docs/FOOD_SOURCES.md.",
  "foods": [
   {
@@ -1670,7 +1670,7 @@
   },
   {
    "name": "Aloo gobi",
-   "aliases": "aloo gobi, aloo gobhi",
+   "aliases": "aloo gobi, aloo gobhi, cauliflower potato, potato cauliflower, gobi aloo, cauliflower and potato",
    "category": "dish",
    "basis": "per100g",
    "kcal": 106,
@@ -1692,8 +1692,11 @@
    ]
   },
   {
-   "name": "Bhindi sabzi",
-   "aliases": "bhindi, bhindi fry, okra sabzi, lady finger",
+   "name": "Bhindi fry",
+   "was": [
+    "Bhindi sabzi"
+   ],
+   "aliases": "bhindi, bhindi fry, okra sabzi, lady finger, okra fry, bhindi sabzi, vendakkai poriyal, vendakkai fry, bendakaya fry",
    "category": "dish",
    "basis": "per100g",
    "kcal": 111,
@@ -2904,7 +2907,10 @@
    ]
   },
   {
-   "name": "Spinach",
+   "name": "Spinach, raw",
+   "was": [
+    "Spinach"
+   ],
    "aliases": "palak, spinach",
    "category": "vegetable",
    "basis": "per100g",
@@ -2931,7 +2937,10 @@
    ]
   },
   {
-   "name": "Potato",
+   "name": "Potato, raw",
+   "was": [
+    "Potato"
+   ],
    "aliases": "aloo, batata, potato",
    "category": "vegetable",
    "basis": "per100g",
@@ -2958,7 +2967,10 @@
    ]
   },
   {
-   "name": "Sweet potato",
+   "name": "Sweet potato, raw",
+   "was": [
+    "Sweet potato"
+   ],
    "aliases": "shakarkandi, sweet potato, ratalu",
    "category": "vegetable",
    "basis": "per100g",
@@ -2985,7 +2997,10 @@
    ]
   },
   {
-   "name": "Onion",
+   "name": "Onion, raw",
+   "was": [
+    "Onion"
+   ],
    "aliases": "pyaz, kanda, onion",
    "category": "vegetable",
    "basis": "per100g",
@@ -3016,7 +3031,10 @@
    ]
   },
   {
-   "name": "Tomato",
+   "name": "Tomato, raw",
+   "was": [
+    "Tomato"
+   ],
    "aliases": "tamatar, tomato",
    "category": "vegetable",
    "basis": "per100g",
@@ -3043,7 +3061,10 @@
    ]
   },
   {
-   "name": "Cucumber",
+   "name": "Cucumber, raw",
+   "was": [
+    "Cucumber"
+   ],
    "aliases": "kheera, kakdi, cucumber",
    "category": "vegetable",
    "basis": "per100g",
@@ -3070,7 +3091,10 @@
    ]
   },
   {
-   "name": "Carrot",
+   "name": "Carrot, raw",
+   "was": [
+    "Carrot"
+   ],
    "aliases": "gajar, carrot",
    "category": "vegetable",
    "basis": "per100g",
@@ -3097,7 +3121,10 @@
    ]
   },
   {
-   "name": "Cauliflower",
+   "name": "Cauliflower, raw",
+   "was": [
+    "Cauliflower"
+   ],
    "aliases": "gobi, phool gobhi, cauliflower",
    "category": "vegetable",
    "basis": "per100g",
@@ -3124,7 +3151,10 @@
    ]
   },
   {
-   "name": "Cabbage",
+   "name": "Cabbage, raw",
+   "was": [
+    "Cabbage"
+   ],
    "aliases": "patta gobhi, bandh gobi, cabbage",
    "category": "vegetable",
    "basis": "per100g",
@@ -3151,7 +3181,10 @@
    ]
   },
   {
-   "name": "Broccoli",
+   "name": "Broccoli, raw",
+   "was": [
+    "Broccoli"
+   ],
    "aliases": "broccoli",
    "category": "vegetable",
    "basis": "per100g",
@@ -3178,7 +3211,10 @@
    ]
   },
   {
-   "name": "Green peas",
+   "name": "Green peas, raw",
+   "was": [
+    "Green peas"
+   ],
    "aliases": "matar, green peas, hare matar",
    "category": "vegetable",
    "basis": "per100g",
@@ -3201,7 +3237,10 @@
    ]
   },
   {
-   "name": "Okra",
+   "name": "Okra, raw",
+   "was": [
+    "Okra"
+   ],
    "aliases": "bhindi, okra, lady finger, bhendi",
    "category": "vegetable",
    "basis": "per100g",
@@ -3228,7 +3267,10 @@
    ]
   },
   {
-   "name": "Bottle gourd",
+   "name": "Bottle gourd, raw",
+   "was": [
+    "Bottle gourd"
+   ],
    "aliases": "lauki, doodhi, ghiya, bottle gourd, sorakaya",
    "category": "vegetable",
    "basis": "per100g",
@@ -3251,7 +3293,10 @@
    ]
   },
   {
-   "name": "Capsicum",
+   "name": "Capsicum, raw",
+   "was": [
+    "Capsicum"
+   ],
    "aliases": "shimla mirch, capsicum, green bell pepper",
    "category": "vegetable",
    "basis": "per100g",
@@ -3278,7 +3323,10 @@
    ]
   },
   {
-   "name": "Mushroom",
+   "name": "Mushroom, raw",
+   "was": [
+    "Mushroom"
+   ],
    "aliases": "mushroom, khumb, button mushroom",
    "category": "vegetable",
    "basis": "per100g",
@@ -3305,7 +3353,10 @@
    ]
   },
   {
-   "name": "Beetroot",
+   "name": "Beetroot, raw",
+   "was": [
+    "Beetroot"
+   ],
    "aliases": "chukandar, beetroot, beet",
    "category": "vegetable",
    "basis": "per100g",
@@ -3332,7 +3383,10 @@
    ]
   },
   {
-   "name": "Lettuce / salad leaves",
+   "name": "Lettuce / salad leaves, raw",
+   "was": [
+    "Lettuce / salad leaves"
+   ],
    "aliases": "lettuce, salad, salad mix, greens",
    "category": "vegetable",
    "basis": "per100g",
@@ -4332,8 +4386,11 @@
    ]
   },
   {
-   "name": "Karamani sundal",
-   "aliases": "cowpea sundal, lobia sundal, black-eyed pea sundal, sundal",
+   "name": "Karamani sundal (white)",
+   "was": [
+    "Karamani sundal"
+   ],
+   "aliases": "cowpea sundal, lobia sundal, black-eyed pea sundal, sundal, white karamani sundal, white cowpea sundal",
    "category": "dish",
    "basis": "per100g",
    "kcal": 155,
@@ -4346,7 +4403,7 @@
    "state": "cooked",
    "source": "RECIPE",
    "verified": false,
-   "check": "Recipe estimate: boiled cowpeas with coconut and a tempering; coconut and oil vary",
+   "check": "Recipe estimate: boiled white cowpeas (black-eyed peas) with coconut and a tempering; coconut and oil vary",
    "units": [
     {
      "name": "1 katori",
@@ -5293,6 +5350,948 @@
     {
      "name": "22 chips",
      "g": 28
+    }
+   ]
+  },
+  {
+   "name": "Karamani sundal (red)",
+   "aliases": "red karamani sundal, red cowpea sundal, red chawli sundal, sundal",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 155,
+   "protein_g": 6.9,
+   "carbs_g": 19.2,
+   "fat_g": 6.1,
+   "fibre_g": 6.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: same recipe with red cowpeas; red (brown) and white cowpeas are near-identical per IFCT 2017, so values match the white sundal",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 120
+    }
+   ]
+  },
+  {
+   "name": "Potato, cooked",
+   "aliases": "aloo, boiled potato, potato boiled",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 86,
+   "protein_g": 1.7,
+   "carbs_g": 20.0,
+   "fat_g": 0.1,
+   "fibre_g": 1.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 167
+    },
+    {
+     "name": "½ cup",
+     "g": 78
+    }
+   ]
+  },
+  {
+   "name": "Sweet potato, cooked",
+   "aliases": "shakarkandi, boiled sweet potato",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 76,
+   "protein_g": 1.4,
+   "carbs_g": 17.7,
+   "fat_g": 0.1,
+   "fibre_g": 2.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 medium",
+     "g": 151
+    }
+   ]
+  },
+  {
+   "name": "Carrot, cooked",
+   "aliases": "gajar, boiled carrot",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 35,
+   "protein_g": 0.8,
+   "carbs_g": 8.2,
+   "fat_g": 0.2,
+   "fibre_g": 3.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 carrot",
+     "g": 46
+    },
+    {
+     "name": "½ cup slices",
+     "g": 78
+    }
+   ]
+  },
+  {
+   "name": "Cauliflower, cooked",
+   "aliases": "gobi, phool gobhi, boiled cauliflower",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 23,
+   "protein_g": 1.8,
+   "carbs_g": 4.1,
+   "fat_g": 0.5,
+   "fibre_g": 2.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "½ cup",
+     "g": 62
+    },
+    {
+     "name": "3 florets",
+     "g": 54
+    }
+   ]
+  },
+  {
+   "name": "Cabbage, cooked",
+   "aliases": "patta gobhi, bandh gobi, boiled cabbage",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 23,
+   "protein_g": 1.3,
+   "carbs_g": 5.5,
+   "fat_g": 0.1,
+   "fibre_g": 1.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "½ cup shredded",
+     "g": 75
+    }
+   ]
+  },
+  {
+   "name": "Broccoli, cooked",
+   "aliases": "boiled broccoli, steamed broccoli",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 35,
+   "protein_g": 2.4,
+   "carbs_g": 7.2,
+   "fat_g": 0.4,
+   "fibre_g": 3.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "½ cup chopped",
+     "g": 78
+    },
+    {
+     "name": "1 medium stalk",
+     "g": 180
+    }
+   ]
+  },
+  {
+   "name": "Green peas, cooked",
+   "aliases": "matar, boiled peas, hare matar",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 84,
+   "protein_g": 5.4,
+   "carbs_g": 15.6,
+   "fat_g": 0.2,
+   "fibre_g": 5.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 160
+    }
+   ]
+  },
+  {
+   "name": "Okra, cooked",
+   "aliases": "bhindi, boiled okra, lady finger, vendakkai",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 22,
+   "protein_g": 1.9,
+   "carbs_g": 4.5,
+   "fat_g": 0.2,
+   "fibre_g": 2.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "8 pods",
+     "g": 85
+    },
+    {
+     "name": "½ cup slices",
+     "g": 80
+    }
+   ]
+  },
+  {
+   "name": "Spinach, cooked",
+   "aliases": "palak, boiled spinach",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 23,
+   "protein_g": 3.0,
+   "carbs_g": 3.8,
+   "fat_g": 0.3,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 180
+    }
+   ]
+  },
+  {
+   "name": "Beetroot, cooked",
+   "aliases": "chukandar, boiled beetroot",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 44,
+   "protein_g": 1.7,
+   "carbs_g": 10.0,
+   "fat_g": 0.2,
+   "fibre_g": 2.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "½ cup slices",
+     "g": 85
+    },
+    {
+     "name": "2 small beets",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Bottle gourd, cooked",
+   "aliases": "lauki, doodhi, ghiya, sorakaya, boiled bottle gourd",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 15,
+   "protein_g": 0.6,
+   "carbs_g": 3.7,
+   "fat_g": 0.0,
+   "fibre_g": 1.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup cubes",
+     "g": 146
+    }
+   ]
+  },
+  {
+   "name": "Capsicum, cooked",
+   "aliases": "shimla mirch, boiled capsicum",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 28,
+   "protein_g": 0.9,
+   "carbs_g": 6.7,
+   "fat_g": 0.2,
+   "fibre_g": 1.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup strips",
+     "g": 135
+    }
+   ]
+  },
+  {
+   "name": "Mushroom, cooked",
+   "aliases": "khumb, boiled mushroom",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 28,
+   "protein_g": 2.2,
+   "carbs_g": 5.3,
+   "fat_g": 0.5,
+   "fibre_g": 2.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup pieces",
+     "g": 156
+    },
+    {
+     "name": "1 mushroom",
+     "g": 12
+    }
+   ]
+  },
+  {
+   "name": "Green beans, cooked",
+   "aliases": "beans, french beans, boiled beans",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 35,
+   "protein_g": 1.9,
+   "carbs_g": 7.9,
+   "fat_g": 0.3,
+   "fibre_g": 3.2,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 125
+    }
+   ]
+  },
+  {
+   "name": "Green beans, raw",
+   "aliases": "beans, french beans, sem, phali",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 31,
+   "protein_g": 1.8,
+   "carbs_g": 7.0,
+   "fat_g": 0.2,
+   "fibre_g": 2.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Radish (mooli), raw",
+   "aliases": "mooli, radish, mullangi, daikon",
+   "category": "vegetable",
+   "basis": "per100g",
+   "kcal": 18,
+   "protein_g": 0.6,
+   "carbs_g": 4.1,
+   "fat_g": 0.1,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "USDA",
+   "verified": true,
+   "check": null,
+   "units": [
+    {
+     "name": "1 cup slices",
+     "g": 116
+    }
+   ]
+  },
+  {
+   "name": "Kachumber salad",
+   "aliases": "kachumber, cucumber tomato onion salad, onion salad, salad, side salad",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 21,
+   "protein_g": 0.8,
+   "carbs_g": 5.0,
+   "fat_g": 0.1,
+   "fibre_g": 1.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: raw cucumber, tomato and onion with lemon; no oil",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 100
+    },
+    {
+     "name": "1 small plate",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Carrot cucumber salad",
+   "aliases": "carrot and cucumber, carrot sticks, cucumber sticks, salad sticks, side salad",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 28,
+   "protein_g": 0.8,
+   "carbs_g": 6.8,
+   "fat_g": 0.2,
+   "fibre_g": 1.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "raw",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: raw carrot and cucumber with lemon; no oil",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 100
+    },
+    {
+     "name": "1 small plate",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Green salad with dressing",
+   "aliases": "tossed salad, tossed green salad, salad with dressing",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 50,
+   "protein_g": 1.3,
+   "carbs_g": 3.8,
+   "fat_g": 3.2,
+   "fibre_g": 1.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "INDB recipe with an oil dressing; plain salad leaves are far lower",
+   "units": [
+    {
+     "name": "1 small bowl",
+     "g": 218
+    }
+   ]
+  },
+  {
+   "name": "Vegetable salad with curd",
+   "aliases": "veg salad with curd, salad with yogurt dressing",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 60,
+   "protein_g": 4.2,
+   "carbs_g": 7.0,
+   "fat_g": 1.5,
+   "fibre_g": 3.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 215
+    }
+   ]
+  },
+  {
+   "name": "Sprouted moong salad",
+   "aliases": "sprouts salad, moong sprout salad, sprouts chaat",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 38,
+   "protein_g": 2.3,
+   "carbs_g": 5.5,
+   "fat_g": 0.7,
+   "fibre_g": 0.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 204
+    }
+   ]
+  },
+  {
+   "name": "Cucumber raita",
+   "aliases": "kheera raita, kakdi raita, raita",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 59,
+   "protein_g": 4.0,
+   "carbs_g": 6.3,
+   "fat_g": 2.1,
+   "fibre_g": 0.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; curd fat varies (toned milk curd is lower)",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 153
+    }
+   ]
+  },
+  {
+   "name": "Carrot raita",
+   "aliases": "gajar raita",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 65,
+   "protein_g": 4.1,
+   "carbs_g": 7.2,
+   "fat_g": 2.2,
+   "fibre_g": 1.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; curd fat varies (toned milk curd is lower)",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 158
+    }
+   ]
+  },
+  {
+   "name": "Onion raita",
+   "aliases": "pyaz raita",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 72,
+   "protein_g": 4.9,
+   "carbs_g": 7.9,
+   "fat_g": 2.4,
+   "fibre_g": 0.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; curd fat varies (toned milk curd is lower)",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 157
+    }
+   ]
+  },
+  {
+   "name": "Tomato onion raita",
+   "aliases": "tamatar pyaz raita, mixed raita, veg raita",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 59,
+   "protein_g": 3.7,
+   "carbs_g": 7.1,
+   "fat_g": 1.8,
+   "fibre_g": 1.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; curd fat varies (toned milk curd is lower)",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 178
+    }
+   ]
+  },
+  {
+   "name": "Mint raita",
+   "aliases": "pudina raita",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 78,
+   "protein_g": 5.6,
+   "carbs_g": 7.6,
+   "fat_g": 3.0,
+   "fibre_g": 0.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; curd fat varies (toned milk curd is lower)",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 105
+    }
+   ]
+  },
+  {
+   "name": "Potato raita",
+   "aliases": "aloo raita",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 75,
+   "protein_g": 4.2,
+   "carbs_g": 10.2,
+   "fat_g": 2.0,
+   "fibre_g": 0.8,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "na",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; curd fat varies (toned milk curd is lower)",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 158
+    }
+   ]
+  },
+  {
+   "name": "Beans poriyal",
+   "aliases": "beans thoran, beans palya, beans with coconut, green beans poriyal",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 132,
+   "protein_g": 2.6,
+   "carbs_g": 4.4,
+   "fat_g": 11.4,
+   "fibre_g": 5.6,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB with coconut and oil",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 150
+    },
+    {
+     "name": "1 katori",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Cauliflower poriyal",
+   "aliases": "gobi poriyal, cauliflower thoran, cauliflower with coconut",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 132,
+   "protein_g": 2.6,
+   "carbs_g": 4.0,
+   "fat_g": 11.6,
+   "fibre_g": 5.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB with coconut and oil",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 150
+    },
+    {
+     "name": "1 katori",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Carrot cabbage poriyal",
+   "aliases": "cabbage poriyal, carrot poriyal, cabbage thoran, cabbage carrot thoran",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 107,
+   "protein_g": 1.8,
+   "carbs_g": 5.0,
+   "fat_g": 8.6,
+   "fibre_g": 4.5,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB with coconut and oil",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 200
+    },
+    {
+     "name": "1 katori",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "name": "Cabbage matar",
+   "aliases": "cabbage peas, patta gobhi matar, cabbage and peas sabzi",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 64,
+   "protein_g": 3.2,
+   "carbs_g": 6.2,
+   "fat_g": 2.6,
+   "fibre_g": 4.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 166
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo methi",
+   "aliases": "potato fenugreek, methi aloo",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 135,
+   "protein_g": 2.2,
+   "carbs_g": 8.5,
+   "fat_g": 10.0,
+   "fibre_g": 2.9,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 204
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo capsicum",
+   "aliases": "shimla mirch aloo, potato capsicum",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 126,
+   "protein_g": 1.4,
+   "carbs_g": 8.7,
+   "fat_g": 9.3,
+   "fibre_g": 2.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 151
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo palak",
+   "aliases": "palak aloo, spinach potato",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 57,
+   "protein_g": 1.6,
+   "carbs_g": 5.9,
+   "fat_g": 2.8,
+   "fibre_g": 2.0,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 335
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Gobi aloo matar",
+   "aliases": "cauliflower potato peas, aloo gobi matar, gobhi matar aloo",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 96,
+   "protein_g": 2.8,
+   "carbs_g": 8.2,
+   "fat_g": 5.5,
+   "fibre_g": 3.3,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "INDB",
+   "verified": false,
+   "check": "Recipe-based INDB; oil varies",
+   "units": [
+    {
+     "name": "1 bowl",
+     "g": 191
+    },
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Aloo bhindi fry",
+   "aliases": "aloo bhindi, bhindi aloo, potato okra fry, okra potato fry, aloo okra",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 107,
+   "protein_g": 1.7,
+   "carbs_g": 9.4,
+   "fat_g": 6.7,
+   "fibre_g": 2.7,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: half INDB bhindi fry, half INDB dry potato; oil and the potato share vary",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "name": "Bhindi masala",
+   "aliases": "okra curry, okra tomato curry, bhindi tamatar, bhindi curry, bhindi gravy, vendakkai curry, bendakaya curry",
+   "category": "dish",
+   "basis": "per100g",
+   "kcal": 73,
+   "protein_g": 1.5,
+   "carbs_g": 6.5,
+   "fat_g": 5.2,
+   "fibre_g": 2.4,
+   "serving_name": null,
+   "serving_g": null,
+   "state": "cooked",
+   "source": "RECIPE",
+   "verified": false,
+   "check": "Recipe estimate: okra cooked with tomato and onion in a little oil; oil varies",
+   "units": [
+    {
+     "name": "1 katori",
+     "g": 150
     }
    ]
   }

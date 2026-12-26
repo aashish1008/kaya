@@ -2,7 +2,8 @@ import exercisesJson from '../../data/exercises.json';
 import programsJson from '../../data/programs.json';
 import foodsJson from '../../data/foods.json';
 import { getMeta } from './repos/meta';
-import { setFavourite } from './repos/food';
+import { logFood, saveMealTemplate, setFavourite } from './repos/food';
+import { localDate } from '../domain/localDate';
 import { buildSeedRows, seedDatabase, seedFoodId } from './seed';
 import { setupTestDb } from './testing';
 import { validate } from './schema';
@@ -24,7 +25,7 @@ describe('seed data', () => {
       'intermediate_ul',
       'advanced_ppl',
     ]);
-    expect(rows.foods).toHaveLength(213);
+    expect(rows.foods).toHaveLength(251);
     expect(seedFoodId('Dosa, plain')).toBe('food_dosa_plain');
     const sprouts = rows.foods.find((f) => f.name === 'Moong sprouts');
     expect(sprouts).toMatchObject({
@@ -61,11 +62,11 @@ describe('seed data', () => {
     const db = getDb();
     expect(await seedDatabase(db)).toBe('seeded');
     expect(await db.exercise.count()).toBe(70);
-    expect(await db.food.count()).toBe(213);
+    expect(await db.food.count()).toBe(251);
     expect(await db.program_day.where('program_id').equals('beginner_alt').count()).toBe(10);
-    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@4+foods@3');
+    expect(await getMeta(db, 'seed_version')).toBe('exercises@5+programs@4+foods@4');
     expect(await seedDatabase(db)).toBe('up_to_date');
-    expect(await db.food.count()).toBe(213);
+    expect(await db.food.count()).toBe(251);
   });
 
   it('re-seeds when a data file changes, keeping favourites and custom rows', async () => {
@@ -80,6 +81,39 @@ describe('seed data', () => {
     ).toBe('seeded');
     expect((await db.food.get('food_dosa_plain'))?.is_favourite).toBe(1);
     expect(await db.exercise.get('my_custom')).toBeTruthy();
+  });
+
+  it('a renamed seed food (was: old name) keeps favourite, logs and saved meals; the old row goes', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    // Simulate the old data: the food under its previous name.
+    const foods = (foodsJson as { foods: { name: string; was?: string[] }[] }).foods;
+    const oldFile = {
+      ...foodsJson,
+      version: foodsJson.version - 1,
+      foods: foods.map(({ was, ...f }) => (was?.includes('Carrot') ? { ...f, name: 'Carrot' } : f)),
+    };
+    await seedDatabase(db, { exercises: exercisesJson, programs: programsJson, foods: oldFile });
+    const old = (await db.food.get('food_carrot'))!;
+    expect(old).toBeTruthy();
+    await setFavourite(db, 'food_carrot', true);
+    const log = await logFood(db, {
+      date: localDate('2026-12-21'),
+      meal: 'lunch',
+      food: old,
+      grams: 60,
+    });
+    const meal = await saveMealTemplate(db, 'Salad', [{ foodId: 'food_carrot', grams: 60 }]);
+
+    expect(await seedDatabase(db)).toBe('seeded');
+    expect(await db.food.get('food_carrot')).toBeUndefined();
+    const renamed = (await db.food.get('food_carrot_raw'))!;
+    expect(renamed.name).toBe('Carrot, raw');
+    expect(renamed.is_favourite).toBe(1);
+    expect((await db.food_log.get(log.id))?.food_id).toBe('food_carrot_raw');
+    expect((await db.food_log.get(log.id))?.name_snapshot).toBe('Carrot');
+    const items = await db.meal_template_item.where('template_id').equals(meal.id).toArray();
+    expect(items.map((i) => i.food_id)).toEqual(['food_carrot_raw']);
   });
 
   it('refuses broken seed data and writes nothing', async () => {
