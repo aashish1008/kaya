@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { ConfirmSheet } from '../../components/ConfirmSheet';
 import { ListRow, SubScreen } from '../../components/SubScreen';
-import { importAll, parseImport, type ParsedImport } from '../../db/backup/exportImport';
+import { parseImport, restoreBackup, type ParsedImport } from '../../db/backup/exportImport';
 import { importPhotosZip } from '../../db/backup/photos';
 import { useDb } from '../../db/DbContext';
 import { diagnosticsFile } from '../../db/backup/diagnostics';
@@ -127,7 +127,7 @@ export function SettingsScreen() {
   const restore = async () => {
     if (!picked) return;
     try {
-      await importAll(db, picked);
+      await restoreBackup(db, picked);
       setPicked(null);
       setImportMsg('Backup restored.');
     } catch (e) {
