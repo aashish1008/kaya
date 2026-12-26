@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Every plain vegetable now says raw or cooked in its name (Carrot, raw / Carrot, cooked), and search results say "cooked" on cooked foods; favourites, logs and saved meals follow the renamed foods
+- Boiled versions of 14 vegetables (potato, carrot, cauliflower, cabbage, broccoli, peas, okra, spinach, beetroot, beans and more), plus raw green beans and radish (mooli)
+- Side dishes: kachumber and carrot-cucumber salad, green salad, sprouts salad, and cucumber, carrot, onion, tomato-onion, mint and potato raita
+- Mixed sabzis: aloo bhindi fry, gobi aloo matar, aloo methi, aloo capsicum, aloo palak, cabbage matar; South Indian beans, cauliflower and carrot-cabbage poriyal
+- Okra both ways: Bhindi fry (was Bhindi sabzi) and Bhindi masala (okra with tomato); "cauliflower potato" now finds aloo gobi
+- Karamani sundal comes as white or red
+
 ## 1.1.0 (25/12/2026)
 
 - Weigh-in: the number fits between the − and + buttons on every iPhone, in kg or lb
