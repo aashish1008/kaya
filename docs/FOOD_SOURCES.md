@@ -225,15 +225,15 @@ Review changes (25/12/2026): Instant noodles "1 pack (70 g dry)" = 400 g of soup
 
 Retrieved 26/12/2026 from the same sources (INDB.xlsx; USDA FDC SR Legacy 2018-04 and FNDDS 2024-10-31 CSV). Values per 100 g as read.
 
-- **Renamed** (the seed merges the old rows, see `docs/DATA_MODEL.md`): every raw vegetable now ends in ", raw" (17 foods, values unchanged); "Bhindi sabzi" → "Bhindi fry" (INDB BFP269 is "Okra fry"); "Karamani sundal" → "Karamani sundal (white)".
+- **Renamed** (the seed merges the old rows, see `docs/DATA_MODEL.md`): every raw vegetable now ends in ", raw" (17 foods, values unchanged); "Bhindi sabzi" → "Bhindi fry" (INDB BFP269 is "Okra/Lady's fingers fry (Bhindi sabzi/sabji/subji)"); "Karamani sundal" → "Karamani sundal (white)".
 - **Cooked plain vegetables** are USDA SR Legacy "cooked, boiled, drained, without salt" records, verified: no oil, so add oil separately or log the sabzi instead.
-- **Ready to eat**: raitas and INDB salads are `state = na` (not cooked, not a raw ingredient weight).
+- **Ready to eat**: raitas and all salads (INDB and recipe) are `state = na` (not cooked, not a raw ingredient weight).
 - **Aliases**: Aloo gobi adds "cauliflower potato, potato cauliflower, gobi aloo, cauliflower and potato"; Bhindi fry adds "okra fry, vendakkai poriyal" and similar.
 - Left out: INDB "Crispy okra" (BFP270, 658 kcal/100 g) and "Boondi raita" (ASC277, 688 kcal/100 g), which sum all frying oil into the dish.
 
 | name | source | page/URL or table id | per-100 g as read (kcal / P / C / F / fibre) | units source | note |
 |---|---|---|---|---|---|
-| Karamani sundal (red) | RECIPE | Same recipe and values as Karamani sundal (white) (v3 row 'Karamani sundal'): IFCT 2017 gives near-identical values for brown and white cowpea | as white | heuristic: 1 katori 120 g | red cowpea |
+| Karamani sundal (red) | RECIPE | Same recipe and values as Karamani sundal (white) (v3 row 'Karamani sundal'): values are based on USDA black-eyed peas (white cowpea, FDC 173759); red is assumed equal because IFCT 2017 gives near-identical values for brown (B005) and white (B006) cowpea | as white | heuristic: 1 katori 120 g | red cowpea |
 | Potato, cooked | USDA (verified) | FDC 170440 'Potatoes, boiled, cooked without skin, flesh, without salt' (SR Legacy 2018-04); https://fdc.nal.usda.gov/food-details/170440/nutrients | 86.0 / 1.71 / 20.01 / 0.1 / 1.8 | USDA food_portion: 1 medium 167 g, ½ cup 78 g |  |
 | Sweet potato, cooked | USDA (verified) | FDC 168484 'Sweet potato, cooked, boiled, without skin' (SR Legacy 2018-04); https://fdc.nal.usda.gov/food-details/168484/nutrients | 76.0 / 1.37 / 17.72 / 0.14 / 2.5 | USDA food_portion: 1 medium 151 g |  |
 | Carrot, cooked | USDA (verified) | FDC 170394 'Carrots, cooked, boiled, drained, without salt' (SR Legacy 2018-04); https://fdc.nal.usda.gov/food-details/170394/nutrients | 35.0 / 0.76 / 8.22 / 0.18 / 3.0 | USDA food_portion: 1 carrot 46 g, ½ cup slices 78 g |  |
@@ -270,4 +270,6 @@ Retrieved 26/12/2026 from the same sources (INDB.xlsx; USDA FDC SR Legacy 2018-0
 | Aloo palak | INDB | INDB 2024 BFP257 'Spinach and potato (Palak aloo)' (serving unit 'bowl' = 335 g); https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB- (INDB.xlsx) | 57.17 / 1.63 / 5.91 / 2.82 / 2.04 | INDB serving: 1 bowl 335 g; heuristic: 1 katori 150 g | Recipe-based INDB; oil varies |
 | Gobi aloo matar | INDB | INDB 2024 BFP276 'Cauliflower, pea and potato bhujia (Phoolgobhi, matar aur aloo bhujia)' (serving unit 'bowl' = 191 g); https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB- (INDB.xlsx) | 95.67 / 2.75 / 8.23 / 5.54 / 3.26 | INDB serving: 1 bowl 191 g; heuristic: 1 katori 150 g | Recipe-based INDB; oil varies |
 | Aloo bhindi fry | RECIPE | Recipe estimate per 100 g: INDB BFP269 50 g; INDB ASC178 50 g. Equal weights of INDB okra fry (bhindi sabzi) and INDB dry potato (sookhe aloo). | 106.98 / 1.73 / 9.44 / 6.73 / 2.72 | heuristic: 1 katori 150 g | Recipe estimate: half INDB bhindi fry, half INDB dry potato; oil and the potato share vary |
-| Bhindi masala | RECIPE | Recipe estimate per 100 g: FDC 2709944 (Okra) 55 g; FDC 170457 (Tomatoes) 25 g; FDC 170000 (Onions) 12 g; FDC 172337 (Oil) 5 g; water 3 g. Okra cooked without fat 55 g, raw tomato 25 g, onion 12 g, oil 5 g, water 3 g. | 72.75 / 1.49 / 6.49 / 5.17 / 2.37 | heuristic: 1 katori 150 g | Recipe estimate: okra cooked with tomato and onion in a little oil; oil varies |
+| Bhindi masala | RECIPE | Recipe estimate per 100 g: FDC 2709944 (Okra) 55 g; FDC 170457 (Tomatoes) 25 g; FDC 170000 (Onions) 12 g; FDC 172337 (mustard oil) 5 g; water 3 g. Okra cooked without fat 55 g, raw tomato 25 g, onion 12 g, oil 5 g, water 3 g. Raw tomato and onion weights with no cooking loss, so kcal per 100 g may read slightly low. | 72.75 / 1.49 / 6.49 / 5.17 / 2.37 | heuristic: 1 katori 150 g | Recipe estimate: okra cooked with tomato and onion in a little oil; oil varies |
+
+Review changes (26/12/2026): Kachumber and carrot cucumber salad are `na` (ready to eat); poriyals use the 150 g katori like other sabzis (heuristic); raitas add 1 katori 100 g (heuristic, as curd); "mixed raita" alias dropped; Green beans, cooked adds "sem, phali"; Radish adds the USDA 1 mooli 338 g portion.

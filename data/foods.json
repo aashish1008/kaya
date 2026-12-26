@@ -5705,7 +5705,7 @@
   },
   {
    "name": "Green beans, cooked",
-   "aliases": "beans, french beans, boiled beans",
+   "aliases": "beans, french beans, boiled beans, sem, phali",
    "category": "vegetable",
    "basis": "per100g",
    "kcal": 35,
@@ -5769,6 +5769,10 @@
     {
      "name": "1 cup slices",
      "g": 116
+    },
+    {
+     "name": "1 mooli",
+     "g": 338
     }
    ]
   },
@@ -5784,7 +5788,7 @@
    "fibre_g": 1.0,
    "serving_name": null,
    "serving_g": null,
-   "state": "raw",
+   "state": "na",
    "source": "RECIPE",
    "verified": false,
    "check": "Recipe estimate: raw cucumber, tomato and onion with lemon; no oil",
@@ -5811,7 +5815,7 @@
    "fibre_g": 1.6,
    "serving_name": null,
    "serving_g": null,
-   "state": "raw",
+   "state": "na",
    "source": "RECIPE",
    "verified": false,
    "check": "Recipe estimate: raw carrot and cucumber with lemon; no oil",
@@ -5915,6 +5919,10 @@
     {
      "name": "1 bowl",
      "g": 153
+    },
+    {
+     "name": "1 katori",
+     "g": 100
     }
    ]
   },
@@ -5938,6 +5946,10 @@
     {
      "name": "1 bowl",
      "g": 158
+    },
+    {
+     "name": "1 katori",
+     "g": 100
     }
    ]
   },
@@ -5961,12 +5973,16 @@
     {
      "name": "1 bowl",
      "g": 157
+    },
+    {
+     "name": "1 katori",
+     "g": 100
     }
    ]
   },
   {
    "name": "Tomato onion raita",
-   "aliases": "tamatar pyaz raita, mixed raita, veg raita",
+   "aliases": "tamatar pyaz raita, veg raita",
    "category": "dish",
    "basis": "per100g",
    "kcal": 59,
@@ -5984,6 +6000,10 @@
     {
      "name": "1 bowl",
      "g": 178
+    },
+    {
+     "name": "1 katori",
+     "g": 100
     }
    ]
   },
@@ -6007,6 +6027,10 @@
     {
      "name": "1 bowl",
      "g": 105
+    },
+    {
+     "name": "1 katori",
+     "g": 100
     }
    ]
   },
@@ -6030,6 +6054,10 @@
     {
      "name": "1 bowl",
      "g": 158
+    },
+    {
+     "name": "1 katori",
+     "g": 100
     }
    ]
   },
@@ -6056,7 +6084,7 @@
     },
     {
      "name": "1 katori",
-     "g": 100
+     "g": 150
     }
    ]
   },
@@ -6083,7 +6111,7 @@
     },
     {
      "name": "1 katori",
-     "g": 100
+     "g": 150
     }
    ]
   },
@@ -6110,7 +6138,7 @@
     },
     {
      "name": "1 katori",
-     "g": 100
+     "g": 150
     }
    ]
   },
