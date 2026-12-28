@@ -10,6 +10,7 @@
 - Karamani sundal comes as white or red
 - Plate: tap + on any food in Add food to put it on a plate, set each amount (1 banana, 1 carrot or grams), then add them all to a meal in one go, with Undo
 - "I cooked vegetables": pick one or more vegetables, say raw, boiled, fry or curry, how many katoris and how much oil (2½ tsp per katori pre-set), and the parts go on the plate (e.g. Carrot fry = Carrot, cooked + oil)
+- Fixed: setting up Kaya with a start date in the past no longer opens an empty "missed" weekly check-in straight after setup
 
 ## 1.1.0 (25/12/2026)
 
