@@ -528,3 +528,10 @@
 .plate-bar .btn-lg {
   padding-inline: 28px;
 }
+.cook-entry {
+  margin-bottom: var(--gap-md);
+}
+.cook-grams {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

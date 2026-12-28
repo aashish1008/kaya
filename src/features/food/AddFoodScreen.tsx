@@ -141,6 +141,13 @@ export function AddFoodScreen() {
         />
       </label>
 
+      <Link className="list-card list-row cook-entry" to={`/food/cook?${query}`}>
+        <span className="list-row__main">
+          <span className="list-row__title">I cooked vegetables</span>
+          <span className="list-row__sub">Raw, boiled, fry or curry: one or more vegetables</span>
+        </span>
+      </Link>
+
       {results ? (
         <>
           <p className="visually-hidden" aria-live="polite">
