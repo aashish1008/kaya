@@ -98,3 +98,36 @@ describe('Add food: picking onto the plate', () => {
     expect(plate().items).toEqual([]);
   });
 });
+
+describe('Portion: add to plate', () => {
+  const at = (name: string) => [
+    '/food/add?date=2026-12-21&meal=lunch',
+    {
+      pathname: `/food/portion/${t.foodId(name)}`,
+      search: '?date=2026-12-21&meal=lunch',
+      state: { fromAdd: true },
+    },
+  ];
+
+  it('with an empty plate offers both: add to the meal, or to the plate', async () => {
+    t.renderAt(at('Banana'));
+    expect(await screen.findByRole('button', { name: 'Add to Lunch' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add to plate' })).toBeInTheDocument();
+  });
+
+  it('with foods on the plate, only Add to plate: it adds this amount and logs nothing', async () => {
+    plate().add({ foodId: t.foodId('Apple'), unitName: '1 medium', qty: 1 });
+    const u = userEvent.setup();
+    const router = t.renderAt(at('Banana'));
+    await u.click(await screen.findByRole('button', { name: 'More' }));
+    expect(screen.queryByRole('button', { name: 'Add to Lunch' })).toBeNull();
+    await u.click(screen.getByRole('button', { name: 'Add to plate' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/food/add'));
+    expect(plate().items.at(-1)).toMatchObject({
+      foodId: t.foodId('Banana'),
+      unitName: 'grams', // Portion starts per-100 g foods in grams: 118 g serving + 10
+      qty: 128,
+    });
+    expect(await foodLogFor(t.db(), TODAY)).toHaveLength(0);
+  });
+});

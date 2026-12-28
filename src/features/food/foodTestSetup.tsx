@@ -54,7 +54,9 @@ export function setupFoodScreens() {
   return {
     db: () => db,
     foodId: (name: string) => seedFoodId(name),
-    renderAt: (path: string | string[]) => {
+    renderAt: (
+      path: string | (string | { pathname: string; search?: string; state?: unknown })[],
+    ) => {
       const router = createMemoryRouter(routes, {
         initialEntries: Array.isArray(path) ? path : [path],
       });

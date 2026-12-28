@@ -12,6 +12,7 @@ import { STANDARD_MEALS } from '../../domain/constants';
 import { proteinPer100Kcal } from '../../domain/nutrition';
 import { GRAMS, gramsFor, rawCookedPartner, unitsFor, type Unit } from '../../domain/portions';
 import { parseNumber } from '../../lib/number';
+import { usePlateStore } from '../../stores/plateStore';
 import { useToastStore } from '../../stores/toastStore';
 import { isStandardMeal, kcalText, mealLabel, useFoodParams } from './foodNav';
 import { sourceLine } from './foodText';
@@ -28,6 +29,8 @@ export function PortionScreen() {
   const location = useLocation();
   const { id } = useParams();
   const [sp] = useSearchParams();
+  const plateCount = usePlateStore((s) => s.items.length);
+  const addToPlate = usePlateStore((s) => s.add);
   const { date, meal: startMeal } = useFoodParams();
   const show = useToastStore((s) => s.show);
   const foods = useLiveQuery(() => allFoods(db), [db]);
@@ -71,6 +74,13 @@ export function PortionScreen() {
   const step = unit.g === 1 ? 10 : 1;
   const setQty = (v: number) => setQtyText(fmt(Math.max(0, v)));
 
+  const fromAdd = Boolean((location.state as { fromAdd?: boolean } | null)?.fromAdd);
+  const toPlate = () => {
+    if (!valid) return;
+    addToPlate({ foodId: food.id, unitName: unit.name, qty });
+    navigate(-1);
+  };
+
   const add = async () => {
     if (!valid || !chosenMeal) return;
     setBusy(true);
@@ -79,7 +89,6 @@ export function PortionScreen() {
       show(`Added to ${mealLabel(chosenMeal)} · +${kcalText(row.kcal)} kcal`, () =>
         undoLogs(db, [row.id]),
       );
-      const fromAdd = (location.state as { fromAdd?: boolean } | null)?.fromAdd;
       if (location.key === 'default') navigate(`/food?date=${date}`);
       else navigate(fromAdd ? -2 : -1);
     } catch (e) {
@@ -101,14 +110,38 @@ export function PortionScreen() {
       eyebrow={sourceLine(food)}
       backTo={`/food/add?date=${date}&meal=${encodeURIComponent(startMeal)}`}
       actions={
-        <button
-          type="button"
-          className="btn-lg btn-lg--primary"
-          disabled={busy || !valid || !chosenMeal}
-          onClick={() => void add()}
-        >
-          Add to {chosenMeal ? mealLabel(chosenMeal) : 'meal'}
-        </button>
+        fromAdd && plateCount > 0 ? (
+          // Foods already on the plate: this one joins them (never logged on its own).
+          <button
+            type="button"
+            className="btn-lg btn-lg--primary"
+            disabled={!valid}
+            onClick={toPlate}
+          >
+            Add to plate
+          </button>
+        ) : (
+          <div className={fromAdd ? 'bottom-actions__row' : undefined}>
+            {fromAdd ? (
+              <button
+                type="button"
+                className="btn-lg btn-lg--secondary"
+                disabled={busy || !valid}
+                onClick={toPlate}
+              >
+                Add to plate
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn-lg btn-lg--primary"
+              disabled={busy || !valid || !chosenMeal}
+              onClick={() => void add()}
+            >
+              Add to {chosenMeal ? mealLabel(chosenMeal) : 'meal'}
+            </button>
+          </div>
+        )
       }
     >
       <div className="portion-amount">
