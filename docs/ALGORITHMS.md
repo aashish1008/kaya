@@ -136,6 +136,16 @@ grams = round1(unit.g * qty)
 ```
 **Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Each word of the name's head (before the first comma, bracketed words removed, not raw/cooked/dry) that no query word matches exactly or as a word start +0.1, at most +0.4, so "carrot" puts Carrot, raw above Carrot raita (v1.2.0). A query of two or more finished words found as a whole phrase in the name or one alias −0.2 ("red bean curry" → Rajma curry); while the last word is still being typed there is no bonus, so the order can change on the last keystroke. Favourites and recent foods −1. Ties keep database order (by name). These are ranking tweaks only, each at most the alias penalty; no RESEARCH basis is needed. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
 
+**Plate and home-cooked vegetables (v1.2.0, `src/domain/cooking.ts`).** The plate logs several foods to one meal in one transaction (Undo removes them all). The "I cooked vegetables" guide turns a dish into real foods, for total grams `G` of `n` vegetables and `t` tsp oil per katori:
+```ts
+raw:    each "<veg>, raw"    = G / n
+boiled: each "<veg>, cooked" = G / n
+fry:    each "<veg>, cooked" = G / n;          Cooking oil = t * 4.5 g * G / 150
+curry:  each "<veg>, cooked" = 0.60 * G / n;   Tomato, raw = 0.25 G; Onion, raw = 0.15 G; oil as fry
+// grams to 1 g, oil to 0.1 g; katori = 150 g; 1 tsp oil = 4.5 g (the Cooking oil unit)
+```
+Reasons: default oil 2½ tsp per katori, from the median fat of the vegetable-only INDB dishes in `foods.json` (≈ 8.1 g per 100 g → ≈ 12 g per katori ≈ 2.7 tsp), rounded down and confirmed by the user (28/12/2026); choices ½–3 tsp. The curry split comes from the Bhindi masala recipe (okra 55, tomato 25, onion 12 g), rounded to 60/25/15. Cooked vegetables are USDA boiled values with no fat, so the oil part carries the fat. Each part is logged as "<dish> · <food>" (at most 120 characters).
+
 ## 19. Body tracking (v0.7.0, `src/domain/body.ts`)
 ```ts
 // Weigh-in outlier (RELIABILITY): ask "Is 87.2 kg right?" when |w − trend| / trend > 3 %.
