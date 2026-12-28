@@ -8,9 +8,12 @@ export const KATORI_G = 150;
 /** Grams in 1 tsp of oil (the Cooking oil unit). */
 export const TSP_OIL_G = 4.5;
 export const OIL_CHOICES_TSP = [0.5, 1, 1.5, 2, 2.5, 3] as const;
-/** Median fat of the INDB vegetable dishes ≈ 12 g per katori ≈ 2.7 tsp; the user chose 2½. */
+/**
+ * Median fat of the 14 vegetable-only INDB dishes in foods.json ≈ 6.8 g/100 g → ≈ 10 g per
+ * katori ≈ 2.3 tsp, rounded to the nearest ½ tsp and confirmed by the user (28/12/2026).
+ */
 export const DEFAULT_OIL_TSP = 2.5;
-/** Curry share of the dish weight, from the Bhindi masala recipe (okra 55, tomato 25, onion 12). */
+/** Curry share of the dish weight, simplified from the Bhindi masala recipe (okra 55, tomato 25, onion 12). */
 const CURRY = { veg: 0.6, tomato: 0.25, onion: 0.15 };
 
 export type PartRef = { role: 'veg' | 'tomato' | 'onion' | 'oil'; veg?: string; grams: number };
@@ -27,11 +30,20 @@ export function cookingParts(
 ): PartRef[] {
   const n = vegNames.length;
   if (!n || grams <= 0) return [];
-  const vegShare = method === 'curry' ? CURRY.veg * grams : grams;
-  const parts: PartRef[] = vegNames.map((veg) => ({ role: 'veg', veg, grams: g1(vegShare / n) }));
+  const tomato = method === 'curry' ? g1(CURRY.tomato * grams) : 0;
+  const onion = method === 'curry' ? g1(CURRY.onion * grams) : 0;
+  // Vegetables take the rest, so the parts always add up to the dish weight (the last absorbs
+  // rounding); oil is on top.
+  const vegTotal = g1(grams) - tomato - onion;
+  const each = g1(vegTotal / n);
+  const parts: PartRef[] = vegNames.map((veg, i) => ({
+    role: 'veg',
+    veg,
+    grams: i === n - 1 ? vegTotal - each * (n - 1) : each,
+  }));
   if (method === 'curry') {
-    parts.push({ role: 'tomato', grams: g1(CURRY.tomato * grams) });
-    parts.push({ role: 'onion', grams: g1(CURRY.onion * grams) });
+    parts.push({ role: 'tomato', grams: tomato });
+    parts.push({ role: 'onion', grams: onion });
   }
   if (method === 'fry' || method === 'curry') {
     parts.push({ role: 'oil', grams: g01((oilTsp * TSP_OIL_G * grams) / KATORI_G) });
@@ -48,7 +60,7 @@ export function dishName(vegNames: readonly string[], method: CookMethod): strin
 
 /** Logged name of a part: "Carrot fry · Carrot, cooked", at most `max` characters. */
 export function partSnapshot(dish: string, foodName: string, max = 120): string {
-  const tail = ` · ${foodName}`;
+  const tail = ` · ${foodName}`.slice(0, max - 1);
   const full = `${dish}${tail}`;
   if (full.length <= max) return full;
   return `${dish.slice(0, Math.max(0, max - tail.length - 1))}…${tail}`;

@@ -57,7 +57,7 @@ For total grams `G`, vegetables `v1..vn`, method `m`, oil `t` tsp per katori:
 - fry: each `vi, cooked` gets `G / n`; **Cooking oil** `t × 4.5 g × G / 150`.
 - curry: vegetables share `0.60 G` (each `0.60 G / n`), **Tomato, raw** `0.25 G`, **Onion, raw** `0.15 G`; oil as fry.
 - Grams rounded to 1 g, oil to 0.1 g.
-Reasons (ALGORITHMS §18 addendum): default oil 2½ tsp per 150 g katori: the median fat of the vegetable-only INDB dishes in `foods.json` is ≈ 8.1 g/100 g → ≈ 12 g per katori ≈ 2.7 × 4.5 g tsp, rounded down to 2½; the user confirmed 2½ for home cooking; curry split from the Bhindi masala recipe (okra 55, tomato 25, onion 12 of ~92 g solids, rounded 60/25/15). Cooked-vegetable values are boiled without fat, so the oil part carries the fat.
+Reasons (ALGORITHMS §18 addendum): default oil 2½ tsp per 150 g katori: the median fat of the 14 vegetable-only INDB dishes in `foods.json` is ≈ 6.8 g/100 g → ≈ 10 g per katori ≈ 2.3 tsp, rounded to the nearest ½ tsp (corrected after review; the earlier 8.1 g figure was one dish's value); the user confirmed 2½ for home cooking; curry split from the Bhindi masala recipe (okra 55, tomato 25, onion 12 of ~92 g solids, rounded 60/25/15). Cooked-vegetable values are boiled without fat, so the oil part carries the fat.
 
 ### Data and docs
 - No new tables or fields. `food_log` rows as today (name_snapshot = part's food name). DATA_MODEL note: plate and guide write ordinary rows.
