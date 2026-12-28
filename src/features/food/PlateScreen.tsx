@@ -5,33 +5,20 @@ import { useNavigate } from 'react-router';
 import { ChoiceChips } from '../../components/ChoiceChips';
 import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
-import { logFoods, nutrientsFor, undoLogs } from '../../db/repos/food';
+import { logFoods, undoLogs } from '../../db/repos/food';
 import { logDiagnostic } from '../../db/repos/meta';
-import type { Food } from '../../db/schema';
 import { STANDARD_MEALS } from '../../domain/constants';
 import { partSnapshot } from '../../domain/cooking';
-import { GRAMS, gramsFor, unitsFor } from '../../domain/portions';
+import { gramsFor, unitsFor } from '../../domain/portions';
 import { parseNumber } from '../../lib/number';
-import { usePlateStore, type PlateItem } from '../../stores/plateStore';
+import { usePlateStore } from '../../stores/plateStore';
 import { useToastStore } from '../../stores/toastStore';
+import { itemsText, plateLine, unitOf } from './plateLines';
 import { isStandardMeal, kcalText, mealLabel, useFoodParams } from './foodNav';
 import '../../components/screen.css';
 import './food.css';
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10);
-const unitOf = (food: Food, name: string) => unitsFor(food).find((u) => u.name === name) ?? GRAMS;
-
-/** Grams and nutrients of one plate item (null when its food is gone). */
-export function plateLine(item: PlateItem, foods: ReadonlyMap<string, Food>) {
-  const food = foods.get(item.foodId);
-  if (!food) return null;
-  const unit = unitOf(food, item.unitName);
-  const grams = gramsFor(unit, item.qty);
-  return { food, unit, grams, n: nutrientsFor(food, grams) };
-}
-
-export const itemsText = (n: number) => `${n} ${n === 1 ? 'item' : 'items'}`;
-
 /** Your plate (v1.2.0): review the foods picked on Add food, then add them all to one meal. */
 export function PlateScreen() {
   const db = useDb();

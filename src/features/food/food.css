@@ -493,3 +493,38 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.food-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.food-pick__add {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--field);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.food-pick__add[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-soft-text);
+}
+.plate-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.plate-bar__text {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plate-bar .btn-lg {
+  padding-inline: 28px;
+}

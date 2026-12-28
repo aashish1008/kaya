@@ -45,6 +45,8 @@ describe('Your plate', () => {
     ]);
     expect(rows.every((r) => r.meal === 'lunch')).toBe(true);
     expect(plate().items).toEqual([]);
+    // Wait for Food to draw its own toast: the plate screen's Undo is detached on navigation.
+    await screen.findByRole('heading', { level: 1, name: 'Food' });
     await u.click(await screen.findByRole('button', { name: 'Undo' }));
     await waitFor(async () => expect(await foodLogFor(t.db(), TODAY)).toHaveLength(0));
   });
@@ -52,5 +54,47 @@ describe('Your plate', () => {
   it('an empty plate says so', async () => {
     t.renderAt(PLATE);
     expect(await screen.findByText('Your plate is empty.')).toBeInTheDocument();
+  });
+});
+
+describe('Add food: picking onto the plate', () => {
+  const ADD = ['/food?date=2026-12-21', '/food/add?date=2026-12-21&meal=lunch'];
+
+  it('+ puts a food on the plate; the bar counts items and opens the plate', async () => {
+    const u = userEvent.setup();
+    const router = t.renderAt(ADD);
+    const search = await screen.findByRole('searchbox', { name: 'Search foods' });
+    await u.type(search, 'banana');
+    await u.click(await screen.findByRole('button', { name: 'Add Banana to plate' }));
+    expect(screen.getByRole('button', { name: 'Add Banana to plate' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await u.click(screen.getByRole('button', { name: 'Add Banana to plate' }));
+    expect(screen.getByText('1 item · 210 kcal')).toBeInTheDocument();
+    await u.clear(search);
+    await u.type(search, 'carrot');
+    await u.click(await screen.findByRole('button', { name: 'Add Carrot, raw to plate' }));
+    expect(screen.getByText('2 items · 235 kcal')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Review plate' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/food/plate'));
+  });
+
+  it('going back with foods on the plate asks first; Cancel keeps them', async () => {
+    plate().add({ foodId: t.foodId('Banana'), unitName: '1 medium', qty: 1 });
+    const u = userEvent.setup();
+    const router = t.renderAt(ADD);
+    await u.click(await screen.findByRole('button', { name: 'Back' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Discard plate?');
+    await u.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(router.state.location.pathname).toBe('/food/add');
+    expect(plate().items).toHaveLength(1);
+    await u.click(screen.getByRole('button', { name: 'Back' }));
+    await u.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Discard' }),
+    );
+    await waitFor(() => expect(router.state.location.pathname).toBe('/food'));
+    expect(plate().items).toEqual([]);
   });
 });

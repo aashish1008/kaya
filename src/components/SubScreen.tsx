@@ -13,6 +13,8 @@ type Props = {
   historyBack?: boolean;
   /** Sticky bottom buttons. */
   actions?: ReactNode;
+  /** Runs instead of going back; call `goBack` to go (e.g. after asking "Discard plate?"). */
+  onBack?: (goBack: () => void) => void;
   children: ReactNode;
 };
 
@@ -24,15 +26,17 @@ export function SubScreen({
   backLabel = 'Back',
   historyBack = false,
   actions,
+  onBack,
   children,
 }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
-  const back = () => {
+  const goBack = () => {
     if (historyBack && location.key !== 'default') navigate(-1);
     else if (backTo) navigate(backTo, historyBack ? { replace: true } : undefined);
     else navigate(-1);
   };
+  const back = () => (onBack ? onBack(goBack) : goBack());
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
