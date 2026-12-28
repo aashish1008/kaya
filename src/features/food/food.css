@@ -426,3 +426,70 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* v1.2.0 plate: foods picked before adding them together. */
+.plate-group {
+  display: grid;
+  gap: 4px;
+}
+.plate-row {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.plate-row:first-of-type {
+  border-top: 0;
+}
+.plate-row__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.plate-row__name {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plate-row__kcal {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.plate-row__amount {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+  align-items: center;
+  gap: 8px;
+}
+.portion-step--sm {
+  width: 44px;
+  height: 44px;
+}
+.plate-row__qty {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+.plate-row__qty input {
+  width: 5ch;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.plate-row__qty span {
+  color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
