@@ -8,6 +8,8 @@
 - Mixed sabzis: aloo bhindi fry, gobi aloo matar, aloo methi, aloo capsicum, aloo palak, cabbage matar; South Indian beans, cauliflower and carrot-cabbage poriyal
 - Okra both ways: Bhindi fry (was Bhindi sabzi) and Bhindi masala (okra with tomato); "cauliflower potato" now finds aloo gobi
 - Karamani sundal comes as white or red
+- Plate: tap + on any food in Add food to put it on a plate, set each amount (1 banana, 1 carrot or grams), then add them all to a meal in one go, with Undo
+- "I cooked vegetables": pick one or more vegetables, say raw, boiled, fry or curry, how many katoris and how much oil (2½ tsp per katori pre-set), and the parts go on the plate (e.g. Carrot fry = Carrot, cooked + oil)
 
 ## 1.1.0 (25/12/2026)
 
