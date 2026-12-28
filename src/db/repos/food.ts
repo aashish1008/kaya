@@ -27,22 +27,42 @@ export function nutrientsFor(food: Food, grams: number): Nutrients {
 }
 
 /** Log a food. Macros are snapshotted so later food edits never rewrite history. */
+const logRow = (
+  date: LocalDate,
+  meal: string,
+  item: { food: Food; grams: number; nameSnapshot?: string | undefined },
+) => ({
+  id: newId(),
+  date,
+  meal,
+  food_id: item.food.id,
+  name_snapshot: item.nameSnapshot ?? item.food.name,
+  grams: item.grams,
+  ...nutrientsFor(item.food, item.grams),
+  logged_at: nowMs(),
+  tz: timeZone(),
+  deleted_at: null,
+});
+
 export async function logFood(
   db: KayaDB,
   input: { date: LocalDate; meal: string; food: Food; grams: number },
 ): Promise<FoodLog> {
-  return putRow(db, 'food_log', {
-    id: newId(),
-    date: input.date,
-    meal: input.meal,
-    food_id: input.food.id,
-    name_snapshot: input.food.name,
-    grams: input.grams,
-    ...nutrientsFor(input.food, input.grams),
-    logged_at: nowMs(),
-    tz: timeZone(),
-    deleted_at: null,
-  });
+  return putRow(db, 'food_log', logRow(input.date, input.meal, input));
+}
+
+/** Plate (v1.2.0): several foods to one meal in one transaction, so all are saved or none. */
+export async function logFoods(
+  db: KayaDB,
+  input: {
+    date: LocalDate;
+    meal: string;
+    items: readonly { food: Food; grams: number; nameSnapshot?: string }[];
+  },
+): Promise<FoodLog[]> {
+  const rows = input.items.map((i) => validate('food_log', logRow(input.date, input.meal, i)));
+  await db.transaction('rw', db.food_log, () => db.food_log.bulkPut(rows));
+  return rows;
 }
 
 /** Quick-add: kcal and macros only, no food row. */

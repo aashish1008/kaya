@@ -4,6 +4,7 @@ import {
   copyMeal,
   foodLogFor,
   logFood,
+  logFoods,
   mealTemplatesWithItems,
   quickAdd,
   recentFoods,
@@ -166,5 +167,52 @@ describe('food log helpers', () => {
 
   it('saving a meal with no foods logged throws', async () => {
     await expect(saveMealFromLog(getDb(), 'Empty', TODAY, 'lunch')).rejects.toThrow();
+  });
+});
+
+describe('plate: several foods in one save', () => {
+  it('logs every item to one meal, with a dish name when given, and Undo hides them all', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    const rows = await logFoods(db, {
+      date: TODAY,
+      meal: 'lunch',
+      items: [
+        { food: await food('Banana'), grams: 118 },
+        {
+          food: await food('Carrot, cooked'),
+          grams: 150,
+          nameSnapshot: 'Carrot fry · Carrot, cooked',
+        },
+        { food: await food('Cooking oil'), grams: 11.3, nameSnapshot: 'Carrot fry · Cooking oil' },
+      ],
+    });
+    expect(rows.map((r) => r.name_snapshot)).toEqual([
+      'Banana',
+      'Carrot fry · Carrot, cooked',
+      'Carrot fry · Cooking oil',
+    ]);
+    expect((await foodLogFor(db, TODAY)).filter((r) => r.meal === 'lunch')).toHaveLength(3);
+    await undoLogs(
+      db,
+      rows.map((r) => r.id),
+    );
+    expect(await foodLogFor(db, TODAY)).toHaveLength(0);
+  });
+
+  it('writes nothing when one item is invalid', async () => {
+    const db = getDb();
+    await seedDatabase(db);
+    await expect(
+      logFoods(db, {
+        date: TODAY,
+        meal: 'lunch',
+        items: [
+          { food: await food('Banana'), grams: 118 },
+          { food: await food('Apple'), grams: 0 },
+        ],
+      }),
+    ).rejects.toThrow();
+    expect(await foodLogFor(db, TODAY)).toHaveLength(0);
   });
 });
