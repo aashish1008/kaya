@@ -30,6 +30,23 @@ describe('plate store (UI only)', () => {
     ]);
   });
 
+  it('belongs to one day and meal: starting another clears it', () => {
+    s().start('2026-12-21|lunch');
+    s().add({ foodId: 'banana', unitName: '1 medium', qty: 1 });
+    s().start('2026-12-21|lunch');
+    expect(s().items).toHaveLength(1);
+    s().start('2026-12-22|dinner');
+    expect(s().items).toEqual([]);
+  });
+
+  it('has() ignores cooking-guide parts', () => {
+    s().addMany([{ foodId: 'carrot_cooked', unitName: 'grams', qty: 150, dish: 'Carrot fry' }]);
+    expect(s().has('carrot_cooked')).toBe(false);
+    expect(s().count('carrot_cooked')).toBe(0);
+    s().add({ foodId: 'carrot_cooked', unitName: 'grams', qty: 100 });
+    expect(s().count('carrot_cooked')).toBe(1);
+  });
+
   it('changes amount and unit, removes one, and clears', () => {
     s().add({ foodId: 'banana', unitName: '1 medium', qty: 1 });
     const key = s().items[0]!.key;

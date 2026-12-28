@@ -250,7 +250,8 @@
   padding: 6px 0;
   cursor: pointer;
 }
-.food-list .list-row + .list-row {
+.food-list .list-row + .list-row,
+.food-list .food-pick + .food-pick {
   border-top: 1px solid var(--border);
 }
 .food-row__vals {
@@ -442,10 +443,25 @@
   border-top: 0;
 }
 .plate-row__head {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--touch-min);
+  gap: var(--gap-sm);
+  align-items: center;
+}
+.plate-row__remove {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.plate-note {
+  margin: 0 0 var(--gap-xs);
 }
 .plate-row__name {
   font-weight: 600;
@@ -459,9 +475,9 @@
 }
 .plate-row__amount {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+  grid-template-columns: var(--touch-min) minmax(0, 1fr) var(--touch-min);
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-xs);
 }
 .portion-step--sm {
   width: 44px;
@@ -489,6 +505,8 @@
 .plate-row__qty span {
   color: var(--text-muted);
   min-width: 0;
+  line-height: 1.4;
+  padding-bottom: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -511,7 +529,11 @@
   justify-content: center;
   cursor: pointer;
 }
-.food-pick__add[aria-pressed='true'] {
+.food-pick__count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.food-pick__add[data-on] {
   background: var(--accent-soft);
   color: var(--accent-soft-text);
 }
@@ -529,9 +551,29 @@
   padding-inline: 28px;
 }
 .cook-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-height: var(--touch-min);
   margin-bottom: var(--gap-md);
+  padding: 14px 16px;
+  border-radius: var(--radius-card-xs);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
 }
-.cook-grams {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+.cook-dish {
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text);
+  text-decoration: none;
+}
+.cook-dish + .cook-dish {
+  border-top: 1px solid var(--border);
+}
+.list-row:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

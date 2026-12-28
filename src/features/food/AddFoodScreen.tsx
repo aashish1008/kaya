@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Check, Plus, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronRight, Plus, Search } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router';
 import { ConfirmSheet } from '../../components/ConfirmSheet';
@@ -17,6 +17,7 @@ import '../../components/screen.css';
 import './food.css';
 
 type Tab = 'recent' | 'favourites' | 'meals';
+const fmtCount = (n: number) => String(Math.round(n * 10) / 10);
 
 /** Add food (AddFood.dc.html): search, Recent / Favourites / My meals, create or quick add. */
 export function AddFoodScreen() {
@@ -26,7 +27,10 @@ export function AddFoodScreen() {
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<Tab>('recent');
   const plate = usePlateStore();
+  const startPlate = plate.start;
   const [leaving, setLeaving] = useState<null | (() => void)>(null);
+  // The plate belongs to this day and meal; one left from another visit is dropped.
+  useEffect(() => startPlate(`${date}|${meal}`), [startPlate, date, meal]);
 
   const data = useLiveQuery(async () => {
     const [foods, recent, favourites] = await Promise.all([
@@ -41,6 +45,7 @@ export function AddFoodScreen() {
   if (!data || !index) return null;
 
   const plateKcal = plate.items.reduce((s, i) => s + (plateLine(i, byId)?.n.kcal ?? 0), 0);
+  const plateApprox = plate.items.some((i) => byId.get(i.foodId)?.verified === 0);
   const toPlate = (food: Food) => plate.add({ foodId: food.id, ...plateUnit(food) });
 
   const boost = new Set([
@@ -68,7 +73,7 @@ export function AddFoodScreen() {
     ]
       .filter(Boolean)
       .join(' · ');
-    const onPlate = plate.has(food.id);
+    const onPlate = plate.count(food.id);
     return (
       <div key={food.id} className="food-pick">
         <button type="button" className="list-row" onClick={() => open(food, grams)}>
@@ -84,11 +89,19 @@ export function AddFoodScreen() {
         <button
           type="button"
           className="food-pick__add"
-          aria-label={`Add ${food.name} to plate`}
-          aria-pressed={onPlate}
+          aria-label={
+            onPlate
+              ? `Add another ${food.name} (${fmtCount(onPlate)} on plate)`
+              : `Add ${food.name} to plate`
+          }
+          data-on={onPlate > 0 || undefined}
           onClick={() => toPlate(food)}
         >
-          {onPlate ? <Check size={20} aria-hidden="true" /> : <Plus size={20} aria-hidden="true" />}
+          {onPlate ? (
+            <span className="food-pick__count">{fmtCount(onPlate)}</span>
+          ) : (
+            <Plus size={20} aria-hidden="true" />
+          )}
         </button>
       </div>
     );
@@ -111,8 +124,9 @@ export function AddFoodScreen() {
       actions={
         plate.items.length ? (
           <div className="plate-bar">
-            <span className="plate-bar__text">
-              {itemsText(plate.items.length)} · {kcalText(plateKcal)} kcal
+            <span className="plate-bar__text" aria-live="polite">
+              {itemsText(plate.items.length)} · {plateApprox ? '≈ ' : ''}
+              {kcalText(plateKcal)} kcal
             </span>
             <button
               type="button"
@@ -141,13 +155,6 @@ export function AddFoodScreen() {
         />
       </label>
 
-      <Link className="list-card list-row cook-entry" to={`/food/cook?${query}`}>
-        <span className="list-row__main">
-          <span className="list-row__title">I cooked vegetables</span>
-          <span className="list-row__sub">Raw, boiled, fry or curry: one or more vegetables</span>
-        </span>
-      </Link>
-
       {results ? (
         <>
           <p className="visually-hidden" aria-live="polite">
@@ -160,6 +167,15 @@ export function AddFoodScreen() {
         </>
       ) : (
         <>
+          <Link className="cook-entry" to={`/food/cook?${query}`}>
+            <span className="list-row__main">
+              <span className="list-row__title">I cooked vegetables</span>
+              <span className="list-row__sub">
+                Raw, boiled, fry or curry: one or more vegetables
+              </span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
           <div className="chip-row" role="group" aria-label="Show">
             {(
               [

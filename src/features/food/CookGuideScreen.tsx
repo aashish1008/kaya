@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Check, ChevronRight, Minus, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router';
 import { ChoiceChips } from '../../components/ChoiceChips';
@@ -10,6 +10,7 @@ import type { Food } from '../../db/schema';
 import {
   DEFAULT_OIL_TSP,
   KATORI_G,
+  TSP_OIL_G,
   OIL_CHOICES_TSP,
   cookingParts,
   dishName,
@@ -78,8 +79,11 @@ export function CookGuideScreen() {
   const chosen = picked.flatMap((name) => vegs.find((v) => v.name === name) ?? []);
   const allHave = (k: 'raw' | 'cooked') => chosen.length > 0 && chosen.every((v) => v[k]);
   const katori = parseNumber(katoriText) ?? 0;
-  const grams = Math.round(katori * KATORI_G);
+  // ½ to 10 katoris: every part then stays within 1–3000 g.
+  const katoriOk = katori >= 0.5 && katori <= 10;
+  const grams = katoriOk ? Math.round(katori * KATORI_G) : 0;
   const needsOil = method === 'fry' || method === 'curry';
+  const totalSteps = method === null || needsOil ? 4 : 3;
 
   const finish = () => {
     if (!method || grams <= 0) return;
@@ -103,15 +107,29 @@ export function CookGuideScreen() {
                   ? 'Onion, raw'
                   : 'Cooking oil',
             );
-      return food && p.grams > 0
-        ? [{ foodId: food.id, unitName: 'grams', qty: p.grams, dish }]
-        : [];
+      if (!food || p.grams <= 0) return [];
+      // Oil in teaspoons, so the plate steps it by 1 tsp rather than 10 g.
+      return p.role === 'oil'
+        ? [
+            {
+              foodId: food.id,
+              unitName: '1 tsp',
+              qty: Math.round((p.grams / TSP_OIL_G) * 100) / 100,
+              dish,
+            },
+          ]
+        : [{ foodId: food.id, unitName: 'grams', qty: p.grams, dish }];
     });
     addMany(items);
     navigate(`/food/plate?${query}`, { replace: true });
   };
 
-  const titles = ['What did you cook?', 'How did you cook it?', 'How much did you eat?', 'Oil'];
+  const titles = [
+    'What did you cook?',
+    'How did you cook it?',
+    'How much did you eat?',
+    'How much oil?',
+  ];
   const primary =
     step === 1 ? (
       <button
@@ -146,7 +164,7 @@ export function CookGuideScreen() {
     <SubScreen
       historyBack
       title={titles[step - 1] ?? ''}
-      eyebrow={`I cooked vegetables · step ${step} of ${needsOil ? 4 : 3}`}
+      eyebrow={`I cooked vegetables · step ${step} of ${totalSteps}`}
       backTo={`/food/add?${query}`}
       onBack={(goBack) => (step > 1 ? setStep(step - 1) : goBack())}
       actions={primary}
@@ -170,11 +188,12 @@ export function CookGuideScreen() {
                 ? [
                     <Link
                       key={f.id}
-                      className="list-row"
+                      className="cook-dish"
                       to={`/food/portion/${f.id}?${query}`}
                       state={{ fromAdd: true }}
                     >
                       <span className="list-row__title">{name}</span>
+                      <ChevronRight size={18} aria-hidden="true" />
                     </Link>,
                   ]
                 : [];
@@ -204,6 +223,9 @@ export function CookGuideScreen() {
                     {ok ? m.sub : 'Not for every vegetable you picked'}
                   </span>
                 </span>
+                {method === m.value ? (
+                  <Check size={20} aria-hidden="true" className="list-row__value tone-accent" />
+                ) : null}
               </button>
             );
           })}
@@ -228,6 +250,7 @@ export function CookGuideScreen() {
                 inputMode="decimal"
                 type="text"
                 value={katoriText}
+                style={{ width: `${Math.max(1, katoriText.length) + 0.6}ch` }}
                 onChange={(e) => setKatoriText(e.target.value)}
               />
               <span className="portion-unit">{katori === 1 ? 'katori' : 'katoris'}</span>
@@ -236,13 +259,20 @@ export function CookGuideScreen() {
               type="button"
               className="portion-step"
               aria-label="More"
-              onClick={() => setKatoriText(fmt(katori + 0.5))}
+              disabled={katori >= 10}
+              onClick={() => setKatoriText(fmt(Math.min(10, katori + 0.5)))}
             >
               <Plus size={22} aria-hidden="true" />
             </button>
           </div>
-          <p className="muted-note cook-grams">{grams} g</p>
-          <p className="muted-note">1 katori is about {KATORI_G} g of the cooked dish.</p>
+          {katoriOk ? (
+            <p className="portion-grams">= {grams} g</p>
+          ) : (
+            <p className="field__error" role="alert">
+              Between ½ and 10 katoris.
+            </p>
+          )}
+          <p className="muted-note">1 katori is about {KATORI_G} g.</p>
         </>
       ) : null}
 

@@ -18,12 +18,12 @@ describe('Your plate', () => {
     t.renderAt(PLATE);
     const banana = await screen.findByRole('group', { name: 'Banana' });
     expect(within(banana).getByLabelText('Amount in 1 medium')).toHaveValue('1');
-    expect(screen.getByText(/2 items · 130 kcal/)).toBeInTheDocument(); // 105 + 25
-    await u.click(within(banana).getByRole('button', { name: 'More' }));
+    expect(screen.getByText(/2 items · ≈ 130 kcal/)).toBeInTheDocument(); // 105 + 25
+    await u.click(within(banana).getByRole('button', { name: 'More Banana' }));
     expect(within(banana).getByLabelText('Amount in 1 medium')).toHaveValue('2');
     await u.click(screen.getByRole('button', { name: 'Remove Carrot, raw' }));
     expect(screen.queryByRole('group', { name: 'Carrot, raw' })).toBeNull();
-    expect(screen.getByText(/1 item · 210 kcal/)).toBeInTheDocument();
+    expect(screen.getByText(/1 item · ≈ 210 kcal/)).toBeInTheDocument();
   });
 
   it('adds everything to the meal in one go; Undo takes it all back', async () => {
@@ -51,6 +51,42 @@ describe('Your plate', () => {
     await waitFor(async () => expect(await foodLogFor(t.db(), TODAY)).toHaveLength(0));
   });
 
+  it('amounts take decimals, and a row over the limits says so and blocks Add', async () => {
+    plate().add({ foodId: t.foodId('Banana'), unitName: '1 medium', qty: 1 });
+    const u = userEvent.setup();
+    t.renderAt(PLATE);
+    const banana = await screen.findByRole('group', { name: 'Banana' });
+    const amount = within(banana).getByLabelText('Amount in 1 medium');
+    await u.clear(amount);
+    await u.type(amount, '1.5');
+    expect(amount).toHaveValue('1.5');
+    expect(plate().items[0]?.qty).toBe(1.5);
+    expect(within(banana).getByText('= 177 g')).toBeInTheDocument();
+    await u.clear(amount);
+    await u.type(amount, '40');
+    expect(within(banana).getByText('Up to 3000 g at a time.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add 1 to Lunch' })).toBeDisabled();
+  });
+
+  it('switching unit keeps about the same amount', async () => {
+    plate().add({ foodId: t.foodId('Banana'), unitName: 'grams', qty: 236 });
+    const u = userEvent.setup();
+    t.renderAt(PLATE);
+    const banana = await screen.findByRole('group', { name: 'Banana' });
+    await u.click(within(banana).getByRole('radio', { name: '1 medium' }));
+    expect(within(banana).getByLabelText('Amount in 1 medium')).toHaveValue('2');
+  });
+
+  it('unverified foods show ≈, and cooking-guide dishes say they are an estimate', async () => {
+    plate().addMany([
+      { foodId: t.foodId('Cooking oil'), unitName: '1 tsp', qty: 2.5, dish: 'Carrot fry' },
+    ]);
+    t.renderAt(PLATE);
+    const oil = await screen.findByRole('group', { name: 'Cooking oil' });
+    expect(within(oil).getByText(/^≈ \d+ kcal$/)).toBeInTheDocument();
+    expect(screen.getByText(/Estimate from the cooking guide/)).toBeInTheDocument();
+  });
+
   it('an empty plate says so', async () => {
     t.renderAt(PLATE);
     expect(await screen.findByText('Your plate is empty.')).toBeInTheDocument();
@@ -66,21 +102,27 @@ describe('Add food: picking onto the plate', () => {
     const search = await screen.findByRole('searchbox', { name: 'Search foods' });
     await u.type(search, 'banana');
     await u.click(await screen.findByRole('button', { name: 'Add Banana to plate' }));
-    expect(screen.getByRole('button', { name: 'Add Banana to plate' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await u.click(screen.getByRole('button', { name: 'Add Banana to plate' }));
-    expect(screen.getByText('1 item · 210 kcal')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Add another Banana (1 on plate)' }));
+    expect(screen.getByText('1 item · ≈ 210 kcal')).toBeInTheDocument();
     await u.clear(search);
     await u.type(search, 'carrot');
     await u.click(await screen.findByRole('button', { name: 'Add Carrot, raw to plate' }));
-    expect(screen.getByText('2 items · 235 kcal')).toBeInTheDocument();
+    expect(screen.getByText('2 items · ≈ 235 kcal')).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Review plate' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/food/plate'));
   });
 
+  it('a plate left over from another day or meal is not carried into this one', async () => {
+    plate().start('2026-12-20|dinner');
+    plate().add({ foodId: t.foodId('Banana'), unitName: '1 medium', qty: 1 });
+    t.renderAt(ADD);
+    expect(await screen.findByRole('searchbox', { name: 'Search foods' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Review plate' })).toBeNull();
+    expect(plate().items).toEqual([]);
+  });
+
   it('going back with foods on the plate asks first; Cancel keeps them', async () => {
+    plate().start('2026-12-21|lunch');
     plate().add({ foodId: t.foodId('Banana'), unitName: '1 medium', qty: 1 });
     const u = userEvent.setup();
     const router = t.renderAt(ADD);
@@ -116,6 +158,7 @@ describe('Portion: add to plate', () => {
   });
 
   it('with foods on the plate, only Add to plate: it adds this amount and logs nothing', async () => {
+    plate().start('2026-12-21|lunch');
     plate().add({ foodId: t.foodId('Apple'), unitName: '1 medium', qty: 1 });
     const u = userEvent.setup();
     const router = t.renderAt(at('Banana'));

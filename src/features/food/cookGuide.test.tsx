@@ -18,7 +18,7 @@ describe('I cooked vegetables', () => {
     await u.click(next());
     await u.click(await screen.findByRole('button', { name: /^Fry/ }));
     expect(await screen.findByLabelText('Katoris')).toHaveValue('1');
-    expect(screen.getByText('150 g')).toBeInTheDocument();
+    expect(screen.getByText('= 150 g')).toBeInTheDocument();
     await u.click(next());
     expect(await screen.findByRole('radio', { name: '2½ tsp' })).toHaveAttribute(
       'aria-checked',
@@ -28,7 +28,7 @@ describe('I cooked vegetables', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/food/plate'));
     expect(await screen.findByRole('heading', { name: 'Carrot fry' })).toBeInTheDocument();
     const oil = screen.getByRole('group', { name: 'Cooking oil' });
-    expect(within(oil).getByLabelText('Amount in grams')).toHaveValue('11.3');
+    expect(within(oil).getByLabelText('Amount in 1 tsp')).toHaveValue('2.5');
     const carrot = screen.getByRole('group', { name: 'Carrot, cooked' });
     expect(within(carrot).getByLabelText('Amount in grams')).toHaveValue('150');
   });

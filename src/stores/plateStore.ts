@@ -12,13 +12,20 @@ type NewItem = Omit<PlateItem, 'key'>;
 
 type PlateState = {
   items: PlateItem[];
+  /** The day and meal the plate was started for ("2026-12-21|lunch"). */
+  key: string | null;
+  /** Add food opened for `key`: a plate left from another day or meal is cleared. */
+  start: (key: string) => void;
   add: (item: NewItem) => void;
   addMany: (items: readonly NewItem[]) => void;
   setQty: (key: string, qty: number) => void;
   setUnit: (key: string, unitName: string, qty: number) => void;
   remove: (key: string) => void;
   clear: () => void;
+  /** On the plate already (cooking-guide parts don't count: they belong to their dish). */
   has: (foodId: string) => boolean;
+  /** How many of this food (servings; a grams row counts as 1). */
+  count: (foodId: string) => number;
 };
 
 let next = 1;
@@ -31,6 +38,8 @@ const withKey = (i: NewItem): PlateItem => ({ ...i, key: `p${next++}` });
  */
 export const usePlateStore = create<PlateState>()((set, get) => ({
   items: [],
+  key: null,
+  start: (key) => set((s) => (s.key === key ? s : { key, items: [] })),
   add: (item) =>
     set((s) => {
       const same = item.dish
@@ -48,5 +57,9 @@ export const usePlateStore = create<PlateState>()((set, get) => ({
     set((s) => ({ items: s.items.map((i) => (i.key === key ? { ...i, unitName, qty } : i)) })),
   remove: (key) => set((s) => ({ items: s.items.filter((i) => i.key !== key) })),
   clear: () => set({ items: [] }),
-  has: (foodId) => get().items.some((i) => i.foodId === foodId),
+  has: (foodId) => get().items.some((i) => !i.dish && i.foodId === foodId),
+  count: (foodId) =>
+    get()
+      .items.filter((i) => !i.dish && i.foodId === foodId)
+      .reduce((n, i) => n + (i.unitName === 'grams' ? 1 : i.qty), 0),
 }));
