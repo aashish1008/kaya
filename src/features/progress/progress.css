@@ -21,12 +21,13 @@
 .progress-chart__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0 var(--gap-sm);
 }
 .progress-chart__value {
   margin: 0;
+  white-space: nowrap;
   font-family: var(--font-heading);
   font-size: 28px;
   font-weight: 700;
@@ -70,9 +71,6 @@
 }
 .progress-weigh {
   align-self: flex-start;
-  background: none;
-  color: var(--accent);
-  padding: 0 4px;
 }
 .progress-grid {
   display: grid;
@@ -377,32 +375,63 @@
   height: 48px;
 }
 
-/* v1.2.0 progress periods: grouping, summary in words, readout. */
-.progress-group {
-  margin-top: calc(-1 * var(--gap-xs));
+/* v1.2.0 progress periods: range, grouping + custom, summary in words, readout. */
+.progress-controls {
+  display: flex;
+  gap: var(--gap-xs);
+  align-items: stretch;
+}
+.progress-controls .progress-group {
+  flex: 1;
+}
+/* Range and grouping are secondary: a quiet selected state, so only the metric tabs use lime. */
+.progress-range button[aria-checked='true'],
+.progress-group button[aria-checked='true'] {
+  background: var(--text);
+  color: var(--on-accent);
+}
+.progress-custom-btn {
+  flex: none;
+  width: var(--touch-min);
+  min-height: var(--touch-min);
+  align-self: center;
+}
+.progress-custom-btn.is-on {
+  background: var(--text);
+  color: var(--on-accent);
 }
 .progress-summary {
   margin: 0 0 var(--gap-xs);
-  font-size: 17px;
+  font-size: var(--fs-section);
   font-weight: 600;
   line-height: 1.35;
 }
 .progress-chart__caption {
-  margin: -4px 0 0;
-  flex-basis: 100%;
+  margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--fs-caption);
+}
+.progress-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-caption);
+  cursor: pointer;
 }
 .progress-readout {
   margin: var(--gap-xs) 0 0;
   min-height: 1.4em;
   font-variant-numeric: tabular-nums;
 }
-.progress-help {
-  justify-self: start;
-}
 .progress-custom {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: var(--gap-sm);
 }

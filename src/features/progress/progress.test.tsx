@@ -144,7 +144,11 @@ describe('Progress periods (v1.2.0)', () => {
     expect(
       screen.getByText(/^Down [\d.]+ kg since 23\/11 · about [\d.]+ kg a week$/),
     ).toBeInTheDocument();
-    expect(readout()).toHaveTextContent(/^Week of 21\/12 · average 79\.0 kg · 1 weigh.in$/);
+    // The big number is the trend whatever the grouping; this week is not over yet.
+    expect(screen.getByText('Trend weight (smoothed)')).toBeInTheDocument();
+    expect(readout()).toHaveTextContent(
+      /^Week of 21\/12 \(so far\) · weighed 79\.0 kg · 1 weigh.in$/,
+    );
   });
 
   it('a shorter range shows days; arrow keys move between points', async () => {
@@ -163,18 +167,49 @@ describe('Progress periods (v1.2.0)', () => {
     const u = userEvent.setup();
     await history();
     renderAt('/progress');
-    await u.click(await screen.findByRole('radio', { name: 'Custom' }));
+    await u.click(await screen.findByRole('button', { name: 'Custom range' }));
     const sheet = await screen.findByRole('dialog', { name: 'Custom range' });
     await u.clear(within(sheet).getByLabelText('From'));
     await u.type(within(sheet).getByLabelText('From'), '2026-12-01');
     await u.clear(within(sheet).getByLabelText('To'));
     await u.type(within(sheet).getByLabelText('To'), '2026-12-21');
     await u.click(within(sheet).getByRole('button', { name: 'Apply' }));
-    expect(screen.getByRole('radio', { name: '01/12–21/12' })).toHaveAttribute(
-      'aria-checked',
+    expect(screen.getByRole('button', { name: 'Custom range' })).toHaveAttribute(
+      'aria-pressed',
       'true',
     );
+    expect(screen.getByRole('radio', { name: '3M' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByText(/between 01\/12 and 21\/12/)).toBeInTheDocument();
+  });
+
+  it('a range with no readings says so, and the goal still uses today', async () => {
+    const u = userEvent.setup();
+    await history();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('button', { name: 'Custom range' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Custom range' });
+    await u.clear(within(sheet).getByLabelText('From'));
+    await u.type(within(sheet).getByLabelText('From'), '2026-10-01');
+    await u.clear(within(sheet).getByLabelText('To'));
+    await u.type(within(sheet).getByLabelText('To'), '2026-10-15');
+    await u.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    expect(
+      screen.getByText('No readings between 01/10 and 15/10. Try a longer range.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Weigh in to start/)).toBeNull();
+  });
+
+  it('Apply explains why it is off when the dates are the wrong way round', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('button', { name: 'Custom range' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Custom range' });
+    await u.clear(within(sheet).getByLabelText('From'));
+    await u.type(within(sheet).getByLabelText('From'), '2026-12-20');
+    await u.clear(within(sheet).getByLabelText('To'));
+    await u.type(within(sheet).getByLabelText('To'), '2026-12-10');
+    expect(within(sheet).getByRole('button', { name: 'Apply' })).toBeDisabled();
+    expect(within(sheet).getByText('From must be on or before To.')).toBeInTheDocument();
   });
 
   it('a range longer than the data says since the first reading', async () => {
@@ -210,7 +245,9 @@ describe('Progress periods (v1.2.0)', () => {
     renderAt('/progress');
     await u.click(await screen.findByRole('radio', { name: 'Body fat' }));
     await u.click(screen.getByRole('radio', { name: 'Day' }));
-    expect(screen.getByText(/^Down \d+ % since 14\/12 \(estimate\)$/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^(Down \d+ percentage points?|No change) since 14\/12 \(estimate\)$/),
+    ).toBeInTheDocument();
   });
 });
 

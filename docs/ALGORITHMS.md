@@ -160,12 +160,21 @@ Reasons: default oil 2½ tsp per katori, from the median fat of the 14 vegetable
 // Grouping: Day (each reading day, mean), Week (Monday–Sunday), Month (calendar month);
 //   weight, waist, body fat → mean of the readings; strength → best e1RM. Default by range:
 //   1M Day, 3M/6M Week, 1Y/All Month, Custom Day ≤ 62 days, Week ≤ 366, else Month.
-// Summary (independent of grouping): change = value on the last reading day in range − value on
-//   the first (weight: the EWMA trend on those days); per week = change ÷ (days apart ÷ 7) when
-//   ≥ 14 days apart, weight only. Body fat: whole %, "estimate"; strength: best estimated 1RM.
-//   Weight goal: the §9 ETA as a range of weeks from today's trend. Words: "in the last 3 months"
-//   etc., but "since <first reading>" when the range starts > 7 days before the first reading
-//   (or for All), so the period is never overstated.
+// Summary (independent of grouping): first vs last value in range (weight: the EWMA trend on the
+//   first and last weigh-in days). Weight: "Down 2.0 kg … · about 0.3 kg a week" (rate =
+//   change ÷ (days apart ÷ 7), shown when ≥ 14 days apart; under 0.05 → "under 0.1 kg a week").
+//   Waist: change in cm only. Body fat: whole percentage points from the rounded values,
+//   "(estimate)". Strength: whole kg, "(estimated 1-rep max, first vs latest workout)". A change
+//   that rounds to 0 reads "No change".
+// Words: "in the last 3 months" etc.; "since <first reading>" when the range starts > 7 days
+//   before it (or All); "between <first> and <last reading>" when the range ends before today;
+//   dates get the year when it is not this year. A range with no readings (but data elsewhere):
+//   "No readings between … Try a longer range."
+// Big number: weight = today's trend whatever the range or grouping; others = latest point.
+//   A week or month that runs past the range end reads "(so far)"; one reading reads "weighed"
+//   / "measured", not "average".
+// Weight goal: the §9 ETA from today's trend, as a range of weeks (never a date).
+// Chart: a goal more than one spread (≥ 1 unit) beyond the readings is named, not drawn.
 // Strength: best Epley e1RM per day (§10, reps ≤ 12); lifts offered = the 4 compound,
 //   externally loaded lifts with the most logged sessions (ties: the lift logged first).
 // Charts: raw points dotted, EWMA trend line (§4), goal line; at most 365 points (downsample).

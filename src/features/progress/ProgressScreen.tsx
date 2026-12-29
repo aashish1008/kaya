@@ -1,7 +1,7 @@
 import { ChangeText } from '../../components/ChangeText';
 import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { CalendarRange, Info, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -14,7 +14,9 @@ import { bestE1rmByDate, bodyFatSeries, measurementChange, topLifts } from '../.
 import { ConfirmSheet } from '../../components/ConfirmSheet';
 import { weightGoalEta } from '../../domain/goals';
 import {
+  bucketEnd,
   defaultGrouping,
+  goalOnChart,
   groupPoints,
   rangeFrom,
   summarize,
@@ -23,10 +25,18 @@ import {
   type Period,
 } from '../../domain/progressSeries';
 import { NAVY_ERROR_LABEL } from '../../domain/constants';
-import { addDays, formatShortDate, isLocalDate, type LocalDate } from '../../domain/localDate';
+import { isLocalDate, type LocalDate } from '../../domain/localDate';
 import { trendSeries } from '../../domain/trend';
 import { WeighInSheet } from './WeighInSheet';
-import { dateOnly, HOW_TO_READ, isGoodChange, periodWords, SITES } from './progressText';
+import {
+  dateOnly,
+  HOW_TO_READ,
+  isGoodChange,
+  rangeWords,
+  shortDate,
+  SITES,
+  summaryText,
+} from './progressText';
 import '../../components/screen.css';
 import './progress.css';
 
@@ -37,6 +47,7 @@ const METRICS: { value: Metric; label: string }[] = [
   { value: 'bodyfat', label: 'Body fat' },
   { value: 'strength', label: 'Strength' },
 ];
+const READOUT_ID = 'progress-readout';
 const PERIODS: { value: Exclude<Period, 'custom'>; label: string }[] = [
   { value: '1m', label: '1M' },
   { value: '3m', label: '3M' },
@@ -49,7 +60,6 @@ const GROUPINGS: { value: Grouping; label: string }[] = [
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
 ];
-const ddmm = (d: LocalDate) => formatShortDate(d).slice(0, 5);
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' });
 const monthText = (d: LocalDate) => MONTH.format(new Date(`${d}T12:00:00`));
 
@@ -115,6 +125,11 @@ export function ProgressScreen() {
 
   let readings: ChartPoint[];
   let trend: ChartPoint[] = [];
+  // Today's trend, whatever range is shown (the goal estimate counts from today).
+  let todayTrend: number | null = null;
+  // Any readings at all, in or out of the range (first-time text vs "try a longer range").
+  let anyData: boolean;
+  let firstEver: LocalDate | null = null;
   let goalValue: number | null = null;
   let unit = 'kg';
   let name = 'Weight trend';
@@ -127,30 +142,42 @@ export function ProgressScreen() {
       t,
     );
     trend = inRange(series).map((p) => ({ date: p.date, value: p.trendKg }));
+    todayTrend = series.at(-1)?.trendKg ?? null;
     readings = inRange(w).map((r) => ({ date: r.date, value: r.weight_kg }));
+    anyData = w.length > 0;
+    firstEver = w[0]?.date ?? null;
     goalValue = goal('weight');
   } else if (metric === 'waist') {
-    readings = inRange(m).flatMap((r) =>
+    const all = m.flatMap((r) =>
       r.waist_navel_cm != null ? [{ date: r.date, value: r.waist_navel_cm }] : [],
     );
+    readings = inRange(all);
+    anyData = all.length > 0;
+    firstEver = all[0]?.date ?? null;
     goalValue = goal('waist');
     unit = 'cm';
     name = 'Waist';
     countWord = 'measurement';
   } else if (metric === 'bodyfat') {
-    readings = inRange(bodyFatSeries(m, profile?.height_cm ?? 0)).map((p) => ({
+    const all = bodyFatSeries(m, profile?.height_cm ?? 0).map((p) => ({
       date: p.date,
       value: p.pct,
     }));
+    readings = inRange(all);
+    anyData = all.length > 0;
+    firstEver = all[0]?.date ?? null;
     unit = '%';
     name = 'Body fat estimate';
     countWord = 'measurement';
   } else {
     readings = inRange(liftSeries);
+    anyData = liftSeries.length > 0;
+    firstEver = liftSeries[0]?.date ?? null;
     name = `${byId.get(liftId ?? '')?.name ?? 'Lift'} estimated 1-rep max`;
     countWord = 'workout';
   }
-  const trendAt = (d: LocalDate) => trend.find((p) => p.date === d)?.value ?? null;
+  const trendBy = new Map(trend.map((p) => [p.date, p.value]));
+  const trendAt = (d: LocalDate) => trendBy.get(d) ?? null;
   const buckets = groupPoints(readings, g, metric === 'strength' ? 'max' : 'mean', from);
   const marks = buckets.map((b) => ({ date: b.date, value: b.value }));
   const dayWeight = metric === 'weight' && g === 'day';
@@ -160,68 +187,87 @@ export function ProgressScreen() {
     return i >= 0 ? i : buckets.length - 1;
   })();
   const fmt = (v: number) => v.toFixed(decimals);
+  const approx = metric === 'strength' || metric === 'bodyfat' ? '≈ ' : '';
+  const sd = (d: LocalDate) => shortDate(d, t);
+  // A week or month that runs past the end of the range (today) is not over yet.
+  const soFar = (start: LocalDate) => (g !== 'day' && bucketEnd(start, g) > to ? ' (so far)' : '');
   const describe = (i: number) => {
     const b = buckets[i];
     if (!b) return '';
-    const count = `${b.n} ${countWord}${b.n === 1 ? '' : 's'}`;
-    const word = metric === 'strength' ? 'best' : 'average';
     if (g === 'day') {
       const tr = dayWeight ? trendAt(b.date) : null;
       return dayWeight
-        ? `${ddmm(b.date)} · weighed ${fmt(b.value)} kg${tr != null ? ` · trend ${fmt(tr)} kg` : ''}`
-        : `${ddmm(b.date)} · ${metric === 'strength' || metric === 'bodyfat' ? '≈ ' : ''}${fmt(b.value)} ${unit}`;
+        ? `${sd(b.date)} · weighed ${fmt(b.value)} kg${tr != null ? ` · trend ${fmt(tr)} kg` : ''}`
+        : `${sd(b.date)} · ${approx}${fmt(b.value)} ${unit}`;
     }
-    const when = g === 'week' ? `Week of ${ddmm(b.start)}` : monthText(b.start);
-    return `${when} · ${word} ${metric === 'bodyfat' || metric === 'strength' ? '≈ ' : ''}${fmt(b.value)} ${unit} · ${count}`;
+    const when = `${g === 'week' ? `Week of ${sd(b.start)}` : monthText(b.start)}${soFar(b.start)}`;
+    const word =
+      metric === 'strength'
+        ? 'best'
+        : b.n === 1
+          ? metric === 'weight'
+            ? 'weighed'
+            : 'measured'
+          : 'average';
+    return `${when} · ${word} ${approx}${fmt(b.value)} ${unit} · ${b.n} ${countWord}${b.n === 1 ? '' : 's'}`;
   };
 
   // The summary does not depend on grouping: trend (weight) or readings, first to last in range.
   const summary = summarize(
-    dayWeight || metric === 'weight'
+    metric === 'weight'
       ? readings.flatMap((r) => {
           const v = trendAt(r.date);
           return v != null ? [{ date: r.date, value: v }] : [];
         })
       : readings,
   );
-  // A range that starts well before the first reading would overstate the period.
-  const words =
-    summary && (!from || summary.first > addDays(from, 7))
-      ? `since ${ddmm(summary.first)}`
-      : periodWords(period, from, to);
-  const summaryText = (() => {
-    if (!summary) return 'Not enough readings in this range yet.';
-    const c = summary.change;
-    const size = Math.abs(c);
-    const dir = Math.round(size * 10 ** decimals) === 0 ? 'No change' : c < 0 ? 'Down' : 'Up';
-    const amount = dir === 'No change' ? '' : ` ${fmt(size)} ${unit}`;
-    if (metric === 'weight') {
-      return `${dir}${amount} ${words}${summary.perWeek != null && dir !== 'No change' ? ` · about ${Math.abs(summary.perWeek).toFixed(1)} kg a week` : ''}`;
-    }
-    if (metric === 'bodyfat') return `${dir}${amount} ${words} (estimate)`;
-    if (metric === 'strength') return `${dir}${amount} ${words} (best estimated 1-rep max)`;
-    return `${dir}${amount} ${words}`;
-  })();
-  // Down is good for weight, waist and body fat; up is good for strength (no red either way).
-  const good = summary != null && (metric === 'strength' ? summary.change > 0 : summary.change < 0);
-  const latestTrend = trend.at(-1)?.value ?? null;
+  const sentence = summary
+    ? summaryText({
+        metric,
+        a: summary.firstValue,
+        b: summary.lastValue,
+        perWeek: summary.perWeek,
+        words: rangeWords({ period, from, to, today: t, first: summary.first, last: summary.last }),
+      })
+    : null;
+  const empty = readings.length === 0;
+  const emptyText =
+    anyData && empty
+      ? `No readings ${from ? `between ${sd(from)} and ${sd(to)}` : `up to ${sd(to)}`}. Try a longer range.`
+      : null;
   const etaText = (() => {
-    if (metric !== 'weight' || goalValue == null || latestTrend == null) return null;
-    const eta = weightGoalEta(latestTrend, goalValue, t);
+    if (metric !== 'weight' || goalValue == null || todayTrend == null) return null;
+    const eta = weightGoalEta(todayTrend, goalValue, t);
     if (!eta.ok) return `Goal ${goalValue} kg · reached`;
     const { minWeeks, maxWeeks } = eta.value;
-    return `Goal ${goalValue} kg · about ${minWeeks === maxWeeks ? minWeeks : `${minWeeks}–${maxWeeks}`} weeks at a steady pace`;
+    const weeks = minWeeks === maxWeeks ? `${minWeeks}` : `${minWeeks}–${maxWeeks}`;
+    return `Goal ${goalValue} kg · about ${weeks} week${maxWeeks === 1 ? '' : 's'} at 0.5–0.75 % a week`;
   })();
-  const latest = dayWeight ? latestTrend : (buckets.at(-1)?.value ?? null);
-  const caption = dayWeight
-    ? 'Trend weight (smoothed)'
-    : g === 'day'
-      ? 'Latest'
-      : `${metric === 'strength' ? 'Best' : 'Average'}, latest ${g}`;
-  const label = `${name}: ${summaryText}${goalValue != null ? `, goal ${goalValue} ${unit}` : ''}${metric === 'bodyfat' ? `, estimate ${NAVY_ERROR_LABEL}` : ''}`;
-  const customLabel = custom ? `${ddmm(custom.from)}–${ddmm(custom.to)}` : 'Custom';
+  // A goal far from the readings is named under the chart instead of drawn (weight has its ETA).
+  const chartValues = [...readings, ...(dayWeight ? trend : [])].map((p) => p.value);
+  const goalOffText =
+    metric !== 'weight' && goalValue != null && !goalOnChart(goalValue, chartValues)
+      ? `Goal ${goalValue} ${unit} · ${goalValue < Math.min(...chartValues) ? 'below' : 'above'} this chart`
+      : null;
+  // Weight: the big number is always today's trend; others: the latest point.
+  const lastBucket = buckets.at(-1);
+  const latest = metric === 'weight' ? todayTrend : (lastBucket?.value ?? null);
+  const caption =
+    metric === 'weight'
+      ? 'Trend weight (smoothed)'
+      : !lastBucket
+        ? ''
+        : g === 'day'
+          ? `Latest, ${sd(lastBucket.start)}`
+          : `${metric === 'strength' ? 'Best' : lastBucket.n === 1 ? 'Measured' : 'Average'}, ${g === 'week' ? `week of ${sd(lastBucket.start)}` : monthText(lastBucket.start)}${soFar(lastBucket.start)}`;
+  const label = `${name}: ${sentence?.text ?? 'not enough readings'}${goalValue != null ? `, goal ${goalValue} ${unit}` : ''}${metric === 'bodyfat' ? `, estimate ${NAVY_ERROR_LABEL}` : ''}`;
+  const draftWrongWay = isLocalDate(draft.from) && isLocalDate(draft.to) && draft.from > draft.to;
   const draftOk =
     isLocalDate(draft.from) && isLocalDate(draft.to) && draft.from <= draft.to && draft.to <= t;
+  const pickMetric = (x: Metric) => {
+    setMetric(x);
+    setSelDate(null);
+  };
 
   const sets = new Set(pics.map((p) => p.date)).size;
   const topLift = liftIds[0] ? byId.get(liftIds[0]) : undefined;
@@ -248,20 +294,19 @@ export function ProgressScreen() {
               type="button"
               role="radio"
               aria-checked={metric === x.value}
-              onClick={() => setMetric(x.value)}
+              onClick={() => pickMetric(x.value)}
             >
               {x.label}
             </button>
           ))}
         </div>
 
-        <div className="chip-row" role="radiogroup" aria-label="Range">
+        <div className="segmented progress-range" role="radiogroup" aria-label="Range">
           {PERIODS.map((r) => (
             <button
               key={r.value}
               type="button"
               role="radio"
-              className="chip"
               aria-checked={period === r.value}
               onClick={() => {
                 setPeriod(r.value);
@@ -272,35 +317,37 @@ export function ProgressScreen() {
               {r.label}
             </button>
           ))}
+        </div>
+
+        <div className="progress-controls">
+          <div className="segmented progress-group" role="radiogroup" aria-label="Group by">
+            {GROUPINGS.map((x) => (
+              <button
+                key={x.value}
+                type="button"
+                role="radio"
+                aria-checked={g === x.value}
+                onClick={() => {
+                  setGrouping(x.value);
+                  setSelDate(null);
+                }}
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
-            role="radio"
-            className="chip"
-            aria-checked={period === 'custom'}
+            className={`icon-btn progress-custom-btn${period === 'custom' ? ' is-on' : ''}`}
+            aria-label="Custom range"
+            aria-pressed={period === 'custom'}
             onClick={() => {
-              setDraft({ from: custom?.from ?? from ?? t, to: custom?.to ?? t });
+              setDraft({ from: custom?.from ?? from ?? firstEver ?? t, to: custom?.to ?? t });
               setCustomOpen(true);
             }}
           >
-            {customLabel}
+            <CalendarRange size={20} aria-hidden="true" />
           </button>
-        </div>
-
-        <div className="segmented progress-group" role="radiogroup" aria-label="Group by">
-          {GROUPINGS.map((x) => (
-            <button
-              key={x.value}
-              type="button"
-              role="radio"
-              aria-checked={g === x.value}
-              onClick={() => {
-                setGrouping(x.value);
-                setSelDate(null);
-              }}
-            >
-              {x.label}
-            </button>
-          ))}
         </div>
 
         <section className="list-card progress-chart" aria-label={name}>
@@ -313,22 +360,35 @@ export function ProgressScreen() {
                   role="radio"
                   className="chip"
                   aria-checked={liftId === id}
-                  onClick={() => setLift(id)}
+                  onClick={() => {
+                    setLift(id);
+                    setSelDate(null);
+                  }}
                 >
                   {byId.get(id)?.name ?? id}
                 </button>
               ))}
             </div>
           ) : null}
-          {latest != null ? (
+          {emptyText ? (
+            <p className="empty">{emptyText}</p>
+          ) : latest != null && !empty ? (
             <>
-              <p className={`progress-summary${good ? ' tone-good' : ''}`}>{summaryText}</p>
+              <p className={`progress-summary${sentence?.good ? ' tone-good' : ''}`}>
+                {sentence?.text ?? 'Not enough readings in this range yet.'}
+              </p>
               <div className="progress-chart__head">
-                <p className="progress-chart__value">
-                  {metric === 'strength' || metric === 'bodyfat' ? '≈ ' : ''}
-                  {fmt(latest)} {unit}
-                </p>
-                <p className="progress-chart__caption">{caption}</p>
+                <div>
+                  <p className="progress-chart__value">
+                    {approx}
+                    {fmt(latest)} {unit}
+                  </p>
+                  <p className="progress-chart__caption">{caption}</p>
+                </div>
+                <button type="button" className="progress-help" onClick={() => setHelpOpen(true)}>
+                  <Info size={16} aria-hidden="true" />
+                  How to read this
+                </button>
               </div>
               <TrendChart
                 label={label}
@@ -341,18 +401,23 @@ export function ProgressScreen() {
                 selected={selIndex}
                 onSelect={(i) => setSelDate(buckets[i]?.date ?? null)}
                 describe={describe}
+                describedBy={READOUT_ID}
+                xLabel={g === 'month' ? monthText : (d) => sd(d)}
               />
-              <p className="progress-readout" aria-live="polite">
+              {dayWeight ? (
+                <ul className="progress-legend" aria-hidden="true">
+                  <li className="progress-legend__trend">Trend</li>
+                  <li className="progress-legend__daily">Weigh-ins</li>
+                  {goalValue != null && goalOnChart(goalValue, chartValues) ? (
+                    <li className="progress-legend__goal">Goal</li>
+                  ) : null}
+                </ul>
+              ) : null}
+              <p id={READOUT_ID} className="progress-readout" aria-live="polite">
                 {describe(selIndex)}
               </p>
               {etaText ? <p className="muted-note">{etaText}</p> : null}
-              <button
-                type="button"
-                className="text-btn progress-help"
-                onClick={() => setHelpOpen(true)}
-              >
-                How to read this
-              </button>
+              {goalOffText ? <p className="muted-note">{goalOffText}</p> : null}
             </>
           ) : (
             <p className="empty">
@@ -373,10 +438,10 @@ export function ProgressScreen() {
           {metric === 'weight' ? (
             <button
               type="button"
-              className="text-btn progress-weigh"
+              className="btn-sm btn-sm--accent progress-weigh"
               onClick={() => setWeighing(true)}
             >
-              Weigh in
+              <Plus size={16} aria-hidden="true" /> Weigh in
             </button>
           ) : null}
         </section>
@@ -453,17 +518,29 @@ export function ProgressScreen() {
                 onChange={(e) => setDraft((d) => ({ ...d, from: e.target.value }))}
               />
             </label>
+            {isLocalDate(draft.from) ? (
+              <p className="field__hint progress-custom__date">{dateOnly(draft.from)}</p>
+            ) : null}
             <label className="field">
               <span className="field__label">To</span>
               <input
                 className="field__input"
                 type="date"
+                min={isLocalDate(draft.from) ? draft.from : undefined}
                 max={t}
                 value={draft.to}
                 onChange={(e) => setDraft((d) => ({ ...d, to: e.target.value }))}
               />
             </label>
+            {isLocalDate(draft.to) ? (
+              <p className="field__hint progress-custom__date">{dateOnly(draft.to)}</p>
+            ) : null}
           </div>
+          {draftWrongWay ? (
+            <p className="field__hint" role="status">
+              From must be on or before To.
+            </p>
+          ) : null}
         </ConfirmSheet>
       ) : null}
       {helpOpen ? (
