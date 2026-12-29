@@ -36,5 +36,11 @@ The Progress chart feels robotic and is confusing: two lines (daily dots and a s
 - Card: summary sentence (bold change), then the value line "Trend weight (smoothed) 108.3 kg" (Week/Month: "Average this week …"), chart, readout of the selected point, legend in words, **How to read this** (sheet).
 - Chart: SVG area under the line, line on top, points (visible for Week/Month, faint for Day raw), goal dashed line with label, x labels first/last date, y labels low/high. Tap/drag selects the nearest bucket; Left/Right keys move selection; a visually hidden list gives every bucket for screen readers.
 
+## Calls made after the builder check (29/12/2026)
+- **Weight, Day**: a bucket is one weigh-in day (n = weigh-ins that day, value = mean). The trend line still draws every day; tap/keys select weigh-in days; readout "21/12 · weighed 108.6 kg · trend 108.3 kg". The hidden list lists weigh-in days.
+- **Summary is independent of grouping**: change = trend (weight) / reading (others) on the last reading day in the range − the first reading day in the range; per week = change ÷ (days between those two ÷ 7) when ≥ 14 days apart. Bucket points sit at the bucket start clamped to the range start; labels "Week of <Mon>" / "<Mon yyyy>".
+- **Rates**: only Weight shows "about Y kg a week". Waist and Strength show the change only ("Down 2.0 cm", "Up 5 kg (best estimated 1RM)"); Body fat shows the change in whole % with "estimate", no rate.
+- **Docs**: DESIGN.md's chart description is updated in this branch (area, axes, selection, period controls); ui-reviewer judges against DESIGN.md and this spec, not the old Progress mockup.
+
 ## Left to the builder
 Component split, exact spacing and colours within DESIGN.md, animation (respect Reduce Motion), test layout. Screens pass ui-reviewer.
