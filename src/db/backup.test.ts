@@ -8,6 +8,7 @@ import {
   exportToJson,
   importAll,
   parseImport,
+  restoreBackup,
   type ExportFile,
 } from './backup/exportImport';
 import { exportPhotosZip, importPhotosZip } from './backup/photos';
@@ -115,6 +116,21 @@ describe('export → import round trip', () => {
     if (!parsed.ok) throw new Error(parsed.reason);
     await importAll(db, parsed.value);
     expect((await db.weight_log.toArray()).map((w) => w.date)).toEqual(['2026-12-21']);
+  });
+
+  it('restoring an older backup brings its foods up to date straight away', async () => {
+    const db = getDb();
+    await fillWithData(db);
+    // An older backup: the carrot under its old name and an old data version.
+    const carrot = (await db.food.get('food_carrot_raw'))!;
+    await db.food.delete('food_carrot_raw');
+    await db.food.put({ ...carrot, id: 'food_carrot', name: 'Carrot', is_favourite: 1 });
+    await db.meta.put({ key: 'seed_version', value: 'exercises@5+programs@4+foods@3' });
+    const parsed = parseImport(exportToJson(await exportAll(db)));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    await restoreBackup(db, parsed.value);
+    expect(await db.food.get('food_carrot')).toBeUndefined();
+    expect((await db.food.get('food_carrot_raw'))?.is_favourite).toBe(1);
   });
 });
 

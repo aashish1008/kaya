@@ -80,6 +80,7 @@ export default defineConfig({
             'src/lib/**/*.test.ts',
             'src/db/**/*.test.ts',
             'src/features/**/*.test.ts',
+            'src/stores/**/*.test.ts',
           ],
         },
       },

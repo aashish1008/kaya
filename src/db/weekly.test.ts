@@ -91,6 +91,16 @@ describe('weekly check-in', () => {
     expect((await checkinHistory(db))[0]).toMatchObject({ week_start: '2026-12-21', accepted: 0 });
   });
 
+  it('set up on Mon 28/12 with a start of 14/12: Sunday 27/12 is not a missed check-in', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    // As if setup was finished on 28/12: targets (and so check-ins) start that day.
+    const t = (await db.targets.toArray())[0]!;
+    await db.targets.put({ ...t, effective_from: d('2026-12-28') });
+    expect(await dueCheckinOn(db, d('2026-12-28'))).toBeNull();
+    expect(await dueCheckinOn(db, d('2027-01-03'))).toBe('2027-01-03');
+  });
+
   it('Accept saves new targets from the next day; Keep current changes nothing', async () => {
     const db = getDb();
     await twoWeeks();

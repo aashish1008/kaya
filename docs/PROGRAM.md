@@ -25,8 +25,8 @@ Weekly fractional sets (indirect = 0.5), computed from programs.json — full-bo
 | Back + Biceps (2) | Assisted pull-up 3×6–10 · Chest-supported row 3×8–12 · Reverse pec-deck 2×15–20 · Incline DB curl 3×10–15 · EZ-bar curl 2×8–12 |
 
 ### Full-body week extras
-- **Cardio + core** (Tue/Thu): incline walk or bike 30–40 min easy, dead bug 3×8–12, side plank 3×20–40 s.
-- **Arms + abs (light)** (Sat): cable curl 3×12–15, rope pushdown 3×12–15, hammer curl 2×10–15, cable crunch 3×10–15 — RIR 3, keep it easy so Monday is fresh.
+- **Cardio + core** (Tue/Thu): incline walk or bike 30–40 min easy, crunch 1×10–15, side plank 1×20–40 s (v1.2.0: lighter, since full-body days now carry more ab work).
+- **Arms + abs (light)** (Sat): cable curl 3×12–15, rope pushdown 3×12–15, hammer curl 2×10–15, cable crunch 2×10–15 — RIR 3, keep it easy so Monday is fresh.
 
 ### Full-body workouts
 
@@ -39,7 +39,9 @@ Weekly fractional sets (indirect = 0.5), computed from programs.json — full-bo
 | 4 | Seated DB shoulder press | 2 × 8–12 | 1:30 | double |
 | 5 | Cable curl | 2 × 10–15 | 1:15 | double |
 | 6 | Rope pushdown | 2 × 10–15 | 1:15 | double |
-| 7 | Plank | 3 × 20–40 s | 1:00 | time |
+| 7 | Plank | 2 × 20–40 s | 1:00 | time |
+| 8 | Reverse crunch | 2 × 8–15 | 1:00 | double |
+| 9 | Pallof press | 2 × 10–15 each side | 1:00 | double |
 
 **Session B**
 | # | Exercise | Sets × reps | Rest | Progression |
@@ -50,9 +52,11 @@ Weekly fractional sets (indirect = 0.5), computed from programs.json — full-bo
 | 4 | Pec-deck *(or cable fly)* | 2 × 12–15 | 1:15 | double |
 | 5 | Incline DB curl | 2 × 10–15 | 1:15 | double |
 | 6 | Overhead cable triceps extension | 2 × 10–15 | 1:15 | double |
-| 7 | Captain's-chair knee raise | 3 × 8–15 | 1:00 | double |
+| 7 | Captain's-chair knee raise | 2 × 8–15 | 1:00 | double |
+| 8 | Dead bug | 2 × 8–12 | 1:00 | double |
+| 9 | Side plank | 2 × 20–40 s each side | 1:00 | time |
 
-Weekly fractional sets ≈ chest 8–9, back 9, biceps ~7.5, triceps ~7.5, quads 6–9, abs 6–9.
+Weekly fractional sets ≈ chest 8–9, back 9, biceps ~7.5, triceps ~7.5, quads 6–9, abs 18 on the full-body days (v1.2.0: three ab exercises × 2 sets per session for variety; with the core and light days the full-body week stays at 24).
 Off days: 8k+ steps, 2 × LISS 30–45 min (incline walk / bike).
 
 ## Intermediate — Upper/Lower 4×/week (+ optional Arms & Abs day)
@@ -85,5 +89,5 @@ Vertical pull: lat pulldown → assisted pull-up → negatives → pull-up/chin-
 Row: seated cable → chest-supported → one-arm DB → BB row.
 Biceps: cable curl → DB curl → EZ/BB curl; long-length: incline DB, Bayesian cable.
 Triceps: pushdown → overhead extension → skull crusher → close-grip bench → weighted dip.
-Abs: dead bug → plank → side plank → long-lever plank; crunch → reverse crunch → cable crunch; knee raise → hanging knee raise → hanging leg raise → toes-to-bar; ab wheel (knees) → ab wheel (full).
+Abs: dead bug → plank → side plank → long-lever plank; crunch → reverse crunch → cable crunch; knee raise → hanging knee raise → hanging leg raise → toes-to-bar; ab wheel (knees) → ab wheel (full); Pallof press (anti-rotation, cable; without cables swap for dead bug or side plank).
 Legs: leg press / goblet squat → Smith squat → back squat → front squat; DB RDL → BB RDL → deadlift.

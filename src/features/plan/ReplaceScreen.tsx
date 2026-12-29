@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Info } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -6,7 +7,8 @@ import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
 import { alwaysUse } from '../../db/repos/plan';
 import type { Exercise } from '../../db/schema';
-import { equipmentLabel, muscleLabel } from './labels';
+import { ExercisePreviewSheet } from '../exercise/ExercisePreviewSheet';
+import { equipmentLabel } from './labels';
 import '../../components/screen.css';
 import '../workout/workout.css';
 
@@ -31,6 +33,7 @@ export function ReplaceScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Exercise | null>(null);
   const data = useLiveQuery(async () => {
     const current = id ? await db.exercise.get(id) : undefined;
     if (!current) return null;
@@ -107,27 +110,38 @@ export function ReplaceScreen() {
         {shown.map((e, i) => (
           <div key={e.id} style={{ display: 'contents' }}>
             {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
-            <button
-              type="button"
-              role="radio"
-              aria-checked={picked === e.id}
-              className={`list-row${picked === e.id ? ' tone-accent' : ''}`}
-              onClick={() => setPicked(e.id)}
-            >
-              <span className="list-row__main">
-                <span className="list-row__title">{e.name}</span>
-                <span className="list-row__sub">
-                  {muscleLabel(e.primary_muscle)} · {equipmentLabel(e.equipment)}
-                </span>
-              </span>
-              <span className="list-row__value tone-muted">{relation(current, e)}</span>
-              <span
-                className={`swap__radio${picked === e.id ? ' swap__radio--on' : ''}`}
-                aria-hidden="true"
+            <div className="pick-row">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={picked === e.id}
+                className={`list-row${picked === e.id ? ' tone-accent' : ''}`}
+                onClick={() => setPicked(e.id)}
               >
-                <span />
-              </span>
-            </button>
+                <span className="list-row__main">
+                  <span className="list-row__title">{e.name}</span>
+                  <span className="list-row__sub">
+                    {[equipmentLabel(e.equipment), relation(current, e)]
+                      .filter((x) => x !== 'Same muscle')
+                      .join(' · ')}
+                  </span>
+                </span>
+                <span
+                  className={`swap__radio${picked === e.id ? ' swap__radio--on' : ''}`}
+                  aria-hidden="true"
+                >
+                  <span />
+                </span>
+              </button>
+              <button
+                type="button"
+                className="pick-row__preview"
+                aria-label={`Preview ${e.name}`}
+                onClick={() => setPreview(e)}
+              >
+                <Info size={22} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -140,6 +154,17 @@ export function ReplaceScreen() {
         <p className="field__error" role="alert">
           {error}
         </p>
+      ) : null}
+      {preview ? (
+        <ExercisePreviewSheet
+          exercise={preview}
+          actionLabel={picked === preview.id ? 'Picked' : 'Pick this exercise'}
+          onAction={() => {
+            setPicked(preview.id);
+            setPreview(null);
+          }}
+          onClose={() => setPreview(null)}
+        />
       ) : null}
     </SubScreen>
   );

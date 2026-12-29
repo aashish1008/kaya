@@ -137,7 +137,7 @@ describe('Add food', () => {
     await u.click(await screen.findByRole('link', { name: 'Add food' }));
     expect(await screen.findByText('Adding to Dinner')).toBeInTheDocument();
     await u.type(screen.getByRole('searchbox', { name: 'Search foods' }), 'panner');
-    await u.click(await screen.findByRole('button', { name: /Paneer, full-fat/ }));
+    await u.click(await screen.findByRole('button', { name: /^Paneer, full-fat/ }));
 
     expect(await screen.findByRole('heading', { name: 'Paneer, full-fat' })).toBeInTheDocument();
     expect(screen.getByText(/value being checked/)).toBeInTheDocument(); // unverified source
@@ -170,7 +170,7 @@ describe('Add food', () => {
     await db.food.update(seedFoodId('Whey protein'), { is_favourite: 1 });
     const u = userEvent.setup();
     renderAt('/food/add?date=2026-12-21&meal=dinner');
-    expect(await screen.findByRole('button', { name: /Moong dal/ })).toHaveTextContent(
+    expect(await screen.findByRole('button', { name: /^Moong dal/ })).toHaveTextContent(
       /raw weight/,
     );
     await u.click(screen.getByRole('button', { name: 'Favourites' }));
@@ -178,7 +178,20 @@ describe('Add food', () => {
       'aria-pressed',
       'true',
     );
-    expect(await screen.findByRole('button', { name: /Whey protein/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Whey protein/ })).toBeInTheDocument();
+  });
+
+  it('search results say whether a food is raw or cooked', async () => {
+    const u = userEvent.setup();
+    renderAt('/food/add?date=2026-12-21&meal=lunch');
+    await u.type(await screen.findByRole('searchbox', { name: 'Search foods' }), 'carrot');
+    expect(await screen.findByRole('button', { name: /^Carrot, raw/ })).toHaveTextContent(
+      /raw weight/,
+    );
+    expect(screen.getByRole('button', { name: /^Carrot, cooked/ })).toHaveTextContent(/cooked/);
+    await u.clear(screen.getByRole('searchbox', { name: 'Search foods' }));
+    await u.type(screen.getByRole('searchbox', { name: 'Search foods' }), 'aloo gobi');
+    expect(await screen.findByRole('button', { name: /^Aloo gobi/ })).toHaveTextContent(/cooked/);
   });
 
   it('My meals: one tap adds every item', async () => {
@@ -215,13 +228,13 @@ describe('Review fixes', () => {
     const router = renderAt('/food');
     await u.click(await screen.findByRole('link', { name: 'Add food' }));
     await u.type(await screen.findByRole('searchbox', { name: 'Search foods' }), 'paneer');
-    await u.click(await screen.findByRole('button', { name: /Paneer, full-fat/ }));
+    await u.click(await screen.findByRole('button', { name: /^Paneer, full-fat/ }));
     await u.click(await screen.findByRole('button', { name: 'Back' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/food/add'));
     expect(router.state.historyAction).toBe('POP');
     await u.clear(await screen.findByRole('searchbox', { name: 'Search foods' }));
     await u.type(screen.getByRole('searchbox', { name: 'Search foods' }), 'roti');
-    await u.click(await screen.findByRole('button', { name: /Chapati/ }));
+    await u.click(await screen.findByRole('button', { name: /^Chapati/ }));
     await u.click(await screen.findByRole('button', { name: /^Add to Dinner/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/food'));
     expect((await foodLogFor(db, TODAY)).map((r) => r.name_snapshot)).toEqual(['Chapati / roti']);

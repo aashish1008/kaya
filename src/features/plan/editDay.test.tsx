@@ -128,14 +128,14 @@ describe('Edit day', () => {
 
   it('Cancel clears the ticks; every exercise ticked cannot be removed', async () => {
     const u = userEvent.setup();
-    renderAt('/plan/day/2026-12-15'); // Tue: Cardio + core (dead bug, side plank)
+    renderAt('/plan/day/2026-12-15'); // Tue: Cardio + core (crunch, side plank)
     await u.click(await screen.findByRole('button', { name: 'Edit day' }));
-    await u.click(screen.getByRole('checkbox', { name: 'Select Dead bug' }));
+    await u.click(screen.getByRole('checkbox', { name: 'Select Crunch' }));
     await u.click(screen.getByRole('checkbox', { name: 'Select Side plank' }));
     expect(screen.getByRole('button', { name: 'Remove 2' })).toBeDisabled();
     expect(screen.getByText('Keep at least one exercise.')).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('checkbox', { name: 'Select Dead bug' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Select Crunch' })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Add exercise' })).toBeInTheDocument();
   });
 

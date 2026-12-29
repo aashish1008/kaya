@@ -66,7 +66,21 @@ describe('Settings', () => {
   it('explains reminders are set in the Clock or Reminders app', async () => {
     renderSettings();
     expect(await screen.findByText(/Clock or Reminders app/)).toBeInTheDocument();
-    expect(screen.getByText('06:30 on training days')).toBeInTheDocument();
+    // Set up before v1.2.0: no training time yet.
+    expect(within(row('Workout')).getByText('Set your training time below')).toBeInTheDocument();
+  });
+
+  it('sets the training time, and the workout reminder follows it', async () => {
+    const u = userEvent.setup();
+    renderSettings();
+    const when = await screen.findByRole('radiogroup', { name: 'When do you usually train?' });
+    await u.click(within(when).getByRole('radio', { name: 'Evening' }));
+    // Saved first, then the screen updates from the database.
+    await vi.waitFor(() => expect(screen.getByLabelText('Usual start time')).toHaveValue('19:00'));
+    await u.clear(screen.getByLabelText('Usual start time'));
+    await u.type(screen.getByLabelText('Usual start time'), '18:30');
+    await vi.waitFor(async () => expect((await getProfile(db))?.training_time).toBe('18:30'));
+    expect(await within(row('Workout')).findByText('18:30 on training days')).toBeInTheDocument();
   });
 
   it('shows the last backup, amber after 8 days', async () => {

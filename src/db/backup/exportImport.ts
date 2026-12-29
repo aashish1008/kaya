@@ -1,5 +1,7 @@
 import { nowMs } from '../../lib/clock';
 import { SCHEMA_VERSION, type KayaDB } from '../db';
+import { logDiagnostic } from '../repos/meta';
+import { seedDatabase } from '../seed';
 import {
   NOT_EXPORTED,
   TABLES,
@@ -134,6 +136,20 @@ export async function importAll(db: KayaDB, parsed: ParsedImport): Promise<void>
       }
     },
   );
+}
+
+/**
+ * Restore a backup, then bring its seed data (exercises, programs, foods) up to this version
+ * at once, so an older backup never shows old food names until the next launch. A seed
+ * failure is logged, not thrown: the restore itself has already succeeded.
+ */
+export async function restoreBackup(db: KayaDB, parsed: ParsedImport): Promise<void> {
+  await importAll(db, parsed);
+  try {
+    await seedDatabase(db);
+  } catch (e) {
+    void logDiagnostic(db, e, { screen: 'import', step: 'seed' });
+  }
 }
 
 /** Bring rows from older backup versions up to the current schema before validation. */

@@ -92,12 +92,16 @@ export async function dueCheckinOn(db: KayaDB, today: LocalDate): Promise<LocalD
   ]);
   if (!profile || !first) return null;
   const last = history[0];
-  return dueCheckin(
-    first.start_date,
-    today,
-    profile.checkin_weekday,
-    last ? checkinDateOf(last.week_start) : null,
-  );
+  // Check-ins start once there are targets (the setup day): with a start date in the past, a
+  // check-in day before setup is not "missed" — there is nothing to check (v1.2.0).
+  const setupDay = (await db.targets.orderBy('effective_from').first())?.effective_from ?? null;
+  let done = last ? checkinDateOf(last.week_start) : null;
+  for (let i = 0; i < 60; i++) {
+    const due = dueCheckin(first.start_date, today, profile.checkin_weekday, done);
+    if (!due || !setupDay || due >= setupDay) return due;
+    done = due;
+  }
+  return null;
 }
 
 /** Everything a check-in on `checkinDate` needs, read from the logs, then built (§5–7). */

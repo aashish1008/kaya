@@ -11,6 +11,7 @@ import { formatShortDate } from '../../domain/localDate';
 import { weekRangeLabel, type DayStatus } from '../../lib/weekPlan';
 import { muscleLabel } from './labels';
 import { loadWeek, weekVolume } from './weekData';
+import { dayShort } from './labels';
 import '../../components/screen.css';
 import './plan.css';
 
@@ -92,13 +93,13 @@ export function PlanScreen() {
               ? `Moved to ${formatShortDate(d.movedTo).slice(0, 5)}`
               : d.movedFrom
                 ? 'Moved here'
-                : (TAG[d.status] ?? '');
+                : (TAG[d.status] ?? (d.swappedWith ? 'Swapped' : ''));
           return (
             <li key={d.date}>
               <Link
                 to={`/plan/day/${d.date}`}
                 className={`plan-day plan-day--${d.status}`}
-                aria-label={`${d.weekday} ${formatShortDate(d.date)}: ${isRest ? 'Rest' : (plan?.day.name ?? '')}${tag ? `, ${tag}` : ''}`}
+                aria-label={`${d.weekday} ${formatShortDate(d.date)}: ${isRest ? 'Rest' : (plan?.day.name ?? '')}${tag ? `, ${tag}` : ''}${d.swappedWith && tag !== 'Swapped' ? `, swapped with ${dayShort(d.swappedWith)}` : ''}`}
               >
                 <span className="plan-day__wd">{d.weekday.toUpperCase()}</span>
                 <span className="plan-day__main">

@@ -14,10 +14,10 @@ const per100 = (f: (typeof foods)[number]) => {
   };
 };
 
-describe('food data (foods.json v3)', () => {
-  it('has 213 foods with unique names', () => {
-    expect(foodsJson.version).toBe(3);
-    expect(new Set(foods.map((f) => f.name)).size).toBe(213);
+describe('food data (foods.json v4)', () => {
+  it('has 251 foods with unique names', () => {
+    expect(foodsJson.version).toBe(4);
+    expect(new Set(foods.map((f) => f.name)).size).toBe(251);
   });
 
   it('every unverified food except the originals says what to check', () => {
@@ -39,7 +39,10 @@ describe('food data (foods.json v3)', () => {
   });
 
   it('v3: what people search for finds the food (user test, 25/12/2026)', () => {
-    const idx = buildFoodIndex(foods);
+    // Same order as the app (allFoods sorts by name in IndexedDB, which is code-unit order).
+    const idx = buildFoodIndex(
+      [...foods].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
+    );
     const first = (q: string) => idx.search(q)[0]?.name;
     expect(first('red bean curry')).toBe('Rajma curry');
     expect(first('banana milkshake')).toBe('Banana milkshake');
@@ -47,7 +50,12 @@ describe('food data (foods.json v3)', () => {
     expect(first('white bean curry')).toBe('Lobia curry');
     expect(first('karamani curry')).toBe('Lobia curry');
     expect(idx.search('karamani').map((f) => f.name)).toEqual(
-      expect.arrayContaining(['Lobia', 'Lobia curry', 'Karamani sundal']),
+      expect.arrayContaining([
+        'Lobia',
+        'Lobia curry',
+        'Karamani sundal (white)',
+        'Karamani sundal (red)',
+      ]),
     );
     expect(first('aloo rajma')).toBe('Aloo rajma');
     expect(first('pattani')).toBe('Matar curry');
@@ -57,11 +65,34 @@ describe('food data (foods.json v3)', () => {
       expect.arrayContaining(['Chicken momo', 'Veg momo']),
     );
     expect(first('maggi')).toBe('Instant noodles');
+    // v4 (user test, 26/12/2026): vegetables, sides and mixed sabzis.
+    expect(first('okra fry')).toBe('Bhindi fry');
+    expect(first('okra curry')).toBe('Bhindi masala');
+    expect(first('aloo bhindi')).toBe('Aloo bhindi fry');
+    expect(first('cauliflower potato')).toBe('Aloo gobi');
+    expect(first('cucumber raita')).toBe('Cucumber raita');
+    expect(first('kachumber')).toBe('Kachumber salad');
+    for (const veg of ['carrot', 'potato', 'onion', 'tomato', 'cucumber', 'cabbage', 'cauliflower'])
+      expect(first(veg), veg).toMatch(/, (raw|cooked)$/);
+    expect(first('bhindi fry')).toBe('Bhindi fry');
+    expect(first('red karamani sundal')).toBe('Karamani sundal (red)');
+    expect(first('white karamani sundal')).toBe('Karamani sundal (white)');
+    expect(idx.search('carrot').map((f) => f.name)).toEqual(
+      expect.arrayContaining(['Carrot, raw', 'Carrot, cooked', 'Carrot raita']),
+    );
     // Review: common words must not land on the wrong food.
     expect(first('chips')).toBe('Potato chips (crisps)');
     expect(idx.search('egg roll').map((f) => f.name)).not.toContain('Spring roll');
     expect(idx.search('aloo tikki').map((f) => f.name)).not.toContain('Veg burger');
     expect(idx.search('dal bhat').map((f) => f.name)).not.toContain('Rice, cooked');
+  });
+
+  it('v4: every plain vegetable says raw or cooked in its name', () => {
+    const veg = foods.filter((f) => f.category === 'vegetable');
+    expect(veg.filter((f) => !/, (raw|cooked)$|\), raw$/.test(f.name)).map((f) => f.name)).toEqual(
+      [],
+    );
+    expect(veg.every((f) => f.name.endsWith(f.state === 'raw' ? 'raw' : 'cooked'))).toBe(true);
   });
 
   it('units are metric, named for people, and plausible', () => {

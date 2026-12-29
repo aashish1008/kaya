@@ -75,6 +75,17 @@ export type Motion3D = {
   hold?: boolean;
   /** Hands close around a bar or handle (default: closed unless the list is empty or a mat). */
   grip?: Grip;
+  /**
+   * How the hands travel between start and finish. Default: a straight line (presses, rows).
+   * 'shoulder': an arc around the shoulder, so the arm keeps its bend (flies, raises).
+   * 'elbow': an arc around a still elbow, one upper arm down the straighter arm (curls,
+   * pushdowns, skull crushers).
+   */
+  handArc?: 'shoulder' | 'elbow';
+  /** Feet swing in an arc around the hip joint (straight-leg raises). Default: straight line. */
+  footArc?: 'hip';
+  /** A position passed through on the way, at progress `t` (e.g. the lifted foot of a step). */
+  via?: { t: number; pose: Pose };
 };
 
 /** Where the body ended up this frame (equipment follows it): wrists, ankles, knees, shoulders, hips. */

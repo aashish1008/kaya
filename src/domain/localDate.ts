@@ -1,5 +1,6 @@
 import {
   addDays as dfAddDays,
+  addMonths as dfAddMonths,
   differenceInCalendarDays,
   differenceInYears,
   format,
@@ -58,6 +59,11 @@ function fromDate(d: Date): LocalDate {
 
 export function addDays(d: LocalDate, days: number): LocalDate {
   return fromDate(dfAddDays(toDate(d), days));
+}
+
+/** Calendar months later (negative: earlier); the day clamps to the month's length (31/03 − 1 → 28/02). */
+export function addMonths(d: LocalDate, months: number): LocalDate {
+  return fromDate(dfAddMonths(toDate(d), months));
 }
 
 /** Whole calendar days from `from` to `to` (negative if `to` is earlier). */

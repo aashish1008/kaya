@@ -29,6 +29,8 @@ export type PlanDay = {
   movedTo: LocalDate | null;
   /** Set when a session was moved onto this day. */
   movedFrom: LocalDate | null;
+  /** Set when this day's workout was swapped with another day of the week (v1.2.0). */
+  swappedWith: LocalDate | null;
 };
 
 export type PlanWeek = {
@@ -41,7 +43,8 @@ export type PlanWeek = {
 
 export type Override = {
   date: LocalDate;
-  kind: 'moved' | 'skipped';
+  kind: 'moved' | 'skipped' | 'swapped';
+  /** For 'swapped': the workout now on this date. */
   program_day_id: string;
   to_date: LocalDate | null;
 };
@@ -90,10 +93,19 @@ export function planWeek(input: {
         status: statusFor(date, today, done.has(`${date}|${incoming.program_day_id}`)),
         movedTo: null,
         movedFrom: incoming.date,
+        swappedWith: null,
       };
     }
     if (plannedId === REST) {
-      return { date, weekday, dayId: null, status: 'rest', movedTo: null, movedFrom: null };
+      return {
+        date,
+        weekday,
+        dayId: null,
+        status: 'rest',
+        movedTo: null,
+        movedFrom: null,
+        swappedWith: null,
+      };
     }
     if (own?.kind === 'moved') {
       return {
@@ -103,10 +115,30 @@ export function planWeek(input: {
         status: 'moved',
         movedTo: own.to_date,
         movedFrom: null,
+        swappedWith: null,
+      };
+    }
+    if (own?.kind === 'swapped') {
+      return {
+        date,
+        weekday,
+        dayId: own.program_day_id,
+        status: statusFor(date, today, done.has(`${date}|${own.program_day_id}`)),
+        movedTo: null,
+        movedFrom: null,
+        swappedWith: own.to_date,
       };
     }
     if (own?.kind === 'skipped') {
-      return { date, weekday, dayId: plannedId, status: 'skipped', movedTo: null, movedFrom: null };
+      return {
+        date,
+        weekday,
+        dayId: plannedId,
+        status: 'skipped',
+        movedTo: null,
+        movedFrom: null,
+        swappedWith: null,
+      };
     }
     return {
       date,
@@ -115,6 +147,7 @@ export function planWeek(input: {
       status: statusFor(date, today, done.has(`${date}|${plannedId}`)),
       movedTo: null,
       movedFrom: null,
+      swappedWith: null,
     };
   });
 
@@ -125,6 +158,34 @@ function statusFor(date: LocalDate, today: LocalDate, isDone: boolean): DayStatu
   if (isDone) return 'done';
   const c = compareLocalDate(date, today);
   return c === 0 ? 'today' : c < 0 ? 'missed' : 'upcoming';
+}
+
+const OPEN: readonly DayStatus[] = ['today', 'upcoming', 'missed'];
+/** Can take part in a swap: a planned workout, not done, skipped, moved or already swapped. */
+const swappable = (d: PlanDay) =>
+  d.dayId != null && OPEN.includes(d.status) && !d.swappedWith && !d.movedFrom && !d.movedTo;
+
+/**
+ * Days of the week this day's workout can swap with (v1.2.0): this week only, done never,
+ * missed yes, but two missed days don't swap with each other (nothing would change).
+ */
+export function swapOptions(week: PlanWeek, day: PlanDay, today: LocalDate): PlanDay[] {
+  if (compareLocalDate(today, week.from) < 0 || compareLocalDate(today, week.to) > 0) return [];
+  if (!swappable(day)) return [];
+  return week.days.filter(
+    (d) =>
+      d.date !== day.date &&
+      d.dayId !== day.dayId &&
+      swappable(d) &&
+      !(day.status === 'missed' && d.status === 'missed'),
+  );
+}
+
+/** A swap can be undone while neither of its two workouts is done. */
+export function canUndoSwap(week: PlanWeek, day: PlanDay): boolean {
+  if (!day.swappedWith || day.status === 'done') return false;
+  const partner = week.days.find((d) => d.date === day.swappedWith);
+  return partner?.status !== 'done';
 }
 
 /** Moves in the shape calendar.sessionForDate expects. */
@@ -140,6 +201,7 @@ export function toSessionMoves(overrides: readonly Override[]): SessionMove[] {
  */
 export function sundayFor(week: PlanWeek, day: PlanDay, today: LocalDate): LocalDate | null {
   const sunday = week.to;
+  if (day.swappedWith) return null; // undo the swap first
   if (day.dayId == null || day.date === sunday || isoWeekday(day.date) === 7) return null;
   if (!['today', 'upcoming', 'missed'].includes(day.status)) return null;
   if (compareLocalDate(today, sunday) > 0) return null;

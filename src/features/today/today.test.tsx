@@ -1,3 +1,4 @@
+import { updateProfile } from '../../db/repos/profile';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -127,5 +128,34 @@ describe('Today', () => {
     await screen.findByRole('heading', { level: 1, name: 'Today' });
     await screen.findByText('Weight · trend');
     expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull();
+  });
+});
+
+describe('Training time on Today (v1.2.0)', () => {
+  it('an evening session shows when it is planned and the caffeine tip', async () => {
+    await updateProfile(db, { training_time: '19:00' });
+    renderAt();
+    const card = await screen.findByRole('region', { name: "Today's workout" });
+    expect(within(card).getByText('Planned for 19:00')).toBeInTheDocument();
+    expect(
+      within(card).getByText(
+        'Late session: caffeine is best stopped 6–8 h before bed, so you may want to skip it before this one.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('a morning session shows the time but no caffeine tip', async () => {
+    await updateProfile(db, { training_time: '07:00' });
+    renderAt();
+    const card = await screen.findByRole('region', { name: "Today's workout" });
+    expect(within(card).getByText('Planned for 07:00')).toBeInTheDocument();
+    expect(within(card).queryByText(/Late session/)).toBeNull();
+  });
+
+  it('no training time set: neither shows', async () => {
+    renderAt();
+    const card = await screen.findByRole('region', { name: "Today's workout" });
+    expect(within(card).queryByText(/Planned for/)).toBeNull();
+    expect(within(card).queryByText(/Late session/)).toBeNull();
   });
 });

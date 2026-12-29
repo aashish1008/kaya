@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronRight, Plus, Search } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router';
+import { ConfirmSheet } from '../../components/ConfirmSheet';
 import { SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { allFoods, favouriteFoods, nutrientsFor, recentFoods } from '../../db/repos/food';
 import type { Food } from '../../db/schema';
 import { buildFoodIndex } from '../../domain/foodSearch';
+import { usePlateStore } from '../../stores/plateStore';
+import { itemsText, plateLine, plateUnit } from './plateLines';
 import { gText, kcalText, mealLabel, useFoodParams } from './foodNav';
 import { SavedMealList } from './SavedMealsScreen';
 import { sourceLabel } from './foodText';
@@ -14,6 +17,7 @@ import '../../components/screen.css';
 import './food.css';
 
 type Tab = 'recent' | 'favourites' | 'meals';
+const fmtCount = (n: number) => String(Math.round(n * 10) / 10);
 
 /** Add food (AddFood.dc.html): search, Recent / Favourites / My meals, create or quick add. */
 export function AddFoodScreen() {
@@ -22,6 +26,11 @@ export function AddFoodScreen() {
   const { date, meal, query } = useFoodParams();
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<Tab>('recent');
+  const plate = usePlateStore();
+  const startPlate = plate.start;
+  const [leaving, setLeaving] = useState<null | (() => void)>(null);
+  // The plate belongs to this day and meal; one left from another visit is dropped.
+  useEffect(() => startPlate(`${date}|${meal}`), [startPlate, date, meal]);
 
   const data = useLiveQuery(async () => {
     const [foods, recent, favourites] = await Promise.all([
@@ -32,7 +41,12 @@ export function AddFoodScreen() {
     return { foods, recent, favourites };
   }, [db]);
   const index = useMemo(() => (data ? buildFoodIndex(data.foods) : null), [data]);
+  const byId = useMemo(() => new Map((data?.foods ?? []).map((f) => [f.id, f])), [data]);
   if (!data || !index) return null;
+
+  const plateKcal = plate.items.reduce((s, i) => s + (plateLine(i, byId)?.n.kcal ?? 0), 0);
+  const plateApprox = plate.items.some((i) => byId.get(i.foodId)?.verified === 0);
+  const toPlate = (food: Food) => plate.add({ foodId: food.id, ...plateUnit(food) });
 
   const boost = new Set([
     ...data.recent.map((r) => r.food.id),
@@ -53,23 +67,43 @@ export function AddFoodScreen() {
         : gText(g);
     const meta = [
       qty,
-      food.state === 'raw' ? 'raw weight' : null,
+      food.state === 'raw' ? 'raw weight' : food.state === 'cooked' ? 'cooked' : null,
       sourceLabel(food),
       food.verified ? null : 'check value',
     ]
       .filter(Boolean)
       .join(' · ');
+    const onPlate = plate.count(food.id);
     return (
-      <button key={food.id} type="button" className="list-row" onClick={() => open(food, grams)}>
-        <span className="list-row__main">
-          <span className="list-row__title">{food.name}</span>
-          <span className="list-row__sub">{meta}</span>
-        </span>
-        <span className="food-row__vals">
-          <span className="food-row__kcal">{kcalText(n.kcal)} kcal</span>
-          <span className="food-row__p">{Math.round(n.protein_g)} g P</span>
-        </span>
-      </button>
+      <div key={food.id} className="food-pick">
+        <button type="button" className="list-row" onClick={() => open(food, grams)}>
+          <span className="list-row__main">
+            <span className="list-row__title">{food.name}</span>
+            <span className="list-row__sub">{meta}</span>
+          </span>
+          <span className="food-row__vals">
+            <span className="food-row__kcal">{kcalText(n.kcal)} kcal</span>
+            <span className="food-row__p">{Math.round(n.protein_g)} g P</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="food-pick__add"
+          aria-label={
+            onPlate
+              ? `Add another ${food.name} (${fmtCount(onPlate)} on plate)`
+              : `Add ${food.name} to plate`
+          }
+          data-on={onPlate > 0 || undefined}
+          onClick={() => toPlate(food)}
+        >
+          {onPlate ? (
+            <span className="food-pick__count">{fmtCount(onPlate)}</span>
+          ) : (
+            <Plus size={20} aria-hidden="true" />
+          )}
+        </button>
+      </div>
     );
   };
 
@@ -86,6 +120,25 @@ export function AddFoodScreen() {
       title="Add food"
       eyebrow={`Adding to ${mealLabel(meal)}`}
       backTo={`/food?date=${date}`}
+      onBack={(goBack) => (plate.items.length ? setLeaving(() => goBack) : goBack())}
+      actions={
+        plate.items.length ? (
+          <div className="plate-bar">
+            <span className="plate-bar__text" aria-live="polite">
+              {itemsText(plate.items.length)} · {plateApprox ? '≈ ' : ''}
+              {kcalText(plateKcal)} kcal
+            </span>
+            <button
+              type="button"
+              className="btn-lg btn-lg--primary"
+              aria-label="Review plate"
+              onClick={() => navigate(`/food/plate?${query}`)}
+            >
+              Review
+            </button>
+          </div>
+        ) : undefined
+      }
     >
       <label className="food-searchbox">
         <Search size={18} aria-hidden="true" />
@@ -114,6 +167,15 @@ export function AddFoodScreen() {
         </>
       ) : (
         <>
+          <Link className="cook-entry" to={`/food/cook?${query}`}>
+            <span className="list-row__main">
+              <span className="list-row__title">I cooked vegetables</span>
+              <span className="list-row__sub">
+                Raw, boiled, fry or curry: one or more vegetables
+              </span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
           <div className="chip-row" role="group" aria-label="Show">
             {(
               [
@@ -148,6 +210,22 @@ export function AddFoodScreen() {
           {tab === 'meals' ? <SavedMealList date={date} meal={meal} /> : null}
         </>
       )}
+
+      {leaving ? (
+        <ConfirmSheet
+          title="Discard plate?"
+          message={`${itemsText(plate.items.length)} on your plate will not be added.`}
+          confirmLabel="Discard"
+          destructive
+          onCancel={() => setLeaving(null)}
+          onConfirm={() => {
+            const go = leaving;
+            plate.clear();
+            setLeaving(null);
+            go();
+          }}
+        />
+      ) : null}
 
       <div className="food-links">
         <Link className="text-btn" to={`/food/custom?${query}`}>
