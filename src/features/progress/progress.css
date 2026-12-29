@@ -375,3 +375,32 @@
   width: 48px;
   height: 48px;
 }
+
+/* v1.2.0 progress periods: grouping, summary in words, readout. */
+.progress-group {
+  margin-top: calc(-1 * var(--gap-xs));
+}
+.progress-summary {
+  margin: 0 0 var(--gap-xs);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.progress-chart__caption {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.progress-readout {
+  margin: var(--gap-xs) 0 0;
+  min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+.progress-help {
+  justify-self: start;
+}
+.progress-custom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-sm);
+}

@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { routes } from '../../app/routes';
 import { DbProvider } from '../../db/DbContext';
 import { KayaDB } from '../../db/db';
-import { measurements, savePhoto, saveWeight, weights } from '../../db/repos/body';
+import { measurements, saveMeasurement, savePhoto, saveWeight, weights } from '../../db/repos/body';
 import { completeOnboarding } from '../../db/repos/onboarding';
 import { finishSession, saveSet, startSession } from '../../db/repos/training';
 import { seedDatabase } from '../../db/seed';
@@ -116,6 +116,91 @@ describe('Progress tab', () => {
     await u.click(await screen.findByRole('radio', { name: 'Strength' }));
     expect(await screen.findByRole('radio', { name: /Barbell bench press/i })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: /estimated 1-rep max/i })).toBeInTheDocument();
+  });
+});
+
+describe('Progress periods (v1.2.0)', () => {
+  /** The visible readout of the selected point (the hidden list repeats every point). */
+  const readout = () => document.querySelector('.progress-readout');
+  // Four weekly weigh-ins before the program plus the two in it: a clear downward trend.
+  const history = async () => {
+    for (const [date, kg] of [
+      ['2026-11-23', 82],
+      ['2026-11-30', 81.5],
+      ['2026-12-07', 81],
+      ['2026-12-21', 79],
+    ] as const)
+      await saveWeight(db, localDate(date), kg);
+  };
+
+  it('opens on 3 months by week with the change in words and a weekly rate', async () => {
+    await history();
+    renderAt('/progress');
+    expect(await screen.findByRole('radio', { name: '3M' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true');
+    expect(
+      screen.getByText(/^Down [\d.]+ kg in the last 3 months · about [\d.]+ kg a week$/),
+    ).toBeInTheDocument();
+    expect(readout()).toHaveTextContent(/^Week of 21\/12 · average 79\.0 kg · 1 weigh-in$/);
+  });
+
+  it('a shorter range shows days; arrow keys move between points', async () => {
+    const u = userEvent.setup();
+    await history();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: '1M' }));
+    expect(screen.getByRole('radio', { name: 'Day' })).toHaveAttribute('aria-checked', 'true');
+    expect(readout()).toHaveTextContent(/^21\/12 · weighed 79\.0 kg · trend [\d.]+ kg$/);
+    screen.getByRole('group', { name: /Weight trend/ }).focus();
+    await u.keyboard('{ArrowLeft}');
+    expect(readout()).toHaveTextContent(/^14\/12 · weighed 80\.0 kg · trend [\d.]+ kg$/);
+  });
+
+  it('Custom: pick dates, and the chip shows them', async () => {
+    const u = userEvent.setup();
+    await history();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: 'Custom' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Custom range' });
+    await u.clear(within(sheet).getByLabelText('From'));
+    await u.type(within(sheet).getByLabelText('From'), '2026-12-01');
+    await u.clear(within(sheet).getByLabelText('To'));
+    await u.type(within(sheet).getByLabelText('To'), '2026-12-21');
+    await u.click(within(sheet).getByRole('button', { name: 'Apply' }));
+    expect(screen.getByRole('radio', { name: '01/12–21/12' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(screen.getByText(/between 01\/12 and 21\/12/)).toBeInTheDocument();
+  });
+
+  it('How to read this explains the chart', async () => {
+    const u = userEvent.setup();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('button', { name: 'How to read this' }));
+    const sheet = await screen.findByRole('dialog', { name: 'How to read this' });
+    expect(sheet).toHaveTextContent(/trend/i);
+  });
+
+  it('body fat: the change in whole % and always an estimate', async () => {
+    const u = userEvent.setup();
+    await saveMeasurement(db, {
+      date: localDate('2026-12-21'),
+      waist_navel_cm: 88,
+      neck_cm: 38,
+      chest_cm: null,
+      arm_cm: null,
+      thigh_cm: null,
+      hips_cm: null,
+      notes: '',
+    });
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: 'Body fat' }));
+    await u.click(screen.getByRole('radio', { name: 'Day' }));
+    expect(screen.getByText(/^Down \d+ % in the last 3 months \(estimate\)$/)).toBeInTheDocument();
   });
 });
 
