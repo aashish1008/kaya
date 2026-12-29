@@ -45,6 +45,8 @@ export function TrainingTimeField({ value, onChange }: Props) {
             if (isTrainingTime(e.target.value)) onChange(e.target.value);
           }}
         />
+        {/* The picker follows the phone's 12/24-hour setting; Kaya always says it in 24-hour. */}
+        {isTrainingTime(text) ? <span className="field__hint">{text}, 24-hour</span> : null}
       </div>
     </>
   );
