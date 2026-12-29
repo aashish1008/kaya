@@ -1,0 +1,51 @@
+import { useId, useState } from 'react';
+import { SLOT_TIME, isTrainingTime, slotOf, type TrainingSlot } from '../domain/trainingTime';
+import { ChoiceChips } from './ChoiceChips';
+
+type Props = {
+  /** "HH:MM", or null when not set yet. */
+  value: string | null;
+  onChange: (time: string) => void;
+};
+
+/** "When do you usually train?": morning / afternoon / evening plus the exact start time. */
+export function TrainingTimeField({ value, onChange }: Props) {
+  const id = useId();
+  // What is typed, kept while half-typed; saved only once it is a whole HH:MM.
+  const [text, setText] = useState(value ?? '');
+  const [shown, setShown] = useState(value);
+  if (value !== shown) {
+    setShown(value);
+    setText(value ?? '');
+  }
+  return (
+    <>
+      <ChoiceChips<TrainingSlot>
+        label="When do you usually train?"
+        options={[
+          { value: 'morning', label: 'Morning' },
+          { value: 'afternoon', label: 'Afternoon' },
+          { value: 'evening', label: 'Evening' },
+        ]}
+        value={(value && isTrainingTime(value) ? slotOf(value) : null) as TrainingSlot}
+        onChange={(s) => onChange(SLOT_TIME[s])}
+      />
+      <div className="field">
+        <label className="field__label" htmlFor={id}>
+          Usual start time
+        </label>
+        <input
+          id={id}
+          className="text-field"
+          type="time"
+          step={300}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            if (isTrainingTime(e.target.value)) onChange(e.target.value);
+          }}
+        />
+      </div>
+    </>
+  );
+}

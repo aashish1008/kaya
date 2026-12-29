@@ -80,7 +80,15 @@ describe('onboarding', () => {
     expect(card).toHaveTextContent('1,970 kcal');
     await next(u);
 
-    // 4–6: keep the defaults, but train 75 min a workout.
+    // 4. Activity and diet: training time defaults to the evening, 19:00; pick 19:30.
+    expect(screen.getByRole('radio', { name: 'Evening' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByLabelText('Usual start time')).toHaveValue('19:00');
+    await u.click(screen.getByRole('radio', { name: 'Morning' }));
+    expect(screen.getByLabelText('Usual start time')).toHaveValue('07:00');
+    await u.click(screen.getByRole('radio', { name: 'Evening' }));
+    await u.clear(screen.getByLabelText('Usual start time'));
+    await u.type(screen.getByLabelText('Usual start time'), '19:30');
+    // 5–6: keep the defaults, but train 75 min a workout.
     await next(u);
     expect(screen.getByRole('radio', { name: '60 min' })).toHaveAttribute('aria-checked', 'true');
     await u.click(screen.getByRole('radio', { name: '75 min' }));
@@ -96,7 +104,11 @@ describe('onboarding', () => {
 
     await screen.findByRole('heading', { name: 'Today' });
     expect(router.state.location.pathname).toBe('/');
-    expect(await getProfile(db)).toMatchObject({ name: 'Me', level_started_on: '2026-12-14' });
+    expect(await getProfile(db)).toMatchObject({
+      name: 'Me',
+      level_started_on: '2026-12-14',
+      training_time: '19:30',
+    });
     expect((await targetsOn(db, localDate('2026-12-21')))?.kcal).toBe(1970);
     expect(await getSessionMinutes(db)).toBe(75);
   });

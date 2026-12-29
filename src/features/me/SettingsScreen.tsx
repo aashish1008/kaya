@@ -1,3 +1,4 @@
+import { TrainingTimeField } from '../../components/TrainingTimeField';
 import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -193,10 +194,26 @@ export function SettingsScreen() {
           A home-screen web app can&apos;t send notifications, so set these as alarms or reminders
           in the iPhone Clock or Reminders app:
         </p>
-        <ListRow title="Workout" value="06:30 on training days" />
+        <ListRow
+          title="Workout"
+          value={
+            profile?.training_time
+              ? `${profile.training_time} on training days`
+              : 'Set your training time below'
+          }
+        />
         <ListRow title="Morning weigh-in" value="07:00" />
         <ListRow title="Log meals" value="21:00 · log any missing meals" />
       </section>
+
+      {profile ? (
+        <section className="me-section" aria-label="Training time">
+          <TrainingTimeField
+            value={profile.training_time ?? null}
+            onChange={(time) => void update({ training_time: time })}
+          />
+        </section>
+      ) : null}
 
       {profile ? (
         <section className="me-section" aria-label="Diet and units">

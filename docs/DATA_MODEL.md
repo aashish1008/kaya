@@ -86,6 +86,7 @@ The PWA implements every table above in `src/db/` with the same names and fields
 
 **Added fields**
 - `profile.equipment` (json list of `machines`, `dumbbells`, `barbell`, `cables`, `pullup_bar`): the gym equipment chosen in onboarding (PRD screen 0); used to pick exercise variants. Added in Phase 3; not indexed, so no schema version bump.
+- `profile.training_time` ("HH:MM" local, nullable, v1.2.0): when the user usually trains, asked in onboarding and editable in Settings; shown on Today and in the Settings reminders. Not indexed, so no schema version bump; profiles and backups without it read as not set.
 - `program.week_pattern` (json, null): copied from `programs.json` so onboarding can create the `schedule` row (which needs the start date).
 - `program_day.cardio` (json, null): e.g. `{kind: 'liss', minutes: [30, 40], modes: [...]}` for "Cardio + core" days.
 - `program_exercise.is_time_based` is copied from the exercise (`exercise.is_time_based` in `exercises.json`). Ids: `program_exercise.id = <program_day_id>:<order_idx>`.
