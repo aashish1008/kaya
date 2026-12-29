@@ -23,7 +23,7 @@ import {
   type Period,
 } from '../../domain/progressSeries';
 import { NAVY_ERROR_LABEL } from '../../domain/constants';
-import { formatShortDate, isLocalDate, type LocalDate } from '../../domain/localDate';
+import { addDays, formatShortDate, isLocalDate, type LocalDate } from '../../domain/localDate';
 import { trendSeries } from '../../domain/trend';
 import { WeighInSheet } from './WeighInSheet';
 import { dateOnly, HOW_TO_READ, isGoodChange, periodWords, SITES } from './progressText';
@@ -184,7 +184,11 @@ export function ProgressScreen() {
         })
       : readings,
   );
-  const words = periodWords(period, from, to);
+  // A range that starts well before the first reading would overstate the period.
+  const words =
+    summary && (!from || summary.first > addDays(from, 7))
+      ? `since ${ddmm(summary.first)}`
+      : periodWords(period, from, to);
   const summaryText = (() => {
     if (!summary) return 'Not enough readings in this range yet.';
     const c = summary.change;

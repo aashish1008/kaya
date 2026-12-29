@@ -163,7 +163,9 @@ Reasons: default oil 2½ tsp per katori, from the median fat of the 14 vegetable
 // Summary (independent of grouping): change = value on the last reading day in range − value on
 //   the first (weight: the EWMA trend on those days); per week = change ÷ (days apart ÷ 7) when
 //   ≥ 14 days apart, weight only. Body fat: whole %, "estimate"; strength: best estimated 1RM.
-//   Weight goal: the §9 ETA as a range of weeks from today's trend.
+//   Weight goal: the §9 ETA as a range of weeks from today's trend. Words: "in the last 3 months"
+//   etc., but "since <first reading>" when the range starts > 7 days before the first reading
+//   (or for All), so the period is never overstated.
 // Strength: best Epley e1RM per day (§10, reps ≤ 12); lifts offered = the 4 compound,
 //   externally loaded lifts with the most logged sessions (ties: the lift logged first).
 // Charts: raw points dotted, EWMA trend line (§4), goal line; at most 365 points (downsample).

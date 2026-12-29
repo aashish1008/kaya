@@ -142,7 +142,7 @@ describe('Progress periods (v1.2.0)', () => {
     );
     expect(screen.getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true');
     expect(
-      screen.getByText(/^Down [\d.]+ kg in the last 3 months · about [\d.]+ kg a week$/),
+      screen.getByText(/^Down [\d.]+ kg since 23\/11 · about [\d.]+ kg a week$/),
     ).toBeInTheDocument();
     expect(readout()).toHaveTextContent(/^Week of 21\/12 · average 79\.0 kg · 1 weigh.in$/);
   });
@@ -177,6 +177,16 @@ describe('Progress periods (v1.2.0)', () => {
     expect(screen.getByText(/between 01\/12 and 21\/12/)).toBeInTheDocument();
   });
 
+  it('a range longer than the data says since the first reading', async () => {
+    const u = userEvent.setup();
+    await history();
+    renderAt('/progress');
+    await u.click(await screen.findByRole('radio', { name: '1Y' }));
+    expect(
+      screen.getByText(/^Down [\d.]+ kg since 23\/11 · about [\d.]+ kg a week$/),
+    ).toBeInTheDocument();
+  });
+
   it('How to read this explains the chart', async () => {
     const u = userEvent.setup();
     renderAt('/progress');
@@ -200,7 +210,7 @@ describe('Progress periods (v1.2.0)', () => {
     renderAt('/progress');
     await u.click(await screen.findByRole('radio', { name: 'Body fat' }));
     await u.click(screen.getByRole('radio', { name: 'Day' }));
-    expect(screen.getByText(/^Down \d+ % in the last 3 months \(estimate\)$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Down \d+ % since 14\/12 \(estimate\)$/)).toBeInTheDocument();
   });
 });
 
