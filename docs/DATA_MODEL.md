@@ -103,8 +103,10 @@ The PWA implements every table above in `src/db/` with the same names and fields
 - `exercise.load` ('external'|'bodyweight'|'added'|'assisted'|'time'): how the exercise is loaded, explicit in `exercises.json` rather than guessed from `equipment`. `external` = a weight you choose (starting-weight flow); `bodyweight` = reps only (captain's chair and ab wheel included); `added` = weight added to bodyweight, starting at 0 kg (weighted dip and pull-up); `assisted` = machine help, where progress means less help and the starting flow begins at the most help; `time` = holds in seconds.
 - `exercise_setting.lightest_kg` is the starting setting: the lightest weight for `external` exercises, the **most help** for `assisted` ones.
 ```
-schedule_override(id PK, date date, kind 'moved'|'skipped', program_day_id FK, to_date date null, created_at)
+schedule_override(id PK, date date, kind 'moved'|'skipped'|'swapped', program_day_id FK, to_date date null, created_at)
     -- a session moved to Sunday of the same week (to_date) or skipped; one row per original date
+    -- 'swapped' (v1.2.0): two days of one week swap workouts; one row per date, program_day_id =
+    --   the workout now on that date, to_date = the other date; written and removed in pairs
 program_exercise_override(program_exercise_id PK, exercise_id FK, created_at)
     -- "Always use this in the plan" swaps; the plan shows exercise_id instead of the original
 exercise_setting(exercise_id PK, lightest_kg real, updated_at)

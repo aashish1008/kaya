@@ -1,5 +1,11 @@
 import { nowMs } from '../../lib/clock';
-import { daysBetween, isoWeekday, startOfWeekMonday, type LocalDate } from '../../domain/localDate';
+import {
+  addDays,
+  daysBetween,
+  isoWeekday,
+  startOfWeekMonday,
+  type LocalDate,
+} from '../../domain/localDate';
 import { METRIC, type UnitPrefs } from '../../domain/units';
 import type { RestTimer } from '../../lib/restTimer';
 import { newId, type KayaDB } from '../db';
@@ -13,10 +19,14 @@ import type {
   ScheduleOverride,
   SetLog,
 } from '../schema';
+import { validate } from '../schema';
 import { defaultPrescription } from '../../domain/prescription';
 import type { Level } from '../../domain/progression';
 import { alive, putRow } from './base';
 import { getMeta, setMeta } from './meta';
+import { currentSchedule } from './profile';
+import { currentWeekIndex, planWeek, swapOptions } from '../../lib/weekPlan';
+import type { WeekPattern } from '../../lib/calendar';
 
 // ---- Moved and skipped sessions ------------------------------------------------------
 
@@ -80,7 +90,67 @@ export async function skipSession(
 
 /** Undo a move or skip: the session goes back to its planned day. */
 export async function clearOverride(db: KayaDB, date: LocalDate): Promise<void> {
-  await db.schedule_override.where('date').equals(date).delete();
+  await db.transaction('rw', db.schedule_override, async () => {
+    const row = await db.schedule_override.where('date').equals(date).first();
+    // A swap is two rows: undoing either day puts both back.
+    if (row?.kind === 'swapped' && row.to_date) {
+      await db.schedule_override.where('date').equals(row.to_date).delete();
+    }
+    await db.schedule_override.where('date').equals(date).delete();
+  });
+}
+
+/**
+ * Swap the workouts of two days in the same program week (v1.2.0). Done workouts never swap;
+ * missed ones may. Both rows are written in one transaction, or neither.
+ */
+export async function swapSessions(
+  db: KayaDB,
+  a: LocalDate,
+  b: LocalDate,
+  today: LocalDate,
+): Promise<void> {
+  await db.transaction('rw', [db.schedule, db.schedule_override, db.workout_session], async () => {
+    const schedule = await currentSchedule(db);
+    if (!schedule) throw new Error("These workouts can't be swapped");
+    const index = currentWeekIndex(schedule.start_date, a);
+    const from = addDays(schedule.start_date, (index - 1) * 7);
+    const to = addDays(from, 6);
+    const [sessions, overrides] = await Promise.all([
+      db.workout_session.where('date').between(from, to, true, true).toArray(),
+      overridesBetween(db, from, to),
+    ]);
+    const week = planWeek({
+      pattern: schedule.week_pattern as WeekPattern,
+      programStart: schedule.start_date,
+      index,
+      today,
+      sessions,
+      overrides,
+    });
+    const dayA = week.days.find((x) => x.date === a);
+    const dayB = dayA && swapOptions(week, dayA).find((x) => x.date === b);
+    if (!dayA?.dayId || !dayB?.dayId) throw new Error("These workouts can't be swapped");
+    const at = nowMs();
+    await db.schedule_override.bulkPut([
+      validate('schedule_override', {
+        id: newId(),
+        date: a,
+        kind: 'swapped',
+        program_day_id: dayB.dayId,
+        to_date: b,
+        created_at: at,
+      }),
+      validate('schedule_override', {
+        id: newId(),
+        date: b,
+        kind: 'swapped',
+        program_day_id: dayA.dayId,
+        to_date: a,
+        created_at: at,
+      }),
+    ]);
+  });
 }
 
 // ---- Program days with "always use this" swaps applied --------------------------------

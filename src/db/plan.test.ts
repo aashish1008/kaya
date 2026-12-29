@@ -13,7 +13,10 @@ import {
   setRestTimer,
   setUnits,
   skipSession,
+  swapSessions,
 } from './repos/plan';
+import { exportAll, exportToJson, importAll, parseImport } from './backup/exportImport';
+import { onboardTestUser } from './testing';
 import { finishSession, saveSet, startSession } from './repos/training';
 import { RESET_CONFIRM_WORD, resetApp } from './reset';
 import { seedDatabase } from './seed';
@@ -37,6 +40,43 @@ describe('moves and skips', () => {
     );
     await clearOverride(db, d('2026-12-25'));
     expect(await overridesBetween(db, d('2026-12-21'), d('2026-12-27'))).toEqual([]);
+  });
+});
+
+describe('swapping two workouts in a week', () => {
+  const MON = d('2026-12-21');
+  const TUE = d('2026-12-22');
+
+  it('writes both days, and Undo on either day puts both back', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    await swapSessions(db, MON, TUE, MON);
+    const rows = await overridesBetween(db, MON, d('2026-12-27'));
+    expect(rows.map((r) => [r.date, r.kind, r.program_day_id, r.to_date]).sort()).toEqual([
+      ['2026-12-21', 'swapped', 'split_back_bi', '2026-12-22'],
+      ['2026-12-22', 'swapped', 'split_chest_tri', '2026-12-21'],
+    ]);
+    await clearOverride(db, TUE);
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toEqual([]);
+  });
+
+  it('refuses a done workout and writes nothing', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    const s = await startSession(db, { name: 'Back + Biceps', programDayId: 'split_back_bi' });
+    await db.workout_session.update(s.id, { date: TUE, ended_at: 1 });
+    await expect(swapSessions(db, MON, TUE, d('2026-12-23'))).rejects.toThrow("can't be swapped");
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toEqual([]);
+  });
+
+  it('a backup keeps the swap', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    await swapSessions(db, MON, TUE, MON);
+    const parsed = parseImport(exportToJson(await exportAll(db)));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    await importAll(db, parsed.value);
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toHaveLength(2);
   });
 });
 

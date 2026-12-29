@@ -342,14 +342,14 @@ export const scheduleOverrideSchema = z
   .object({
     id,
     date,
-    kind: z.enum(['moved', 'skipped']),
+    kind: z.enum(['moved', 'skipped', 'swapped']),
     program_day_id: id,
     to_date: date.nullable(),
     created_at: epoch,
   })
   .refine(
-    (r) => (r.kind === 'moved') === (r.to_date != null),
-    'moved needs to_date; skipped has none',
+    (r) => (r.kind !== 'skipped') === (r.to_date != null),
+    'moved and swapped need to_date; skipped has none',
   );
 
 export const programExerciseOverrideSchema = z.object({
