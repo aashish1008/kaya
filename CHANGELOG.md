@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Onboarding asks when you usually train (morning, afternoon or evening, with the exact time; default evening 19:00); change it in Settings. Today shows "Planned for 19:00" and, for evening sessions, a note about caffeine and sleep
+- More ab variety on full-body days: Full Body A has plank, reverse crunch and Pallof press; Full Body B has captain's chair knee raise, dead bug and side plank (2 sets each). Cardio + core and the light Saturday are trimmed so the week's ab work stays the same
 - Exercise animations checked one by one: flies, pec deck and lateral raises now sweep in an arc instead of folding the elbows mid-rep; incline, Bayesian curls, pushdowns and skull crushers turn around a still elbow; the hanging leg raise keeps the legs straight; the front squat holds the bar on the shoulders; the walking lunge takes a real step; the cable crunch curls all the way down
 - Every plain vegetable now says raw or cooked in its name (Carrot, raw / Carrot, cooked), and search results say "cooked" on cooked foods; favourites, logs and saved meals follow the renamed foods
 - Boiled versions of 14 vegetables (potato, carrot, cauliflower, cabbage, broccoli, peas, okra, spinach, beetroot, beans and more), plus raw green beans and radish (mooli)

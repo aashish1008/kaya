@@ -12,14 +12,14 @@ Open app → see today's workout and calories left → train (log sets) → log 
 ## Screens (see the design canvas, `docs/DESIGN.md`)
 
 ### 0. Onboarding (first launch only)
-- Inputs: program start date (a Monday; default the coming Monday), name, date of birth, height (cm), current weight (kg), waist at navel (cm), neck (cm), activity level (5 options), diet type (veg / egg / non-veg), training days per week (3 default), gym equipment (machines, dumbbells, barbell, cables, pull-up bar — multi-select), workout length (45 / 60 / 75 / 90 min, default 60, includes warm-up and rests), dumbbell jump (default 2.5 kg).
+- Inputs: program start date (a Monday; default the coming Monday), name, date of birth, height (cm), current weight (kg), waist at navel (cm), neck (cm), activity level (5 options), diet type (veg / egg / non-veg), training days per week (3 default), when you usually train (morning / afternoon / evening → 07:00 / 13:00 / 19:00, adjustable; default evening 19:00, v1.2.0), gym equipment (machines, dumbbells, barbell, cables, pull-up bar — multi-select), workout length (45 / 60 / 75 / 90 min, default 60, includes warm-up and rests), dumbbell jump (default 2.5 kg).
 - Output: calculated BMR, TDEE, calorie target, macro targets, starting level = Beginner, program = Full Body A/B. Show the numbers with "starting estimate" label; allow edit.
 - Goals step: target weight, target waist, optional strength goal (exercise + kg × reps). App shows ETA from ALGORITHMS.md.
 - Disclaimer screen: not medical advice; consult a doctor if you have a condition.
 
 ### 1. Today (tab)
 - Header: day, week number, level, streak (weekly streak, lenient).
-- Today's workout card (name, exercise list, est. minutes, Start). Rest day → shows steps/cardio target instead.
+- Today's workout card (name, exercise list, est. minutes, Start). Rest day → shows steps/cardio target instead. With a training time set (v1.2.0): "Planned for 19:00", and for sessions from 15:00 a note to keep caffeine 6–8 h before bed (RESEARCH, Guest 2021). No meal-timing advice: timing barely matters (Helms 2014).
 - Calorie ring (kcal left) + protein/carbs/fat bars.
 - Trend weight (7-day) with weekly change; steps today (manual entry v1; HealthKit in phase 8).
 - Quick actions: Log food, Weigh in.
@@ -68,7 +68,7 @@ Open app → see today's workout and calories left → train (log sets) → log 
 - Goals with progress bars and ETA; edit goals.
 - Level and level-up checklist (weeks trained, attendance %, stalls, form self-check).
 - Weekly check-in history (weight change, avg kcal, adherence, estimated TDEE, adjustment made).
-- Settings: units fixed metric, check-in day, reminders (workout, weigh-in, log meals), equipment & increments, workout length, diet type, export data (JSON + CSV), import, reset.
+- Settings: units fixed metric, check-in day, training time (v1.2.0; the workout reminder shows it), reminders (workout, weigh-in, log meals), equipment & increments, workout length, diet type, export data (JSON + CSV), import, reset.
 
 ## Weekly check-in (every 7 days)
 Computes from ALGORITHMS.md: trend change %/week, avg logged kcal, logging adherence, back-calculated TDEE, recommendation (keep / −150 kcal / +150 kcal / "recomposition, no change" / "log more first"). User accepts or skips; snapshot saved.
