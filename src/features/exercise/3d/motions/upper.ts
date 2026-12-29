@@ -453,7 +453,12 @@ export const UPPER: Record<string, Motion3D> = {
       CAM.side,
       {
         ...p,
-        hands: { l: add(sh('l'), [0.04, -0.5, 0.06]), r: add(sh('r'), [-0.04, -0.5, 0.06]) },
+        // Arms fully straight at the bottom (0.528 m), so the elbow the arc turns around is the
+        // elbow the solver finds (accuracy review, 29/12/2026).
+        hands: {
+          l: add(sh('l'), [0.0418, -0.5228, 0.0627]),
+          r: add(sh('r'), [-0.0418, -0.5228, 0.0627]),
+        },
         palms: PALMS_FWD,
         elbows: [0, 0, -1],
       },
@@ -476,7 +481,7 @@ export const UPPER: Record<string, Motion3D> = {
       {
         ...p,
         hands: {
-          l: add(sh, [0.04, -0.38, -0.34]),
+          l: add(sh, [0.0413, -0.3926, -0.3513]), // fully straight, back and down
           r: hands(p.hip, p.spine, p.facing, [0.04, -0.5, 0.06]).r,
         },
         palms: PALMS_FWD,
@@ -501,7 +506,7 @@ export const UPPER: Record<string, Motion3D> = {
       // Elbows pinned at the sides, forearms just above level: the hands one forearm in front
       // of a still elbow (accuracy review, 29/12/2026).
       withPose(armsAt(p, [0.288, -0.169, -0.06]), { palms: PALMS_IN, elbows: ELBOWS_BACK }),
-      withPose(armsAt(p, [0.1, -0.5, 0.06]), { palms: PALMS_IN, elbows: ELBOWS_BACK }),
+      withPose(armsAt(p, [0.1029, -0.5146, 0.0618]), { palms: PALMS_IN, elbows: ELBOWS_BACK }), // locked out
     );
   })(),
   overhead_cable_ext: (() => {
@@ -522,7 +527,10 @@ export const UPPER: Record<string, Motion3D> = {
       { kind: 'barbell', ez: true },
     ],
     benchCam,
-    withPose(armsAt(supineBench, [0.5, 0.08, 0.02]), { palms: PALMS_FWD, elbows: [0, 1, -0.2] }),
+    withPose(armsAt(supineBench, [0.5207, 0.0833, 0.0208]), {
+      palms: PALMS_FWD,
+      elbows: [0, 1, -0.2],
+    }), // locked out
     // Bar lowered to just behind the forehead, upper arms still: one forearm from the elbow.
     withPose(armsAt(supineBench, [0.178, 0.297, 0.02]), { palms: PALMS_FWD, elbows: [0, 1, -0.2] }),
   ),

@@ -89,6 +89,42 @@ describe('3D motions', () => {
     expect(bent).toEqual([]);
   });
 
+  it('curls and extensions: the solved elbow stays within 3 cm through the rep', () => {
+    const drift: string[] = [];
+    for (const id of ['incline_db_curl', 'bayesian_cable_curl', 'rope_pushdown', 'skull_crusher']) {
+      const m = MOTIONS3D[id]!;
+      const side = 'l' as const;
+      const elbows = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const p = motionPose(m, t);
+        return solveTwoBone(
+          new THREE.Vector3(...sh(p, side)),
+          BODY.upperArm,
+          BODY.arm - BODY.upperArm,
+          new THREE.Vector3(...p.hands[side]),
+          new THREE.Vector3(...(p.elbows ?? [0.6, -0.3, -0.7])),
+        );
+      });
+      const worst = Math.max(...elbows.map((e) => e.distanceTo(elbows[0]!)));
+      // A 99.6 %-straight arm still sits its elbow ~2 cm off the line; was 7–12 cm before.
+      if (worst > 0.03) drift.push(`${id} ${(worst * 100).toFixed(1)} cm`);
+    }
+    expect(drift).toEqual([]);
+  });
+
+  it('no foot goes below the floor at any point of any rep', () => {
+    const low: string[] = [];
+    for (const [id, m] of Object.entries(MOTIONS3D)) {
+      for (let k = 0; k <= 20; k++) {
+        const p = motionPose(m, k / 20);
+        for (const side of ['l', 'r'] as const)
+          // An ankle joint is never under 4 cm, even lying on its side.
+          if (p.feet[side][1] < 0.04) low.push(`${id} t=${k / 20} ${side}`);
+      }
+      if (m.via) expect(m.via.t > 0 && m.via.t < 1, id).toBe(true);
+    }
+    expect(low).toEqual([]);
+  });
+
   it('curls and extensions turn around a still elbow', () => {
     const moved: string[] = [];
     for (const id of ['incline_db_curl', 'bayesian_cable_curl', 'rope_pushdown', 'skull_crusher']) {

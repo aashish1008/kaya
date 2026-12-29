@@ -274,6 +274,7 @@ function blendStep(m: Motion3D, a: Pose, b: Pose, t: number): Pose {
   if (!m.handArc && !m.footArc) return out;
   const hands = { ...out.hands };
   const feetOut = { ...out.feet };
+  let elbows = out.elbows;
   for (const side of ['l', 'r'] as Side[]) {
     if (m.handArc) {
       const sa = shoulderOf(a, side);
@@ -288,6 +289,9 @@ function blendStep(m: Motion3D, a: Pose, b: Pose, t: number): Pose {
         const fa = sub3(a.hands[side], add3(sa, e));
         const fb = sub3(b.hands[side], add3(sb, e));
         hands[side] = add3(add3(s, e), arcOffset(fa, fb, t));
+        // Bend toward that elbow, so the solver keeps it where the arc turns (left side; the
+        // right one mirrors x in applyPose).
+        if (side === 'l') elbows = e;
       }
     }
     if (m.footArc === 'hip') {
@@ -299,7 +303,7 @@ function blendStep(m: Motion3D, a: Pose, b: Pose, t: number): Pose {
       );
     }
   }
-  return { ...out, hands, feet: feetOut };
+  return elbows ? { ...out, hands, feet: feetOut, elbows } : { ...out, hands, feet: feetOut };
 }
 
 /** Pose for a motion at progress t (0 start → 1 finish; holds stay at the finish). */
