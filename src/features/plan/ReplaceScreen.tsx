@@ -121,10 +121,10 @@ export function ReplaceScreen() {
                 <span className="list-row__main">
                   <span className="list-row__title">{e.name}</span>
                   <span className="list-row__sub">
-                    {muscleLabel(e.primary_muscle)} · {equipmentLabel(e.equipment)}
+                    {muscleLabel(e.primary_muscle)} · {equipmentLabel(e.equipment)} ·{' '}
+                    {relation(current, e)}
                   </span>
                 </span>
-                <span className="list-row__value tone-muted">{relation(current, e)}</span>
                 <span
                   className={`swap__radio${picked === e.id ? ' swap__radio--on' : ''}`}
                   aria-hidden="true"
