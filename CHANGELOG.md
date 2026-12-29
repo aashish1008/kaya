@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Exercise animations checked one by one: flies, pec deck and lateral raises now sweep in an arc instead of folding the elbows mid-rep; incline, Bayesian curls, pushdowns and skull crushers turn around a still elbow; the hanging leg raise keeps the legs straight; the front squat holds the bar on the shoulders; the walking lunge takes a real step; the cable crunch curls all the way down
 - Every plain vegetable now says raw or cooked in its name (Carrot, raw / Carrot, cooked), and search results say "cooked" on cooked foods; favourites, logs and saved meals follow the renamed foods
 - Boiled versions of 14 vegetables (potato, carrot, cauliflower, cabbage, broccoli, peas, okra, spinach, beetroot, beans and more), plus raw green beans and radish (mooli)
 - Side dishes: kachumber and carrot-cucumber salad, green salad, sprouts salad, and cucumber, carrot, onion, tomato-onion, mint and potato raita
