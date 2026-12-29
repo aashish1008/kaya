@@ -51,7 +51,9 @@ export function SwapDayScreen() {
     setBusy(true);
     try {
       await swapSessions(db, day.date, other, t);
-      show(`Swapped with ${dayShort(other)}`, () => clearOverride(db, day.date));
+      show(`Swapped with ${dayShort(other)}`, () =>
+        clearOverride(db, day.date).catch(() => show('Already done, so the swap stays.')),
+      );
       navigate(`/plan/day/${day.date}`, { replace: true });
     } catch (e) {
       void logDiagnostic(db, e, { screen: 'swap_day' });

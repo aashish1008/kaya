@@ -92,10 +92,25 @@ export async function skipSession(
 
 /** Undo a move or skip: the session goes back to its planned day. */
 export async function clearOverride(db: KayaDB, date: LocalDate): Promise<void> {
-  await db.transaction('rw', db.schedule_override, async () => {
+  await db.transaction('rw', [db.schedule_override, db.workout_session], async () => {
     const row = await db.schedule_override.where('date').equals(date).first();
     // A swap is two rows: undoing either day puts both back (only its own partner row).
     if (row?.kind === 'swapped' && row.to_date) {
+      const partner = await db.schedule_override
+        .where('date')
+        .equals(row.to_date)
+        .filter((o) => o.kind === 'swapped' && o.to_date === date)
+        .first();
+      const pairs = [[date, row.program_day_id] as const];
+      if (partner) pairs.push([partner.date, partner.program_day_id] as const);
+      for (const [d, dayId] of pairs) {
+        const done = await db.workout_session
+          .where('date')
+          .equals(d)
+          .filter((x) => x.ended_at != null && x.program_day_id === dayId)
+          .count();
+        if (done) throw new Error('This swap is already done, so it stays');
+      }
       await db.schedule_override
         .where('date')
         .equals(row.to_date)

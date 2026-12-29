@@ -94,6 +94,18 @@ describe('swapping two workouts in a week', () => {
     await expect(swapSessions(db, MON, TUE, MON)).rejects.toThrow('workout in progress');
   });
 
+  it('a swap whose workout is already done cannot be undone', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    // Back + Biceps trained on Monday, then swapped onto Monday: Monday is now done.
+    const s = await startSession(db, { name: 'Back + Biceps', programDayId: 'split_back_bi' });
+    await db.workout_session.update(s.id, { date: MON, ended_at: 1 });
+    await swapSessions(db, MON, TUE, MON);
+    await expect(clearOverride(db, MON)).rejects.toThrow('already done');
+    await expect(clearOverride(db, TUE)).rejects.toThrow('already done');
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toHaveLength(2);
+  });
+
   it('a backup keeps the swap', async () => {
     const db = getDb();
     await onboardTestUser(db);
