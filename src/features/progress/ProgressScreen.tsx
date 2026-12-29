@@ -216,7 +216,14 @@ export function ProgressScreen() {
                   </p>
                 ) : null}
               </div>
-              <TrendChart label={label} raw={raw} line={line} goal={goalValue} />
+              <TrendChart
+                label={label}
+                raw={raw}
+                line={line}
+                goal={goalValue}
+                unit={unit}
+                decimals={decimals}
+              />
               <ul className="progress-legend" aria-hidden="true">
                 <li className="progress-legend__trend">
                   {metric === 'weight' ? 'Trend' : metric === 'strength' ? 'Best set' : name}
