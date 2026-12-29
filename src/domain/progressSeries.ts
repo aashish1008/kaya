@@ -58,6 +58,13 @@ const startOf = (date: LocalDate, g: Grouping): LocalDate =>
       ? startOfWeekMonday(date)
       : (`${date.slice(0, 8)}01` as LocalDate);
 
+/** Last day of the day / week (Sunday) / calendar month that starts on `start`. */
+export function bucketEnd(start: LocalDate, g: Grouping): LocalDate {
+  if (g === 'day') return start;
+  if (g === 'week') return addDays(start, 6);
+  return addDays(addMonths(start, 1), -1);
+}
+
 /** Readings grouped by day, week or month: mean (or best, for strength) and count. */
 export function groupPoints(
   points: readonly Reading[],
@@ -85,6 +92,8 @@ export function summarize(
 ): {
   first: LocalDate;
   last: LocalDate;
+  firstValue: number;
+  lastValue: number;
   change: number;
   days: number;
   perWeek: number | null;
@@ -99,8 +108,22 @@ export function summarize(
   return {
     first: a.date,
     last: b.date,
+    firstValue: a.value,
+    lastValue: b.value,
     change,
     days,
     perWeek: days >= minDays ? change / (days / 7) : null,
   };
+}
+
+/**
+ * Whether a goal is drawn on the chart: within one spread of the readings (at least 1 unit), so a
+ * far-away goal never flattens the line. Off the chart it is named instead.
+ */
+export function goalOnChart(goal: number, values: readonly number[]): boolean {
+  if (!values.length) return false;
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const reach = Math.max(hi - lo, 1);
+  return goal >= lo - reach && goal <= hi + reach;
 }

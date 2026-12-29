@@ -1,5 +1,12 @@
 import { localDate as d } from './localDate';
-import { defaultGrouping, groupPoints, rangeFrom, summarize } from './progressSeries';
+import {
+  bucketEnd,
+  defaultGrouping,
+  goalOnChart,
+  groupPoints,
+  rangeFrom,
+  summarize,
+} from './progressSeries';
 
 const p = (date: string, value: number) => ({ date: d(date), value });
 
@@ -77,10 +84,31 @@ describe('grouping readings', () => {
   });
 });
 
+describe('bucket ends and month clamping', () => {
+  it('a month bucket cut by the range start sits at the range start', () => {
+    const b = groupPoints([p('2026-09-30', 110)], 'month', 'mean', d('2026-09-30'));
+    expect(b[0]).toMatchObject({ start: '2026-09-01', date: '2026-09-30' });
+  });
+
+  it('last day of a day, week and month', () => {
+    expect(bucketEnd(d('2026-12-29'), 'day')).toBe('2026-12-29');
+    expect(bucketEnd(d('2026-12-28'), 'week')).toBe('2027-01-03');
+    expect(bucketEnd(d('2026-02-01'), 'month')).toBe('2026-02-28');
+    expect(bucketEnd(d('2028-02-01'), 'month')).toBe('2028-02-29');
+  });
+});
+
 describe('summary', () => {
   it('change and a weekly rate from the first and last readings', () => {
     const s = summarize([p('2026-10-01', 110), p('2026-11-01', 109), p('2026-12-24', 108)]);
-    expect(s).toMatchObject({ first: '2026-10-01', last: '2026-12-24', change: -2, days: 84 });
+    expect(s).toMatchObject({
+      first: '2026-10-01',
+      last: '2026-12-24',
+      firstValue: 110,
+      lastValue: 108,
+      change: -2,
+      days: 84,
+    });
     expect(s?.perWeek).toBeCloseTo(-2 / 12, 5);
   });
 
@@ -88,5 +116,14 @@ describe('summary', () => {
     expect(summarize([p('2026-12-20', 108), p('2026-12-29', 107.6)])?.perWeek).toBeNull();
     expect(summarize([p('2026-12-29', 108)])).toBeNull();
     expect(summarize([])).toBeNull();
+  });
+});
+
+describe('goal on the chart', () => {
+  it('near goals are drawn, far ones named, no readings means not drawn', () => {
+    expect(goalOnChart(107, [110, 108.4])).toBe(true);
+    expect(goalOnChart(90, [110, 108.4])).toBe(false);
+    expect(goalOnChart(111.5, [110, 108.4])).toBe(true);
+    expect(goalOnChart(90, [])).toBe(false);
   });
 });
