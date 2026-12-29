@@ -38,6 +38,23 @@ export function SubScreen({
   };
   const back = () => (onBack ? onBack(goBack) : goBack());
   const heading = useRef<HTMLHeadingElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const hasActions = actions != null;
+  // The toast sits just above the bottom buttons (pushed screens have no tab bar).
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!hasActions || !el) return;
+    const root = document.documentElement.style;
+    const place = () =>
+      root.setProperty('--toast-bottom', `${Math.round(el.getBoundingClientRect().height) + 8}px`);
+    place();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.removeProperty('--toast-bottom');
+    };
+  }, [hasActions]);
   useEffect(() => {
     heading.current?.focus();
   }, [title]);
@@ -57,7 +74,11 @@ export function SubScreen({
         </div>
         {children}
       </main>
-      {actions ? <div className="bottom-actions">{actions}</div> : null}
+      {actions ? (
+        <div className="bottom-actions" ref={actionsRef}>
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -3,7 +3,8 @@
   position: fixed;
   left: calc(var(--screen-pad) + var(--safe-left));
   right: calc(var(--screen-pad) + var(--safe-right));
-  bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + var(--gap-md));
+  /* Above the tab bar, or above a pushed screen's bottom buttons (set by SubScreen). */
+  bottom: var(--toast-bottom, calc(var(--tab-bar-height) + var(--safe-bottom) + var(--gap-md)));
   z-index: 30;
   pointer-events: none;
 }
