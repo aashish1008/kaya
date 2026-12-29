@@ -63,9 +63,12 @@ const barOnBack = (p: Pose): Pose => ({
 /** Bar across the front of the shoulders, elbows high (front squat). */
 const frontRack = (p: Pose): Pose => ({
   ...p,
-  hands: hands(p.hip, p.spine, p.facing, [0.14, 0.02, 0.05]),
+  // Bar on the front of the shoulders, hands just outside them, elbows high and forward. The
+  // elbow pole points forward and a little down: pointing it straight at the hand left the arm
+  // free to unfold forward (accuracy review, 29/12/2026).
+  hands: hands(p.hip, p.spine, p.facing, [0.12, 0.06, 0.04]),
   palms: [0, 0.5, -1],
-  elbows: [0.2, 0.2, 1],
+  elbows: [0.15, -0.35, 1],
 });
 /** Holding one dumbbell upright at the chest with both hands (goblet). */
 const goblet = (p: Pose): Pose => ({
@@ -181,7 +184,26 @@ export const LOWER: Record<string, Motion3D> = {
         );
       return m([{ kind: 'dumbbells', hold: 'both' }], legCam, f(0.85), f(0.58));
     };
-    return { split_squat: split(0.8, 0.4), walking_lunge: split(0.84, 0.42) };
+    // Walking lunge: a real step. Feet together, the front foot lifts and lands a stride ahead,
+    // the back knee drops; the rep plays back as the step home (accuracy review, 29/12/2026).
+    const walking = (): Motion3D => {
+      const rearZ = -0.42;
+      const at = (hip: V3, l: V3, r: V3, toes: V3) =>
+        hangArms(standing({ hip, feet: { l, r }, knees: FORWARD, toes }));
+      return m(
+        [{ kind: 'dumbbells', hold: 'both' }],
+        legCam,
+        at([0, 0.95, rearZ], [0.14, BODY.ankle, rearZ], [-0.14, BODY.ankle, rearZ], [0, 0, 1]),
+        at([0, 0.58, 0], [0.14, BODY.ankle, 0.42], [-0.14, 0.14, rearZ], [0, -0.5, 1]),
+        {
+          via: {
+            t: 0.45,
+            pose: at([0, 0.9, -0.2], [0.14, 0.26, 0.05], [-0.14, 0.1, rearZ], [0, -0.2, 1]),
+          },
+        },
+      );
+    };
+    return { split_squat: split(0.8, 0.4), walking_lunge: walking() };
   })(),
   bulgarian_split_squat: (() => {
     const f = (hipY: number, hipZ: number) =>
@@ -365,8 +387,9 @@ export const LOWER: Record<string, Motion3D> = {
       [{ kind: 'cable', pulley: [0, 2.05, 0.8], attach: 'rope', hand: 'both' }, { kind: 'mat' }],
       CAM.side,
       kneel([0, 0.52, 0.22], [0, 0.97, 0.24], [0, -0.24, 0.97]),
-      // About 35° from upright: the spine curls, the hips barely move.
-      kneel([0, 0.51, 0.2], [0, 0.82, 0.57], [0, -0.57, 0.82]),
+      // About 60° from upright: curl down until the elbows near the thighs; the hips stay
+      // roughly over the knees (accuracy review, 29/12/2026: 35° looked like a lean).
+      kneel([0, 0.5, 0.17], [0, 0.5, 0.866], [0, -0.866, 0.5]),
     );
   })(),
   captains_chair_knee_raise: (() => {

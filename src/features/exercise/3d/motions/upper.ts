@@ -459,7 +459,9 @@ export const UPPER: Record<string, Motion3D> = {
       },
       {
         ...p,
-        hands: { l: add(sh('l'), [0.04, -0.18, 0.24]), r: add(sh('r'), [-0.04, -0.18, 0.24]) },
+        // One forearm from the elbow, which stays hanging under the shoulder (accuracy review,
+        // 29/12/2026: a shorter reach pulled the elbow forward).
+        hands: { l: add(sh('l'), [0.04, -0.08, 0.23]), r: add(sh('r'), [-0.04, -0.08, 0.23]) },
         palms: PALMS_UP_CURL,
         elbows: [0, 0, -1],
       },
@@ -496,7 +498,9 @@ export const UPPER: Record<string, Motion3D> = {
     return m(
       [{ kind: 'cable', pulley: [0, 2.0, 0.42], attach: 'rope', hand: 'both' }],
       { yaw: 62, height: 1.5, dist: 4.0, target: [0, 1.05, 0.1] },
-      withPose(armsAt(p, [0.22, -0.18, -0.06]), { palms: PALMS_IN, elbows: ELBOWS_BACK }),
+      // Elbows pinned at the sides, forearms just above level: the hands one forearm in front
+      // of a still elbow (accuracy review, 29/12/2026).
+      withPose(armsAt(p, [0.288, -0.169, -0.06]), { palms: PALMS_IN, elbows: ELBOWS_BACK }),
       withPose(armsAt(p, [0.1, -0.5, 0.06]), { palms: PALMS_IN, elbows: ELBOWS_BACK }),
     );
   })(),
@@ -519,6 +523,7 @@ export const UPPER: Record<string, Motion3D> = {
     ],
     benchCam,
     withPose(armsAt(supineBench, [0.5, 0.08, 0.02]), { palms: PALMS_FWD, elbows: [0, 1, -0.2] }),
-    withPose(armsAt(supineBench, [0.26, 0.26, 0.02]), { palms: PALMS_FWD, elbows: [0, 1, -0.2] }),
+    // Bar lowered to just behind the forehead, upper arms still: one forearm from the elbow.
+    withPose(armsAt(supineBench, [0.178, 0.297, 0.02]), { palms: PALMS_FWD, elbows: [0, 1, -0.2] }),
   ),
 };
