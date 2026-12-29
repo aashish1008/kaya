@@ -13,6 +13,8 @@ type Props = {
   historyBack?: boolean;
   /** Sticky bottom buttons. */
   actions?: ReactNode;
+  /** Runs instead of going back; call `goBack` to go (e.g. after asking "Discard plate?"). */
+  onBack?: (goBack: () => void) => void;
   children: ReactNode;
 };
 
@@ -24,16 +26,35 @@ export function SubScreen({
   backLabel = 'Back',
   historyBack = false,
   actions,
+  onBack,
   children,
 }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
-  const back = () => {
+  const goBack = () => {
     if (historyBack && location.key !== 'default') navigate(-1);
     else if (backTo) navigate(backTo, historyBack ? { replace: true } : undefined);
     else navigate(-1);
   };
+  const back = () => (onBack ? onBack(goBack) : goBack());
   const heading = useRef<HTMLHeadingElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const hasActions = actions != null;
+  // The toast sits just above the bottom buttons (pushed screens have no tab bar).
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!hasActions || !el) return;
+    const root = document.documentElement.style;
+    const place = () =>
+      root.setProperty('--toast-bottom', `${Math.round(el.getBoundingClientRect().height) + 8}px`);
+    place();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.removeProperty('--toast-bottom');
+    };
+  }, [hasActions]);
   useEffect(() => {
     heading.current?.focus();
   }, [title]);
@@ -53,7 +74,11 @@ export function SubScreen({
         </div>
         {children}
       </main>
-      {actions ? <div className="bottom-actions">{actions}</div> : null}
+      {actions ? (
+        <div className="bottom-actions" ref={actionsRef}>
+          {actions}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -65,10 +90,11 @@ type RowProps = {
   tone?: 'accent' | 'good' | 'muted' | undefined;
   onClick?: (() => void) | undefined;
   label?: string;
+  disabled?: boolean;
 };
 
 /** A row in a list card: title + sub on the left, value on the right (mockup pattern). */
-export function ListRow({ title, sub, value, tone, onClick, label }: RowProps) {
+export function ListRow({ title, sub, value, tone, onClick, label, disabled }: RowProps) {
   const body = (
     <>
       <span className="list-row__main">
@@ -81,7 +107,13 @@ export function ListRow({ title, sub, value, tone, onClick, label }: RowProps) {
     </>
   );
   return onClick ? (
-    <button type="button" className="list-row" onClick={onClick} aria-label={label}>
+    <button
+      type="button"
+      className="list-row"
+      onClick={onClick}
+      aria-label={label}
+      disabled={disabled}
+    >
       {body}
     </button>
   ) : (

@@ -1,3 +1,4 @@
+import { TrainingTimeField } from '../../components/TrainingTimeField';
 import { SESSION_MINUTES } from '../../db/repos/plan';
 import type { Ref } from 'react';
 import { Check } from 'lucide-react';
@@ -273,6 +274,10 @@ export function ActivityStep(p: StepProps) {
         }))}
         value={draft.trainingDays}
         onChange={(v) => update({ trainingDays: v })}
+      />
+      <TrainingTimeField
+        value={draft.trainingTime ?? '19:00'}
+        onChange={(t) => update({ trainingTime: t })}
       />
     </>
   );

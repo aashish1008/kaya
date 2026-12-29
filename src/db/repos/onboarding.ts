@@ -19,6 +19,8 @@ export type OnboardingResult = {
     activityLevel: number;
     dietType: 'veg' | 'egg' | 'nonveg';
     trainingDays: number;
+    /** Usual training start "HH:MM" (v1.2.0). */
+    trainingTime?: string | null;
     equipment: Equipment[];
     dbIncrementKg: number;
     bbUpperIncrementKg: number;
@@ -70,6 +72,7 @@ export async function completeOnboarding(db: KayaDB, r: OnboardingResult): Promi
     activity_level: r.profile.activityLevel,
     diet_type: r.profile.dietType,
     training_days: r.profile.trainingDays,
+    training_time: r.profile.trainingTime ?? null,
     checkin_weekday: 0,
     db_increment_kg: r.profile.dbIncrementKg,
     bb_upper_increment_kg: r.profile.bbUpperIncrementKg,

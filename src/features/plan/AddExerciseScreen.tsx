@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Info, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -8,6 +8,7 @@ import { logDiagnostic } from '../../db/repos/meta';
 import { addManyToDay } from '../../db/repos/plan';
 import { findInProgress } from '../../db/repos/training';
 import type { Exercise } from '../../db/schema';
+import { ExercisePreviewSheet } from '../exercise/ExercisePreviewSheet';
 import { isLocalDate, type LocalDate } from '../../domain/localDate';
 import { volumeBand, type Muscle } from '../../domain/volume';
 import { today } from '../../lib/clock';
@@ -27,6 +28,7 @@ export function AddExerciseScreen() {
   const [busy, setBusy] = useState(false);
   // Picked exercise ids, in the order tapped (v1.1.0: add several at once).
   const [picked, setPicked] = useState<string[]>([]);
+  const [preview, setPreview] = useState<Exercise | null>(null);
   const t = today();
   const date = param && isLocalDate(param) ? (param as LocalDate) : null;
   const back = date ? `/plan/day/${date}?edit=1` : '/plan';
@@ -101,27 +103,37 @@ export function AddExerciseScreen() {
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const pick = (ex: Exercise) => (
-    <button
-      key={ex.id}
-      type="button"
-      className="list-row"
-      disabled={busy}
-      aria-label={ex.name}
-      aria-pressed={picked.includes(ex.id)}
-      onClick={() => toggle(ex.id)}
-    >
-      <span className="list-row__main">
-        <span className="list-row__title">{ex.name}</span>
-        <span className="list-row__sub">
-          {[ex.primary_muscle, ...ex.secondary_muscles.slice(0, 1)].map(muscleLabel).join(' · ')}
+    <div key={ex.id} className="pick-row">
+      <button
+        type="button"
+        className="list-row"
+        disabled={busy}
+        aria-label={ex.name}
+        aria-pressed={picked.includes(ex.id)}
+        onClick={() => toggle(ex.id)}
+      >
+        <span className="list-row__main">
+          <span className="list-row__title">{ex.name}</span>
+          <span className="list-row__sub">
+            {[ex.primary_muscle, ...ex.secondary_muscles.slice(0, 1)].map(muscleLabel).join(' · ')}
+          </span>
         </span>
-      </span>
-      {picked.includes(ex.id) ? (
-        <Check size={20} aria-hidden="true" className="list-row__value tone-accent" />
-      ) : (
-        <Plus size={20} aria-hidden="true" className="list-row__value" />
-      )}
-    </button>
+        {picked.includes(ex.id) ? (
+          <Check size={20} aria-hidden="true" className="list-row__value tone-accent" />
+        ) : (
+          <Plus size={20} aria-hidden="true" className="list-row__value" />
+        )}
+      </button>
+      <button
+        type="button"
+        className="pick-row__preview"
+        disabled={busy}
+        aria-label={`Preview ${ex.name}`}
+        onClick={() => setPreview(ex)}
+      >
+        <Info size={22} aria-hidden="true" />
+      </button>
+    </div>
   );
   const n = picked.length;
 
@@ -164,6 +176,17 @@ export function AddExerciseScreen() {
           </section>
         );
       })}
+      {preview ? (
+        <ExercisePreviewSheet
+          exercise={preview}
+          actionLabel={picked.includes(preview.id) ? 'Remove from picks' : 'Pick this exercise'}
+          onAction={() => {
+            toggle(preview.id);
+            setPreview(null);
+          }}
+          onClose={() => setPreview(null)}
+        />
+      ) : null}
     </SubScreen>
   );
 }

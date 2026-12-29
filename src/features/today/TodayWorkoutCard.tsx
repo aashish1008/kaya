@@ -7,9 +7,12 @@ import { formatDisplayDate } from '../../domain/localDate';
 import { Link, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
 import { findInProgress } from '../../db/repos/training';
+import { getProfile } from '../../db/repos/profile';
+import { isLateSession, isTrainingTime } from '../../domain/trainingTime';
 import { estimateMinutes } from '../plan/labels';
 import { loadWeek } from '../plan/weekData';
 import { startPlannedSession } from '../workout/sessionData';
+import { swapOptions } from '../../lib/weekPlan';
 import './today.css';
 
 /** Today's workout card (mockup Main): day n of 6, exercises, Start or Resume. */
@@ -21,18 +24,42 @@ export function TodayWorkoutCard() {
   const data = useLiveQuery(async () => {
     const week = await loadWeek(db, null, t);
     const open = await findInProgress(db);
-    if (!week) return { open, day: null, plan: null, n: 0, total: 0, budget: 60, startsOn: null };
+    const profile = await getProfile(db);
+    const time = isTrainingTime(profile?.training_time) ? profile.training_time : null;
+    if (!week)
+      return {
+        time,
+        open,
+        day: null,
+        plan: null,
+        n: 0,
+        total: 0,
+        budget: 60,
+        startsOn: null,
+        canSwap: false,
+      };
     // Before the program's first Monday the week index is clamped to 1: say when it starts.
     const startsOn = t < week.week.from ? week.week.from : null;
     const sessions = week.week.days.filter((d) => d.dayId != null && d.status !== 'rest');
     const day = week.week.days.find((d) => d.date === t) ?? null;
     const plan = day?.dayId ? (week.plans.get(day.dayId) ?? null) : null;
     const n = day ? sessions.findIndex((d) => d.date === day.date) + 1 : 0;
-    return { open, day, plan, n, total: sessions.length, budget: week.budgetMin, startsOn };
+    const canSwap = day && !open ? swapOptions(week.week, day, t).length > 0 : false;
+    return {
+      time,
+      open,
+      day,
+      plan,
+      n,
+      total: sessions.length,
+      budget: week.budgetMin,
+      startsOn,
+      canSwap,
+    };
   }, [db, t]);
 
   if (!data) return null;
-  const { open, day, plan, n, total, budget, startsOn } = data;
+  const { time, open, day, plan, n, total, budget, startsOn, canSwap } = data;
 
   if (open) {
     return (
@@ -102,6 +129,17 @@ export function TodayWorkoutCard() {
         </span>
       </div>
       <h2 className="today-card__title">{plan.day.name}</h2>
+      {time && status !== 'done' && status !== 'skipped' && status !== 'moved' ? (
+        <>
+          <p className="today-card__time">Planned for {time}</p>
+          {isLateSession(time) ? (
+            <p className="today-card__tip">
+              Late session: caffeine is best stopped 6–8 h before bed, so you may want to skip it
+              before this one.
+            </p>
+          ) : null}
+        </>
+      ) : null}
       <p className="today-card__list">{plan.items.map((i) => i.exercise.name).join(' · ')}</p>
       {status === 'done' ? (
         <p className="today-card__done">Done today. Nice work.</p>
@@ -120,6 +158,11 @@ export function TodayWorkoutCard() {
           <Play size={16} fill="currentColor" aria-hidden="true" /> Start workout
         </button>
       )}
+      {canSwap && status !== 'done' ? (
+        <Link to={`/plan/day/${day.date}/swap`} className="today-card__link">
+          Do a different workout <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      ) : null}
     </section>
   );
 }

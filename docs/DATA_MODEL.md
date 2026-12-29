@@ -86,6 +86,7 @@ The PWA implements every table above in `src/db/` with the same names and fields
 
 **Added fields**
 - `profile.equipment` (json list of `machines`, `dumbbells`, `barbell`, `cables`, `pullup_bar`): the gym equipment chosen in onboarding (PRD screen 0); used to pick exercise variants. Added in Phase 3; not indexed, so no schema version bump.
+- `profile.training_time` ("HH:MM" local, nullable, v1.2.0): when the user usually trains, asked in onboarding and editable in Settings; shown on Today and in the Settings reminders. Not indexed, so no schema version bump; profiles and backups without it read as not set.
 - `program.week_pattern` (json, null): copied from `programs.json` so onboarding can create the `schedule` row (which needs the start date).
 - `program_day.cardio` (json, null): e.g. `{kind: 'liss', minutes: [30, 40], modes: [...]}` for "Cardio + core" days.
 - `program_exercise.is_time_based` is copied from the exercise (`exercise.is_time_based` in `exercises.json`). Ids: `program_exercise.id = <program_day_id>:<order_idx>`.
@@ -103,8 +104,10 @@ The PWA implements every table above in `src/db/` with the same names and fields
 - `exercise.load` ('external'|'bodyweight'|'added'|'assisted'|'time'): how the exercise is loaded, explicit in `exercises.json` rather than guessed from `equipment`. `external` = a weight you choose (starting-weight flow); `bodyweight` = reps only (captain's chair and ab wheel included); `added` = weight added to bodyweight, starting at 0 kg (weighted dip and pull-up); `assisted` = machine help, where progress means less help and the starting flow begins at the most help; `time` = holds in seconds.
 - `exercise_setting.lightest_kg` is the starting setting: the lightest weight for `external` exercises, the **most help** for `assisted` ones.
 ```
-schedule_override(id PK, date date, kind 'moved'|'skipped', program_day_id FK, to_date date null, created_at)
+schedule_override(id PK, date date, kind 'moved'|'skipped'|'swapped', program_day_id FK, to_date date null, created_at)
     -- a session moved to Sunday of the same week (to_date) or skipped; one row per original date
+    -- 'swapped' (v1.2.0): two days of one week swap workouts; one row per date, program_day_id =
+    --   the workout now on that date, to_date = the other date; written and removed in pairs
 program_exercise_override(program_exercise_id PK, exercise_id FK, created_at)
     -- "Always use this in the plan" swaps; the plan shows exercise_id instead of the original
 exercise_setting(exercise_id PK, lightest_kg real, updated_at)
@@ -149,3 +152,6 @@ backup_snapshots(id PK, created_at, from_version int, to_version int, data json)
 - `program_day.optional` (0/1, default 0): an optional day such as Upper/Lower "Arms + Abs (optional)"; not counted as planned for the streak and attendance. Not indexed, so no schema version bump; older rows and backups read as 0.
 - `programs.json` v4: `week_pattern` for `intermediate_ul` (Mon Upper-Strength, Tue Lower-Strength, Thu Upper-Volume, Fri Lower-Volume, Sat Arms + Abs, PROGRAM.md) and `advanced_ppl` (Mon–Sat Push A, Pull A, Legs A, Push B, Pull B, Legs B).
 - `food.source` adds `'RECIPE'` (v1.1.0, `foods.json` v3): a recipe estimate calculated from named USDA/INDB ingredient values, always `verified = 0`. See `docs/FOOD_SOURCES.md` → v3 additions. 48 foods added (212 in all).
+- Seed food renames (v1.2.0, `foods.json` v4): a food in `foods.json` may carry `was: ["Old name", ...]`. On re-seed the old seed row (`id = seedFoodId(old name)`) is merged into the renamed one in the same transaction: its favourite carries over, `food_log.food_id` and `meal_template_item.food_id` are pointed at the new id, and the old row is deleted. `food_log.name_snapshot` keeps the name the food had when it was logged. A `was` name that is still a seed food, or that two foods both claim, is refused. `was` lists **every** earlier name and names are never removed from it: a phone that skipped versions may still hold any of them (A → B → C means C has `was: ["A", "B"]`). Restoring a backup re-seeds straight away, so an older backup's foods are renamed at once.
+- Plain vegetables say their state in the name (`Carrot, raw`, `Carrot, cooked`), so the raw/cooked toggle pairs them; search rows show "raw weight" or "cooked" from `food.state`.
+- Plate and "I cooked vegetables" (v1.2.0) write ordinary `food_log` rows, several in one transaction. Cooking-guide parts keep the dish in `name_snapshot` as "<dish> · <food>" (e.g. "Carrot fry · Carrot, cooked", at most 120 characters); `food_id` is the real food. No new table or field; the plate itself is UI state only and never stored.

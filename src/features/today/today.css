@@ -267,3 +267,16 @@
   font-size: var(--fs-caption);
   color: var(--text-muted);
 }
+
+/* v1.2.0 training time */
+.today-card__time {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.today-card__tip {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+}

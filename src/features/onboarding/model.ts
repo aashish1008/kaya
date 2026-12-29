@@ -36,6 +36,8 @@ export type Draft = {
   activityLevel: number;
   dietType: 'veg' | 'egg' | 'nonveg';
   trainingDays: number;
+  /** Usual training start "HH:MM" (v1.2.0); missing in older drafts = 19:00. */
+  trainingTime?: string;
   equipment: Equipment[];
   /** Workout length in minutes (v0.5.2); missing in older drafts = 60. */
   sessionMinutes?: SessionMinutes;
@@ -64,6 +66,7 @@ export function emptyDraft(today: LocalDate): Draft {
     activityLevel: DEFAULT_ACTIVITY_LEVEL,
     dietType: 'egg',
     trainingDays: 6,
+    trainingTime: '19:00',
     equipment: ['machines', 'dumbbells', 'cables'],
     sessionMinutes: 60,
     dbIncrementKg: 2.5,
@@ -337,6 +340,7 @@ export function toResult(
       activityLevel: d.activityLevel,
       dietType: d.dietType,
       trainingDays: d.trainingDays,
+      trainingTime: d.trainingTime ?? '19:00',
       equipment: d.equipment,
       dbIncrementKg: d.dbIncrementKg,
       bbUpperIncrementKg: d.bbUpperIncrementKg,

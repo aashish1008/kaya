@@ -72,7 +72,7 @@ test('add food, then Undo removes it', async ({ page }) => {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Food' }).click();
   await page.getByRole('link', { name: 'Add food' }).click();
   await page.getByRole('searchbox', { name: 'Search foods' }).fill('paneer');
-  await page.getByRole('button', { name: /Paneer, full-fat/ }).click();
+  await page.getByRole('button', { name: /^Paneer, full-fat/ }).click();
   await page.getByRole('button', { name: /^Add to (Breakfast|Lunch|Snack|Dinner)$/ }).click();
   await expect(page.getByText(/^Added to .* · \+305 kcal$/)).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();

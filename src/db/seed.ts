@@ -67,6 +67,11 @@ type RawFood = Omit<
   check: string | null;
   aliases?: string;
   units?: Food['units'];
+  /**
+   * Every earlier name of this food (v1.2.0): their rows are merged into this one on re-seed.
+   * Never remove a name: a phone that skipped versions may still hold any of them.
+   */
+  was?: string[];
 };
 
 export type SeedRows = {
@@ -76,6 +81,8 @@ export type SeedRows = {
   days: ProgramDay[];
   programExercises: ProgramExercise[];
   foods: Food[];
+  /** Seed food ids renamed in this data version: old id → new id. */
+  renamedFoods: { from: string; to: string }[];
 };
 
 /** Stable id for a seed food, e.g. "Dosa, plain" → "food_dosa_plain". */
@@ -170,7 +177,8 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
   }
 
   const foods = fd.foods.map((f) => {
-    const { check, verified, ...rest } = f;
+    const { check, verified, was, ...rest } = f;
+    void was; // only used for renamedFoods below
     return validate('food', {
       ...rest,
       id: seedFoodId(f.name),
@@ -188,6 +196,16 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
     foodIds.add(f.id);
   }
 
+  const renamedFoods = fd.foods.flatMap((f) =>
+    (f.was ?? []).map((old) => ({ from: seedFoodId(old), to: seedFoodId(f.name) })),
+  );
+  const froms = new Set<string>();
+  for (const r of renamedFoods) {
+    if (foodIds.has(r.from)) throw new Error(`Renamed food ${r.from} is still in the seed`);
+    if (froms.has(r.from)) throw new Error(`Food ${r.from} is renamed twice`);
+    froms.add(r.from);
+  }
+
   return {
     version: `exercises@${ex.version}+programs@${pr.version}+foods@${fd.version}`,
     exercises,
@@ -195,6 +213,7 @@ export function buildSeedRows(files: SeedFiles = DEFAULT_FILES): SeedRows {
     days,
     programExercises,
     foods,
+    renamedFoods,
   };
 }
 
@@ -221,6 +240,8 @@ export async function seedDatabase(
       db.program_exercise,
       db.program_exercise_override,
       db.food,
+      db.food_log,
+      db.meal_template_item,
       db.meta,
     ],
     async () => {
@@ -250,9 +271,24 @@ export async function seedDatabase(
       if (moved.length) await db.program_exercise_override.bulkPut(moved);
 
       const existing = await db.food.bulkGet(rows.foods.map((f) => f.id));
+      // A renamed seed food takes over its old row: favourite, logs and saved meals follow it.
+      const olds = await db.food.bulkGet(rows.renamedFoods.map((r) => r.from));
+      const renamed = rows.renamedFoods.flatMap((r, i) => {
+        const old = olds[i];
+        return old?.is_seed ? [{ old, to: r.to }] : [];
+      });
+      const favFromOld = new Set(renamed.filter((r) => r.old.is_favourite).map((r) => r.to));
       await db.food.bulkPut(
-        rows.foods.map((f, i) => ({ ...f, is_favourite: existing[i]?.is_favourite ?? 0 })),
+        rows.foods.map((f, i) => ({
+          ...f,
+          is_favourite: favFromOld.has(f.id) ? 1 : (existing[i]?.is_favourite ?? 0),
+        })),
       );
+      for (const { old, to } of renamed) {
+        await db.food_log.where('food_id').equals(old.id).modify({ food_id: to });
+        await db.meal_template_item.filter((m) => m.food_id === old.id).modify({ food_id: to });
+        await db.food.delete(old.id);
+      }
       await setMeta(db, 'seed_version', rows.version);
     },
   );

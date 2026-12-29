@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Man } from './man';
 import type { Contacts, Grip, Motion3D, Pose, Side, V3 } from './types';
+import { BODY, rel, shoulder } from './motions/body';
 
 const tmpA = new THREE.Vector3();
 const tmpB = new THREE.Vector3();
@@ -237,7 +238,82 @@ function curlFingers(man: Man, side: Side, forearm: THREE.Vector3, palm: THREE.V
   if (t2 && t3) aimBone(t2, t3, forearm.clone().multiplyScalar(0.6).addScaledVector(palm, 0.9));
 }
 
+type P3 = readonly [number, number, number];
+const sub3 = (a: P3, b: P3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add3 = (a: P3, b: P3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const len3 = (a: P3) => Math.hypot(a[0], a[1], a[2]);
+const mul3 = (a: P3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
+
+/** Between two offsets from a pivot: direction turns along the arc, length changes evenly. */
+export function arcOffset(a: P3, b: P3, t: number): V3 {
+  const la = len3(a);
+  const lb = len3(b);
+  const length = la + (lb - la) * t;
+  if (la < 1e-9 || lb < 1e-9) return lerp3(a as V3, b as V3, t);
+  const ua = mul3(a, 1 / la);
+  const ub = mul3(b, 1 / lb);
+  const dot = Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1] + ua[2] * ub[2]));
+  const angle = Math.acos(dot);
+  let dir: V3;
+  if (angle < 1e-4) dir = lerp3(ua, ub, t);
+  else {
+    const k = Math.sin(angle);
+    dir = add3(mul3(ua, Math.sin((1 - t) * angle) / k), mul3(ub, Math.sin(t * angle) / k));
+  }
+  const n = len3(dir) || 1;
+  return mul3(dir, length / n);
+}
+
+const hipJointOf = (p: Pose, side: Side): V3 =>
+  rel(p.hip, p.spine, p.facing, side, [0, -0.01, BODY.hipOut]);
+const shoulderOf = (p: Pose, side: Side): V3 => shoulder(p.hip, p.spine, p.facing, side);
+
+/** Straight-line blend, then the hands and feet moved onto their arcs (Motion3D.handArc/footArc). */
+function blendStep(m: Motion3D, a: Pose, b: Pose, t: number): Pose {
+  const out = blendPose(a, b, t);
+  if (!m.handArc && !m.footArc) return out;
+  const hands = { ...out.hands };
+  const feetOut = { ...out.feet };
+  let elbows = out.elbows;
+  for (const side of ['l', 'r'] as Side[]) {
+    if (m.handArc) {
+      const sa = shoulderOf(a, side);
+      const sb = shoulderOf(b, side);
+      const s = shoulderOf(out, side);
+      if (m.handArc === 'shoulder') {
+        hands[side] = add3(s, arcOffset(sub3(a.hands[side], sa), sub3(b.hands[side], sb), t));
+      } else {
+        const straightA = len3(sub3(a.hands[side], sa)) >= len3(sub3(b.hands[side], sb));
+        const u = straightA ? sub3(a.hands[side], sa) : sub3(b.hands[side], sb);
+        const e = mul3(u, BODY.upperArm / (len3(u) || 1));
+        const fa = sub3(a.hands[side], add3(sa, e));
+        const fb = sub3(b.hands[side], add3(sb, e));
+        hands[side] = add3(add3(s, e), arcOffset(fa, fb, t));
+        // Bend toward that elbow, so the solver keeps it where the arc turns (left side; the
+        // right one mirrors x in applyPose).
+        if (side === 'l') elbows = e;
+      }
+    }
+    if (m.footArc === 'hip') {
+      const ja = hipJointOf(a, side);
+      const jb = hipJointOf(b, side);
+      feetOut[side] = add3(
+        hipJointOf(out, side),
+        arcOffset(sub3(a.feet[side], ja), sub3(b.feet[side], jb), t),
+      );
+    }
+  }
+  return elbows ? { ...out, hands, feet: feetOut, elbows } : { ...out, hands, feet: feetOut };
+}
+
 /** Pose for a motion at progress t (0 start → 1 finish; holds stay at the finish). */
 export function motionPose(m: Motion3D, t: number): Pose {
-  return m.hold ? m.finish : blendPose(m.start, m.finish, t);
+  if (m.hold) return m.finish;
+  const v = m.via;
+  if (v && v.t > 0 && v.t < 1) {
+    return t <= v.t
+      ? blendStep(m, m.start, v.pose, t / v.t)
+      : blendStep(m, v.pose, m.finish, (t - v.t) / (1 - v.t));
+  }
+  return blendStep(m, m.start, m.finish, t);
 }

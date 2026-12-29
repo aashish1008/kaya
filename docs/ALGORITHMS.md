@@ -134,7 +134,17 @@ consistent = |atwater − kcal| ≤ 0.12 * kcal                   // fibre-rich 
 //   with that name or the same grams is already listed
 grams = round1(unit.g * qty)
 ```
-**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Favourites and recent foods −1. Ties keep database order. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
+**Search.** Built once in memory. Text is normalised (accents removed, lower case, punctuation → spaces). Every query word must match a word of the name or aliases. Score per word: exact 0, start of word 1, inside a word (≥ 3 letters) 2, typo 2 + edits (≤ 1 edit for 4–6 letters, ≤ 2 for 7+; also against the start of a longer word, 3 + edits). Alias matches +0.5. Each word of the name's head (before the first comma, bracketed words removed, not raw/cooked/dry) that no query word matches exactly or as a word start +0.1, at most +0.4, so "carrot" puts Carrot, raw above Carrot raita (v1.2.0). A query of two or more finished words found as a whole phrase in the name or one alias −0.2 ("red bean curry" → Rajma curry); while the last word is still being typed there is no bonus, so the order can change on the last keystroke. Favourites and recent foods −1. Ties keep database order (by name). These are ranking tweaks only, each at most the alias penalty; no RESEARCH basis is needed. Top 50. Raw foods (dals, grains) show "raw weight" in the results.
+
+**Plate and home-cooked vegetables (v1.2.0, `src/domain/cooking.ts`).** The plate logs several foods to one meal in one transaction (Undo removes them all). The "I cooked vegetables" guide turns a dish into real foods, for total grams `G` of `n` vegetables and `t` tsp oil per katori:
+```ts
+raw:    each "<veg>, raw"    = G / n
+boiled: each "<veg>, cooked" = G / n
+fry:    each "<veg>, cooked" = G / n;          Cooking oil = t * 4.5 g * G / 150
+curry:  each "<veg>, cooked" = 0.60 * G / n;   Tomato, raw = 0.25 G; Onion, raw = 0.15 G; oil as fry
+// grams to 1 g, oil to 0.1 g; katori = 150 g; 1 tsp oil = 4.5 g (the Cooking oil unit)
+```
+Reasons: default oil 2½ tsp per katori, from the median fat of the 14 vegetable-only INDB dishes in `foods.json` (Aloo gobi, Bhindi fry, Baingan bharta, Mixed veg sabzi, Aloo sabzi, Aloo matar, Beans / Cauliflower / Carrot cabbage poriyal, Cabbage matar, Aloo methi, Aloo capsicum, Aloo palak, Gobi aloo matar): ≈ 6.8 g per 100 g → ≈ 10 g per katori ≈ 2.3 tsp, rounded to the nearest ½ tsp and confirmed by the user for home cooking (28/12/2026); choices ½–3 tsp. 1 tsp oil = 4.5 g (USDA; RESEARCH's "≈ 5 g" is the rough figure). The curry split is simplified from the Bhindi masala recipe (okra 55, tomato 25, onion 12 g ≈ 60/27/13) to 60/25/15. Cooked vegetables are USDA boiled values with no fat, so the oil part carries the fat. Known biases, all small next to the oil (≈ 100 kcal per katori): dry fries read low because boiled values keep their water (≈ 15–25 kcal per katori, ≈ 30–50 for potato and sweet potato); tomato and onion are raw weights with no cooking loss (≤ 15 kcal per katori low); oil is logged on top of the katori's vegetables (≈ 4–10 kcal high). Vegetables, tomato and onion always add up to the dish weight (the last vegetable absorbs rounding). ½ to 10 katoris. Each part is logged as "<dish> · <food>" (at most 120 characters).
 
 ## 19. Body tracking (v0.7.0, `src/domain/body.ts`)
 ```ts
@@ -144,7 +154,27 @@ grams = round1(unit.g * qty)
 //   third look (the user can still save). One reading alone is used as is.
 // Grid: latest value of each site and its change since the first measurement of that site.
 // Body fat series: §8 for every measurement with waist and neck (height from the profile).
-// Ranges: 4 W = last 28 days incl. today, 12 W = 84 days, All = everything.
+// Ranges (v1.2.0, src/domain/progressSeries.ts): 1M / 3M / 6M / 1Y = from (today − N calendar
+//   months, day clamped to the month's length) + 1 day, through today; All = everything;
+//   Custom = the user's from–to (to ≤ today).
+// Grouping: Day (each reading day, mean), Week (Monday–Sunday), Month (calendar month);
+//   weight, waist, body fat → mean of the readings; strength → best e1RM. Default by range:
+//   1M Day, 3M/6M Week, 1Y/All Month, Custom Day ≤ 62 days, Week ≤ 366, else Month.
+// Summary (independent of grouping): first vs last value in range (weight: the EWMA trend on the
+//   first and last weigh-in days). Weight: "Down 2.0 kg … · about 0.3 kg a week" (rate =
+//   change ÷ (days apart ÷ 7), shown when ≥ 14 days apart; under 0.05 → "under 0.1 kg a week").
+//   Waist: change in cm only. Body fat: whole percentage points from the rounded values,
+//   "(estimate)". Strength: whole kg, "(estimated 1-rep max, first vs latest workout)". A change
+//   that rounds to 0 reads "No change".
+// Words: "in the last 3 months" etc.; "since <first reading>" when the range starts > 7 days
+//   before it (or All); "between <first> and <last reading>" when the range ends before today;
+//   dates get the year when it is not this year. A range with no readings (but data elsewhere):
+//   "No readings between … Try a longer range."
+// Big number: weight = today's trend whatever the range or grouping; others = latest point.
+//   A week or month that runs past the range end reads "(so far)"; one reading reads "weighed"
+//   / "measured", not "average".
+// Weight goal: the §9 ETA from today's trend, as a range of weeks (never a date).
+// Chart: a goal more than one spread (≥ 1 unit) beyond the readings is named, not drawn.
 // Strength: best Epley e1RM per day (§10, reps ≤ 12); lifts offered = the 4 compound,
 //   externally loaded lifts with the most logged sessions (ties: the lift logged first).
 // Charts: raw points dotted, EWMA trend line (§4), goal line; at most 365 points (downsample).

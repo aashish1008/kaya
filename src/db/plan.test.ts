@@ -13,7 +13,10 @@ import {
   setRestTimer,
   setUnits,
   skipSession,
+  swapSessions,
 } from './repos/plan';
+import { exportAll, exportToJson, importAll, parseImport } from './backup/exportImport';
+import { onboardTestUser } from './testing';
 import { finishSession, saveSet, startSession } from './repos/training';
 import { RESET_CONFIRM_WORD, resetApp } from './reset';
 import { seedDatabase } from './seed';
@@ -37,6 +40,80 @@ describe('moves and skips', () => {
     );
     await clearOverride(db, d('2026-12-25'));
     expect(await overridesBetween(db, d('2026-12-21'), d('2026-12-27'))).toEqual([]);
+  });
+});
+
+describe('swapping two workouts in a week', () => {
+  const MON = d('2026-12-21');
+  const TUE = d('2026-12-22');
+
+  it('writes both days, and Undo on either day puts both back', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    await swapSessions(db, MON, TUE, MON);
+    const rows = await overridesBetween(db, MON, d('2026-12-27'));
+    expect(rows.map((r) => [r.date, r.kind, r.program_day_id, r.to_date]).sort()).toEqual([
+      ['2026-12-21', 'swapped', 'split_back_bi', '2026-12-22'],
+      ['2026-12-22', 'swapped', 'split_chest_tri', '2026-12-21'],
+    ]);
+    await clearOverride(db, TUE);
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toEqual([]);
+  });
+
+  it('refuses a done workout and writes nothing', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    const s = await startSession(db, { name: 'Back + Biceps', programDayId: 'split_back_bi' });
+    await db.workout_session.update(s.id, { date: TUE, ended_at: 1 });
+    await expect(swapSessions(db, MON, TUE, d('2026-12-23'))).rejects.toThrow("can't be swapped");
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toEqual([]);
+  });
+
+  it('Skip and Move to Sunday are refused on a swapped day; undo leaves other rows alone', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    await swapSessions(db, MON, TUE, MON);
+    await expect(skipSession(db, MON, 'split_back_bi')).rejects.toThrow('Undo the swap first');
+    await expect(moveSession(db, MON, 'split_back_bi', d('2026-12-27'))).rejects.toThrow(
+      'Undo the swap first',
+    );
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toHaveLength(2);
+    // A skip elsewhere in the week survives undoing the swap.
+    await skipSession(db, d('2026-12-24'), 'split_shoulders_abs');
+    await clearOverride(db, MON);
+    expect((await overridesBetween(db, MON, d('2026-12-27'))).map((r) => r.kind)).toEqual([
+      'skipped',
+    ]);
+  });
+
+  it('no swap or undo while a workout on one of those days is in progress', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    const s = await startSession(db, { name: 'Chest + Triceps', programDayId: 'split_chest_tri' });
+    await db.workout_session.update(s.id, { date: MON });
+    await expect(swapSessions(db, MON, TUE, MON)).rejects.toThrow('workout in progress');
+  });
+
+  it('a swap whose workout is already done cannot be undone', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    // Back + Biceps trained on Monday, then swapped onto Monday: Monday is now done.
+    const s = await startSession(db, { name: 'Back + Biceps', programDayId: 'split_back_bi' });
+    await db.workout_session.update(s.id, { date: MON, ended_at: 1 });
+    await swapSessions(db, MON, TUE, MON);
+    await expect(clearOverride(db, MON)).rejects.toThrow('already done');
+    await expect(clearOverride(db, TUE)).rejects.toThrow('already done');
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toHaveLength(2);
+  });
+
+  it('a backup keeps the swap', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    await swapSessions(db, MON, TUE, MON);
+    const parsed = parseImport(exportToJson(await exportAll(db)));
+    if (!parsed.ok) throw new Error(parsed.reason);
+    await importAll(db, parsed.value);
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toHaveLength(2);
   });
 });
 
@@ -136,7 +213,7 @@ describe('reset app', () => {
     await resetApp(db, storage);
     expect(await getProfile(db)).toBeUndefined();
     expect(await db.exercise.count()).toBe(70);
-    expect(await db.food.count()).toBe(213);
+    expect(await db.food.count()).toBe(251);
     expect([...store.keys()]).toEqual(['other.app']);
     expect(RESET_CONFIRM_WORD).toBe('RESET');
   });

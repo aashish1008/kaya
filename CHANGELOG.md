@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Onboarding asks when you usually train (morning, afternoon or evening, with the exact time; default evening 19:00); change it in Settings. Today shows "Planned for 19:00" and, for evening sessions, a note about caffeine and sleep
+- More ab variety on full-body days: Full Body A has plank, reverse crunch and Pallof press; Full Body B has captain's chair knee raise, dead bug and side plank (2 sets each). Cardio + core and the light Saturday are trimmed so the week's ab work stays the same. A saved "always use" swap on the Cardio + core dead bug is dropped, since that exercise moved to Full Body B
+- Exercise animations checked one by one: flies, pec deck and lateral raises now sweep in an arc instead of folding the elbows mid-rep; incline, Bayesian curls, pushdowns and skull crushers turn around a still elbow; the hanging leg raise keeps the legs straight; the front squat holds the bar on the shoulders; the walking lunge takes a real step; the cable crunch curls all the way down
+- Every plain vegetable now says raw or cooked in its name (Carrot, raw / Carrot, cooked), and search results say "cooked" on cooked foods; favourites, logs and saved meals follow the renamed foods
+- Boiled versions of 14 vegetables (potato, carrot, cauliflower, cabbage, broccoli, peas, okra, spinach, beetroot, beans and more), plus raw green beans and radish (mooli)
+- Side dishes: kachumber and carrot-cucumber salad, green salad, sprouts salad, and cucumber, carrot, onion, tomato-onion, mint and potato raita
+- Mixed sabzis: aloo bhindi fry, gobi aloo matar, aloo methi, aloo capsicum, aloo palak, cabbage matar; South Indian beans, cauliflower and carrot-cabbage poriyal
+- Okra both ways: Bhindi fry (was Bhindi sabzi) and Bhindi masala (okra with tomato); "cauliflower potato" now finds aloo gobi
+- Karamani sundal comes as white or red
+- Plate: tap + on any food in Add food to put it on a plate, set each amount (1 banana, 1 carrot or grams), then add them all to a meal in one go, with Undo
+- "I cooked vegetables": pick one or more vegetables, say raw, boiled, fry or curry, how many katoris and how much oil (2½ tsp per katori pre-set), and the parts go on the plate (e.g. Carrot fry = Carrot, cooked + oil)
+- Do a different workout: on Today or any day in Plan, swap that day's workout with another day of the week (e.g. Back + Biceps on Monday, Chest + Triceps moves to Tuesday). This week only; done workouts can't be swapped, missed ones can; Undo swap while neither is done
+- Preview an exercise before picking it: on Add exercise and Replace, the eye button shows the moving figure and the how-to; pick it right there, and the exercises you already picked stay picked
+- Progress: see your trend over 1, 3 or 6 months, a year, all time or your own dates, by day, week or month; a summary in words ("Down 1.2 kg in the last 3 months · about 0.4 kg a week"), tap any point to read it, and How to read this explains the chart
+- Fixed: messages with Undo no longer cover a screen's bottom buttons
+- Fixed: setting up Kaya with a start date in the past no longer opens an empty "missed" weekly check-in straight after setup
+
 ## 1.1.0 (25/12/2026)
 
 - Weigh-in: the number fits between the − and + buttons on every iPhone, in kg or lb

@@ -4,7 +4,6 @@ import {
   bestE1rmByDate,
   bodyFatSeries,
   measurementChange,
-  rangeStart,
   recompositionHint,
   topLifts,
   weighInOutlierPct,
@@ -51,12 +50,6 @@ describe('body tracking (§19)', () => {
     );
     expect(series).toHaveLength(1);
     expect(series[0]?.pct).toBeCloseTo(22, 0);
-  });
-
-  it('range start: 4 W and 12 W count back from today, All has none', () => {
-    expect(rangeStart('4w', d('2026-12-28'))).toBe('2026-12-01');
-    expect(rangeStart('12w', d('2026-12-28'))).toBe('2026-10-06');
-    expect(rangeStart('all', d('2026-12-28'))).toBeNull();
   });
 
   it('best estimated 1RM per day, ignoring sets over 12 reps', () => {
