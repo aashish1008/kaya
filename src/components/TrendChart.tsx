@@ -94,8 +94,13 @@ export function TrendChart({
     if (box.width === 0) return;
     const vx = ((e.clientX - box.left) / box.width) * W;
     let best = 0;
+    let bestGap = Infinity;
     marks.forEach((m, i) => {
-      if (Math.abs(x(m.date) - vx) < Math.abs(x(marks[best]!.date) - vx)) best = i;
+      const gap = Math.abs(x(m.date) - vx);
+      if (gap < bestGap) {
+        best = i;
+        bestGap = gap;
+      }
     });
     select(best);
   };

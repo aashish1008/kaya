@@ -76,7 +76,7 @@ describe('Progress tab', () => {
     expect(await screen.findByRole('heading', { name: 'Progress' })).toBeInTheDocument();
     expect(screen.getByText('Since 14/12/2026')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Weight' })).toHaveAttribute('aria-checked', 'true');
-    const chart = screen.getByRole('img', { name: /Weight trend/ });
+    const chart = screen.getByRole('group', { name: /Weight trend/ });
     expect(chart).toHaveAccessibleName(/goal 74 kg/);
     expect(screen.getByRole('region', { name: 'Measurements' })).toHaveTextContent(
       /Waist\s*92(\.0)? cm/,
@@ -115,7 +115,7 @@ describe('Progress tab', () => {
     renderAt('/progress');
     await u.click(await screen.findByRole('radio', { name: 'Strength' }));
     expect(await screen.findByRole('radio', { name: /Barbell bench press/i })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /estimated 1-rep max/i })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: /estimated 1-rep max/i })).toBeInTheDocument();
   });
 });
 
