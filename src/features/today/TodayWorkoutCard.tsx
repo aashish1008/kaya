@@ -39,7 +39,7 @@ export function TodayWorkoutCard() {
     const day = week.week.days.find((d) => d.date === t) ?? null;
     const plan = day?.dayId ? (week.plans.get(day.dayId) ?? null) : null;
     const n = day ? sessions.findIndex((d) => d.date === day.date) + 1 : 0;
-    const canSwap = day ? swapOptions(week.week, day).length > 0 : false;
+    const canSwap = day && !open ? swapOptions(week.week, day, t).length > 0 : false;
     return {
       open,
       day,

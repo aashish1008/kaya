@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
-import { SubScreen } from '../../components/SubScreen';
+import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
 import { clearOverride, swapSessions } from '../../db/repos/plan';
+import { currentSchedule } from '../../db/repos/profile';
 import { isLocalDate, type LocalDate } from '../../domain/localDate';
 import { today } from '../../lib/clock';
 import { currentWeekIndex, swapOptions } from '../../lib/weekPlan';
@@ -13,7 +14,7 @@ import { dayShort } from './labels';
 import { loadWeek } from './weekData';
 import '../../components/screen.css';
 
-const STATUS: Record<string, string> = { missed: 'missed', today: 'today', upcoming: 'upcoming' };
+const STATUS: Record<string, string> = { missed: 'Missed', today: 'Today', upcoming: 'Upcoming' };
 
 /** Do a different workout (v1.2.0): swap this day's workout with another day of the week. */
 export function SwapDayScreen() {
@@ -26,7 +27,7 @@ export function SwapDayScreen() {
   const date = param && isLocalDate(param) ? (param as LocalDate) : null;
   const data = useLiveQuery(async () => {
     if (!date) return null;
-    const start = (await db.schedule.toArray())[0]?.start_date;
+    const start = (await currentSchedule(db))?.start_date;
     if (!start) return null;
     const week = await loadWeek(db, currentWeekIndex(start, date), t);
     const day = week?.week.days.find((d) => d.date === date);
@@ -44,7 +45,7 @@ export function SwapDayScreen() {
   }
   const { week, day } = data;
   const name = (id: string | null) => (id ? (week.plans.get(id)?.day.name ?? id) : '');
-  const options = swapOptions(week.week, day);
+  const options = swapOptions(week.week, day, t);
 
   const pick = async (other: LocalDate) => {
     setBusy(true);
@@ -71,24 +72,18 @@ export function SwapDayScreen() {
         from the week.
       </p>
       {options.length ? (
-        <div className="list-card">
+        <ListCard label="Workouts to swap with">
           {options.map((o) => (
-            <button
+            <ListRow
               key={o.date}
-              type="button"
-              className="list-row"
+              title={name(o.dayId)}
+              sub={`${dayShort(o.date)} · ${STATUS[o.status] ?? o.status}`}
+              label={`Swap with ${name(o.dayId)}, ${dayShort(o.date)}`}
               disabled={busy}
               onClick={() => void pick(o.date)}
-            >
-              <span className="list-row__main">
-                <span className="list-row__title">{name(o.dayId)}</span>
-                <span className="list-row__sub">
-                  {dayShort(o.date)} · {STATUS[o.status] ?? o.status}
-                </span>
-              </span>
-            </button>
+            />
           ))}
-        </div>
+        </ListCard>
       ) : (
         <p className="empty">No other workout this week can be swapped.</p>
       )}

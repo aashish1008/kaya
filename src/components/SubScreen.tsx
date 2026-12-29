@@ -69,10 +69,11 @@ type RowProps = {
   tone?: 'accent' | 'good' | 'muted' | undefined;
   onClick?: (() => void) | undefined;
   label?: string;
+  disabled?: boolean;
 };
 
 /** A row in a list card: title + sub on the left, value on the right (mockup pattern). */
-export function ListRow({ title, sub, value, tone, onClick, label }: RowProps) {
+export function ListRow({ title, sub, value, tone, onClick, label, disabled }: RowProps) {
   const body = (
     <>
       <span className="list-row__main">
@@ -85,7 +86,13 @@ export function ListRow({ title, sub, value, tone, onClick, label }: RowProps) {
     </>
   );
   return onClick ? (
-    <button type="button" className="list-row" onClick={onClick} aria-label={label}>
+    <button
+      type="button"
+      className="list-row"
+      onClick={onClick}
+      aria-label={label}
+      disabled={disabled}
+    >
       {body}
     </button>
   ) : (

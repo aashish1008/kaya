@@ -81,8 +81,9 @@ export function DayDetailScreen() {
   const { week, day, plan, states, open } = data;
   const fail = (e: unknown) => void logDiagnostic(db, e, { screen: 'day_detail' });
   const sunday = sundayFor(week.week, day, t);
-  const canSwap = swapOptions(week.week, day).length > 0;
-  const undoSwap = canUndoSwap(week.week, day);
+  // No swap or undo while a workout is in progress (it would lose credit for that workout).
+  const canSwap = !open && swapOptions(week.week, day, t).length > 0;
+  const undoSwap = !open && canUndoSwap(week.week, day);
   const cardio = (plan?.day.cardio ?? null) as Cardio | null;
   const minutes = plan ? estimateMinutes(plan.items.map((i) => i.pe)) : 0;
 
@@ -164,7 +165,7 @@ export function DayDetailScreen() {
   const eyebrow = [
     formatDisplayDate(day.date),
     day.movedFrom ? `moved from ${formatShortDate(day.movedFrom).slice(0, 5)}` : null,
-    day.swappedWith ? `Swapped with ${dayShort(day.swappedWith)}` : null,
+    day.swappedWith ? `swapped with ${dayShort(day.swappedWith)}` : null,
     plan.custom ? `≈ ${minutes} min` : `≈ ${minutes} of ${week.budgetMin} min`,
   ]
     .filter(Boolean)
@@ -243,36 +244,52 @@ export function DayDetailScreen() {
                     : 'Start now'}
               </button>
             </div>
-            <div className="bottom-actions__row">
-              <button
-                type="button"
-                className="btn-lg btn-lg--secondary"
-                disabled={busy}
-                onClick={() =>
-                  void run(
-                    () => skipSession(db, day.date, plan.day.id),
-                    () => navigate('/plan'),
-                  )
-                }
-              >
-                Skip
-              </button>
-              {sunday ? (
+            {day.swappedWith ? (
+              // A swapped day: Skip and Move to Sunday would break the pair; undo the swap first.
+              undoSwap ? (
+                <div className="bottom-actions__row">
+                  <button
+                    type="button"
+                    className="btn-lg btn-lg--secondary"
+                    disabled={busy}
+                    onClick={() => void run(() => clearOverride(db, day.date))}
+                  >
+                    Undo swap
+                  </button>
+                </div>
+              ) : null
+            ) : (
+              <div className="bottom-actions__row">
                 <button
                   type="button"
                   className="btn-lg btn-lg--secondary"
                   disabled={busy}
                   onClick={() =>
                     void run(
-                      () => moveSession(db, day.date, plan.day.id, sunday),
+                      () => skipSession(db, day.date, plan.day.id),
                       () => navigate('/plan'),
                     )
                   }
                 >
-                  Move to Sunday
+                  Skip
                 </button>
-              ) : null}
-            </div>
+                {sunday ? (
+                  <button
+                    type="button"
+                    className="btn-lg btn-lg--secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      void run(
+                        () => moveSession(db, day.date, plan.day.id, sunday),
+                        () => navigate('/plan'),
+                      )
+                    }
+                  >
+                    Move to Sunday
+                  </button>
+                ) : null}
+              </div>
+            )}
           </>
         )
       }
@@ -281,6 +298,11 @@ export function DayDetailScreen() {
       {plan.custom || !isEditing ? (
         <div className="chip-row">
           {plan.custom ? <span className="tag tag--accent">Your version</span> : null}
+          {!isEditing && canSwap ? (
+            <Link className="btn-sm" to={`/plan/day/${day.date}/swap`}>
+              Do a different workout
+            </Link>
+          ) : null}
           {!isEditing ? (
             <button
               type="button"
@@ -417,25 +439,6 @@ export function DayDetailScreen() {
           Cardio: {cardio.modes.join(' or ')} for {cardio.minutes[0]}–{cardio.minutes[1]} min at an
           easy pace, then the core work above.
         </p>
-      ) : null}
-      {!isEditing && (canSwap || undoSwap) ? (
-        <div className="swap-links">
-          {canSwap ? (
-            <Link className="text-btn" to={`/plan/day/${day.date}/swap`}>
-              Do a different workout
-            </Link>
-          ) : null}
-          {undoSwap ? (
-            <button
-              type="button"
-              className="text-btn"
-              disabled={busy}
-              onClick={() => void run(() => clearOverride(db, day.date))}
-            >
-              Undo swap
-            </button>
-          ) : null}
-        </div>
       ) : null}
       {sunday && day.status !== 'done' && !isEditing ? (
         <p className="hint">

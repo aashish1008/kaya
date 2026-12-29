@@ -573,7 +573,3 @@
 .cook-dish + .cook-dish {
   border-top: 1px solid var(--border);
 }
-.list-row:disabled {
-  opacity: 0.4;
-  cursor: default;
-}

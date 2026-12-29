@@ -75,17 +75,28 @@ describe('Do a different workout (swap days)', () => {
     const options = screen.getAllByRole('button').map((b) => b.textContent ?? '');
     expect(options.some((o) => o.includes('Back + Biceps') && o.includes('Tue 22/12'))).toBe(true);
     expect(options.some((o) => o.includes('27/12'))).toBe(false); // Sunday rest
-    await u.click(screen.getByRole('button', { name: /^Back \+ Biceps.*Tue 22\/12/ }));
+    await u.click(screen.getByRole('button', { name: 'Swap with Back + Biceps, Tue 22/12' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/plan/day/2026-12-21'));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Back + Biceps' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Swapped with Tue 22\/12 ·/)).toBeInTheDocument(); // day subtitle
+    expect(screen.getByText(/swapped with Tue 22\/12 ·/)).toBeInTheDocument(); // day subtitle
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Move to Sunday' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument(); // toast
     await u.click(screen.getByRole('button', { name: 'Undo swap' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Chest + Triceps' }),
     ).toBeInTheDocument();
+  });
+
+  it('no swap while a workout is in progress', async () => {
+    await startSession(db, { name: 'Chest + Triceps', programDayId: 'split_chest_tri' });
+    renderAt(MON);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Chest + Triceps' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Do a different workout/ })).toBeNull();
   });
 
   it('a done workout offers no swap', async () => {
