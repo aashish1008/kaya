@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0 (29/12/2026)
+
 - Onboarding asks when you usually train (morning, afternoon or evening, with the exact time; default evening 19:00); change it in Settings. Today shows "Planned for 19:00" and, for evening sessions, a note about caffeine and sleep
 - More ab variety on full-body days: Full Body A has plank, reverse crunch and Pallof press; Full Body B has captain's chair knee raise, dead bug and side plank (2 sets each). Cardio + core and the light Saturday are trimmed so the week's ab work stays the same. A saved "always use" swap on the Cardio + core dead bug is dropped, since that exercise moved to Full Body B
 - Exercise animations checked one by one: flies, pec deck and lateral raises now sweep in an arc instead of folding the elbows mid-rep; incline, Bayesian curls, pushdowns and skull crushers turn around a still elbow; the hanging leg raise keeps the legs straight; the front squat holds the bar on the shoulders; the walking lunge takes a real step; the cable crunch curls all the way down
