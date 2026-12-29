@@ -11,14 +11,15 @@ const line = [
 describe('TrendChart', () => {
   it('draws an area under the line and labels dates and values', () => {
     const { container } = render(
-      <TrendChart label="Weight" line={line} unit="kg" decimals={1} goal={100} />,
+      <TrendChart label="Weight" line={line} unit="kg" decimals={1} goal={107} />,
     );
     expect(container.querySelector('.trend-chart__area')).not.toBeNull();
+    expect(container.querySelector('.trend-chart__goal')).not.toBeNull(); // near: drawn
     expect(screen.getByText('01/12')).toBeInTheDocument();
     expect(screen.getByText('15/12')).toBeInTheDocument();
     expect(screen.getByText('110.0')).toBeInTheDocument(); // high
-    expect(screen.getByText('100.0')).toBeInTheDocument(); // low (goal)
-    expect(screen.getByText('Goal 100 kg')).toBeInTheDocument();
+    expect(screen.getByText('107.0')).toBeInTheDocument(); // low (goal)
+    expect(screen.getByText('Goal 107 kg')).toBeInTheDocument();
   });
 
   it('selects points by tap and with the arrow keys', () => {
@@ -62,5 +63,14 @@ describe('TrendChart', () => {
     );
     const items = screen.getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual(['Week 1', 'Week 2', 'Week 3']);
+  });
+
+  it('a goal far from the readings is named, not drawn, so the line stays readable', () => {
+    const { container } = render(
+      <TrendChart label="Weight" line={line} unit="kg" decimals={1} goal={90} />,
+    );
+    expect(container.querySelector('.trend-chart__goal')).toBeNull();
+    expect(screen.getByText('Goal 90 kg · below')).toBeInTheDocument();
+    expect(screen.getByText('108.4')).toBeInTheDocument(); // scale from the data
   });
 });

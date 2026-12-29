@@ -118,7 +118,7 @@ export function ProgressScreen() {
   let goalValue: number | null = null;
   let unit = 'kg';
   let name = 'Weight trend';
-  let countWord = 'weigh-in';
+  let countWord = 'weigh\u2011in';
   // Body fat is an estimate ± 3–4 %: a decimal would suggest precision it doesn't have.
   const decimals = metric === 'bodyfat' ? 0 : 1;
   if (metric === 'weight') {

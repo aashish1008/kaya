@@ -144,7 +144,7 @@ describe('Progress periods (v1.2.0)', () => {
     expect(
       screen.getByText(/^Down [\d.]+ kg in the last 3 months · about [\d.]+ kg a week$/),
     ).toBeInTheDocument();
-    expect(readout()).toHaveTextContent(/^Week of 21\/12 · average 79\.0 kg · 1 weigh-in$/);
+    expect(readout()).toHaveTextContent(/^Week of 21\/12 · average 79\.0 kg · 1 weigh.in$/);
   });
 
   it('a shorter range shows days; arrow keys move between points', async () => {

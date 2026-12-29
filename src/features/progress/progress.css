@@ -20,9 +20,10 @@
 }
 .progress-chart__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--gap-sm);
+  gap: 0 var(--gap-sm);
 }
 .progress-chart__value {
   margin: 0;
@@ -387,7 +388,8 @@
   line-height: 1.35;
 }
 .progress-chart__caption {
-  margin: 0;
+  margin: -4px 0 0;
+  flex-basis: 100%;
   color: var(--text-muted);
   font-size: 13px;
 }

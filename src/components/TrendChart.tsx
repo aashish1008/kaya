@@ -54,7 +54,13 @@ export function TrendChart({
   const first = dates[0] as LocalDate;
   const last = dates[dates.length - 1] as LocalDate;
   const span = Math.max(1, daysBetween(first, last));
-  const values = [...all.map((p) => p.value), ...(goal != null ? [goal] : [])];
+  const dataMin = Math.min(...all.map((p) => p.value));
+  const dataMax = Math.max(...all.map((p) => p.value));
+  // A goal far from the readings would flatten the line: name it instead of drawing it.
+  const reach = Math.max(dataMax - dataMin, 1);
+  const goalDrawn = goal != null && goal >= dataMin - reach && goal <= dataMax + reach;
+  const goalSide = goal == null || goalDrawn ? '' : goal < dataMin ? ' · below' : ' · above';
+  const values = [...all.map((p) => p.value), ...(goalDrawn && goal != null ? [goal] : [])];
   let min = Math.min(...values);
   let max = Math.max(...values);
   const lo = min;
@@ -126,7 +132,7 @@ export function TrendChart({
         onPointerMove={onPointer}
       >
         {area ? <path className="trend-chart__area" d={area} /> : null}
-        {goal != null ? (
+        {goalDrawn && goal != null ? (
           <line
             className="trend-chart__goal"
             x1={PAD}
@@ -174,6 +180,7 @@ export function TrendChart({
         {goal != null ? (
           <span className="trend-chart__goal-label">
             Goal {goal} {unit}
+            {goalSide}
           </span>
         ) : null}
         <span>{formatShortDate(last).slice(0, 5)}</span>
