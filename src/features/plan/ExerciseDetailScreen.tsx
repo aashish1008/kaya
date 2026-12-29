@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
@@ -8,12 +7,7 @@ import { formatDisplayDate, formatShortDate, type LocalDate } from '../../domain
 import { e1rmEpley } from '../../domain/progression';
 import { e1rmHistory, isAssisted, isLoaded } from '../../lib/training';
 import { equipmentLabel, muscleLabel } from './labels';
-import { ExerciseAnimation } from '../exercise/ExerciseAnimation';
-import type { Muscle } from '../../domain/volume';
-
-// three.js and the 3D man load only when an exercise is opened (and are precached for offline).
-const ExerciseView3D = lazy(() => import('../exercise/3d/ExerciseView3D'));
-import { HowTo } from '../exercise/HowTo';
+import { ExerciseHowToView } from '../exercise/ExerciseHowToView';
 import '../../components/screen.css';
 import './plan.css';
 
@@ -110,7 +104,6 @@ export function ExerciseDetailScreen() {
       return { s, text: w > 0 ? `${Number(w.toFixed(2))} kg × ${reps}` : `× ${reps}` };
     });
   const first = [...sessions.values()].sort((a, b) => a.started_at - b.started_at)[0];
-  const cues = ex.cues ? ex.cues.split('\n').filter(Boolean) : [];
   const eyebrow = [ex.primary_muscle, ...ex.secondary_muscles].map(muscleLabel).join(' · ');
 
   return (
@@ -141,29 +134,7 @@ export function ExerciseDetailScreen() {
         {ex.load === 'time' ? <span className="tag">Hold for time</span> : null}
       </div>
 
-      <Suspense fallback={<ExerciseAnimation exerciseId={ex.id} name={ex.name} />}>
-        <ExerciseView3D
-          exerciseId={ex.id}
-          name={ex.name}
-          primary={[ex.primary_muscle as Muscle]}
-          secondary={ex.secondary_muscles as Muscle[]}
-        />
-      </Suspense>
-
-      {ex.howto ? (
-        <HowTo howto={ex.howto} />
-      ) : cues.length ? (
-        <section className="list-card" aria-labelledby="howto-title">
-          <span id="howto-title" className="list-card__title">
-            How to
-          </span>
-          <ol className="howto">
-            {cues.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+      <ExerciseHowToView exercise={ex} />
 
       {showMax ? (
         <section className="list-card" aria-labelledby="max-title">
