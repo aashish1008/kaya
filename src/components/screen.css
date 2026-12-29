@@ -453,3 +453,16 @@ a.list-row {
   margin: 11px 4px 11px 0;
   accent-color: var(--accent);
 }
+
+/* v1.2.0: Do a different workout / Undo swap on Day detail. */
+.swap-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-md);
+  margin-top: var(--gap-md);
+}
+.swap-links .text-btn {
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+}

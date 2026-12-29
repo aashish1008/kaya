@@ -1,5 +1,6 @@
 import type { Exercise, ProgramExercise } from '../../db/schema';
 import { sessionSeconds } from '../../domain/sessionFit';
+import { formatDisplayDate, type LocalDate } from '../../domain/localDate';
 
 const MUSCLES: Record<string, string> = {
   chest: 'Chest',
@@ -78,3 +79,6 @@ export function estimateMinutes(pes: Pick<ProgramExercise, 'sets' | 'rest_sec'>[
   const sec = sessionSeconds(pes);
   return Math.max(10, Math.round(sec / 60 / 5) * 5);
 }
+
+/** "Tue 22/12": weekday and day/month, for swap and move labels. */
+export const dayShort = (d: LocalDate) => formatDisplayDate(d).replace(/\/\d{4}$/, '');

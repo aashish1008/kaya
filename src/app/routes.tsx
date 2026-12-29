@@ -5,6 +5,7 @@ import { ProfileGate } from './ProfileGate';
 import { TodayScreen } from '../features/today/TodayScreen';
 import { PlanScreen } from '../features/plan/PlanScreen';
 import { ProgramScreen } from '../features/plan/ProgramScreen';
+import { SwapDayScreen } from '../features/plan/SwapDayScreen';
 import { AddExerciseScreen } from '../features/plan/AddExerciseScreen';
 import { DayDetailScreen } from '../features/plan/DayDetailScreen';
 import { ExerciseDetailScreen } from '../features/plan/ExerciseDetailScreen';
@@ -47,6 +48,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: 'plan/day/:date', element: <DayDetailScreen /> },
       { path: 'plan/day/:date/add', element: <AddExerciseScreen /> },
+      { path: 'plan/day/:date/swap', element: <SwapDayScreen /> },
       { path: 'exercise/:id', element: <ExerciseDetailScreen /> },
       { path: 'exercise/:id/replace', element: <ReplaceScreen /> },
       { path: 'workout', element: <WorkoutScreen /> },

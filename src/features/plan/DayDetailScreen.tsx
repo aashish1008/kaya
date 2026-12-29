@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ListCard, ListRow, SubScreen } from '../../components/SubScreen';
 import { useDb } from '../../db/DbContext';
 import { logDiagnostic } from '../../db/repos/meta';
@@ -24,8 +24,8 @@ import {
   type LocalDate,
 } from '../../domain/localDate';
 import { today } from '../../lib/clock';
-import { currentWeekIndex, sundayFor } from '../../lib/weekPlan';
-import { estimateMinutes, muscleLabel, restLabel, setsReps, weightText } from './labels';
+import { canUndoSwap, currentWeekIndex, sundayFor, swapOptions } from '../../lib/weekPlan';
+import { dayShort, estimateMinutes, muscleLabel, restLabel, setsReps, weightText } from './labels';
 import { startPlannedSession } from '../workout/sessionData';
 import { loadWeek, musclesOf, plannedWeekVolume, timesInWeek } from './weekData';
 import '../../components/screen.css';
@@ -81,6 +81,8 @@ export function DayDetailScreen() {
   const { week, day, plan, states, open } = data;
   const fail = (e: unknown) => void logDiagnostic(db, e, { screen: 'day_detail' });
   const sunday = sundayFor(week.week, day, t);
+  const canSwap = swapOptions(week.week, day).length > 0;
+  const undoSwap = canUndoSwap(week.week, day);
   const cardio = (plan?.day.cardio ?? null) as Cardio | null;
   const minutes = plan ? estimateMinutes(plan.items.map((i) => i.pe)) : 0;
 
@@ -162,6 +164,7 @@ export function DayDetailScreen() {
   const eyebrow = [
     formatDisplayDate(day.date),
     day.movedFrom ? `moved from ${formatShortDate(day.movedFrom).slice(0, 5)}` : null,
+    day.swappedWith ? `Swapped with ${dayShort(day.swappedWith)}` : null,
     plan.custom ? `≈ ${minutes} min` : `≈ ${minutes} of ${week.budgetMin} min`,
   ]
     .filter(Boolean)
@@ -414,6 +417,25 @@ export function DayDetailScreen() {
           Cardio: {cardio.modes.join(' or ')} for {cardio.minutes[0]}–{cardio.minutes[1]} min at an
           easy pace, then the core work above.
         </p>
+      ) : null}
+      {!isEditing && (canSwap || undoSwap) ? (
+        <div className="swap-links">
+          {canSwap ? (
+            <Link className="text-btn" to={`/plan/day/${day.date}/swap`}>
+              Do a different workout
+            </Link>
+          ) : null}
+          {undoSwap ? (
+            <button
+              type="button"
+              className="text-btn"
+              disabled={busy}
+              onClick={() => void run(() => clearOverride(db, day.date))}
+            >
+              Undo swap
+            </button>
+          ) : null}
+        </div>
       ) : null}
       {sunday && day.status !== 'done' && !isEditing ? (
         <p className="hint">

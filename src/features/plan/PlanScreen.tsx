@@ -92,7 +92,9 @@ export function PlanScreen() {
               ? `Moved to ${formatShortDate(d.movedTo).slice(0, 5)}`
               : d.movedFrom
                 ? 'Moved here'
-                : (TAG[d.status] ?? '');
+                : d.swappedWith && d.status !== 'done'
+                  ? 'Swapped'
+                  : (TAG[d.status] ?? '');
           return (
             <li key={d.date}>
               <Link
