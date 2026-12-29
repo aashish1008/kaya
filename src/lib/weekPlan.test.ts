@@ -140,14 +140,21 @@ describe('swapping two workouts in a week', () => {
   it('offers missed and upcoming days, never done, rest or the day itself', () => {
     // Today Wed 23/12: Mon missed, Tue done.
     const w = week([{ date: d('2026-12-22'), program_day_id: 'split_back_bi', ended_at: 5 }]);
-    expect(swapOptions(w, w.days[2]!).map((x) => x.date)).toEqual([
+    expect(swapOptions(w, w.days[2]!, TODAY).map((x) => x.date)).toEqual([
       '2026-12-21',
       '2026-12-24',
       '2026-12-25',
       '2026-12-26',
     ]);
-    expect(swapOptions(w, w.days[1]!)).toEqual([]); // done
-    expect(swapOptions(w, w.days[6]!)).toEqual([]); // rest
+    expect(swapOptions(w, w.days[1]!, TODAY)).toEqual([]); // done
+    expect(swapOptions(w, w.days[6]!, TODAY)).toEqual([]); // rest
+    // From a missed day: only today or later (two missed days swapping changes nothing).
+    expect(swapOptions(w, w.days[0]!, TODAY).map((x) => x.date)).toEqual([
+      '2026-12-23',
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-26',
+    ]);
   });
 
   it('a swapped, skipped or moved day is not offered and cannot start a swap', () => {
@@ -169,8 +176,16 @@ describe('swapping two workouts in a week', () => {
         },
       ],
     );
-    expect(swapOptions(w, w.days[2]!).map((x) => x.date)).toEqual(['2026-12-26']);
-    expect(swapOptions(w, w.days[0]!)).toEqual([]);
-    expect(swapOptions(w, w.days[6]!)).toEqual([]); // Sunday holds the moved session
+    expect(swapOptions(w, w.days[2]!, TODAY).map((x) => x.date)).toEqual(['2026-12-26']);
+    expect(swapOptions(w, w.days[0]!, TODAY)).toEqual([]);
+    expect(swapOptions(w, w.days[6]!, TODAY)).toEqual([]); // Sunday holds the moved session
+    // A swapped day can't move to Sunday (undo the swap first).
+    expect(sundayFor(week([], monTue), week([], monTue).days[1]!, TODAY)).toBeNull();
+  });
+
+  it('only this week: last week and next week offer no swaps', () => {
+    const w = week();
+    expect(swapOptions(w, w.days[3]!, d('2026-12-30'))).toEqual([]);
+    expect(swapOptions(w, w.days[3]!, d('2026-12-18'))).toEqual([]);
   });
 });

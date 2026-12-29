@@ -165,10 +165,20 @@ const OPEN: readonly DayStatus[] = ['today', 'upcoming', 'missed'];
 const swappable = (d: PlanDay) =>
   d.dayId != null && OPEN.includes(d.status) && !d.swappedWith && !d.movedFrom && !d.movedTo;
 
-/** Days of the week this day's workout can swap with (v1.2.0: done never, missed yes). */
-export function swapOptions(week: PlanWeek, day: PlanDay): PlanDay[] {
+/**
+ * Days of the week this day's workout can swap with (v1.2.0): this week only, done never,
+ * missed yes, but two missed days don't swap with each other (nothing would change).
+ */
+export function swapOptions(week: PlanWeek, day: PlanDay, today: LocalDate): PlanDay[] {
+  if (compareLocalDate(today, week.from) < 0 || compareLocalDate(today, week.to) > 0) return [];
   if (!swappable(day)) return [];
-  return week.days.filter((d) => d.date !== day.date && d.dayId !== day.dayId && swappable(d));
+  return week.days.filter(
+    (d) =>
+      d.date !== day.date &&
+      d.dayId !== day.dayId &&
+      swappable(d) &&
+      !(day.status === 'missed' && d.status === 'missed'),
+  );
 }
 
 /** A swap can be undone while neither of its two workouts is done. */
@@ -191,6 +201,7 @@ export function toSessionMoves(overrides: readonly Override[]): SessionMove[] {
  */
 export function sundayFor(week: PlanWeek, day: PlanDay, today: LocalDate): LocalDate | null {
   const sunday = week.to;
+  if (day.swappedWith) return null; // undo the swap first
   if (day.dayId == null || day.date === sunday || isoWeekday(day.date) === 7) return null;
   if (!['today', 'upcoming', 'missed'].includes(day.status)) return null;
   if (compareLocalDate(today, sunday) > 0) return null;

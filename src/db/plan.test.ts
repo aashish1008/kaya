@@ -69,6 +69,31 @@ describe('swapping two workouts in a week', () => {
     expect(await overridesBetween(db, MON, d('2026-12-27'))).toEqual([]);
   });
 
+  it('Skip and Move to Sunday are refused on a swapped day; undo leaves other rows alone', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    await swapSessions(db, MON, TUE, MON);
+    await expect(skipSession(db, MON, 'split_back_bi')).rejects.toThrow('Undo the swap first');
+    await expect(moveSession(db, MON, 'split_back_bi', d('2026-12-27'))).rejects.toThrow(
+      'Undo the swap first',
+    );
+    expect(await overridesBetween(db, MON, d('2026-12-27'))).toHaveLength(2);
+    // A skip elsewhere in the week survives undoing the swap.
+    await skipSession(db, d('2026-12-24'), 'split_shoulders_abs');
+    await clearOverride(db, MON);
+    expect((await overridesBetween(db, MON, d('2026-12-27'))).map((r) => r.kind)).toEqual([
+      'skipped',
+    ]);
+  });
+
+  it('no swap or undo while a workout on one of those days is in progress', async () => {
+    const db = getDb();
+    await onboardTestUser(db);
+    const s = await startSession(db, { name: 'Chest + Triceps', programDayId: 'split_chest_tri' });
+    await db.workout_session.update(s.id, { date: MON });
+    await expect(swapSessions(db, MON, TUE, MON)).rejects.toThrow('workout in progress');
+  });
+
   it('a backup keeps the swap', async () => {
     const db = getDb();
     await onboardTestUser(db);

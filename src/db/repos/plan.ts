@@ -62,6 +62,7 @@ export async function moveSession(
     throw new Error('A session can only move to the Sunday of the same week');
   }
   const existing = await db.schedule_override.where('date').equals(date).first();
+  if (existing?.kind === 'swapped') throw new Error('Undo the swap first');
   return putRow(db, 'schedule_override', {
     id: existing?.id ?? newId(),
     date,
@@ -78,6 +79,7 @@ export async function skipSession(
   programDayId: string,
 ): Promise<ScheduleOverride> {
   const existing = await db.schedule_override.where('date').equals(date).first();
+  if (existing?.kind === 'swapped') throw new Error('Undo the swap first');
   return putRow(db, 'schedule_override', {
     id: existing?.id ?? newId(),
     date,
@@ -92,9 +94,13 @@ export async function skipSession(
 export async function clearOverride(db: KayaDB, date: LocalDate): Promise<void> {
   await db.transaction('rw', db.schedule_override, async () => {
     const row = await db.schedule_override.where('date').equals(date).first();
-    // A swap is two rows: undoing either day puts both back.
+    // A swap is two rows: undoing either day puts both back (only its own partner row).
     if (row?.kind === 'swapped' && row.to_date) {
-      await db.schedule_override.where('date').equals(row.to_date).delete();
+      await db.schedule_override
+        .where('date')
+        .equals(row.to_date)
+        .filter((o) => o.kind === 'swapped' && o.to_date === date)
+        .delete();
     }
     await db.schedule_override.where('date').equals(date).delete();
   });
@@ -128,8 +134,11 @@ export async function swapSessions(
       sessions,
       overrides,
     });
+    if (sessions.some((x) => x.ended_at == null && (x.date === a || x.date === b))) {
+      throw new Error('There is a workout in progress on one of these days');
+    }
     const dayA = week.days.find((x) => x.date === a);
-    const dayB = dayA && swapOptions(week, dayA).find((x) => x.date === b);
+    const dayB = dayA && swapOptions(week, dayA, today).find((x) => x.date === b);
     if (!dayA?.dayId || !dayB?.dayId) throw new Error("These workouts can't be swapped");
     const at = nowMs();
     await db.schedule_override.bulkPut([
