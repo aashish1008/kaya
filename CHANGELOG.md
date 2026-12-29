@@ -11,6 +11,7 @@
 - Plate: tap + on any food in Add food to put it on a plate, set each amount (1 banana, 1 carrot or grams), then add them all to a meal in one go, with Undo
 - "I cooked vegetables": pick one or more vegetables, say raw, boiled, fry or curry, how many katoris and how much oil (2½ tsp per katori pre-set), and the parts go on the plate (e.g. Carrot fry = Carrot, cooked + oil)
 - Do a different workout: on Today or any day in Plan, swap that day's workout with another day of the week (e.g. Back + Biceps on Monday, Chest + Triceps moves to Tuesday). This week only; done workouts can't be swapped, missed ones can; Undo swap while neither is done
+- Preview an exercise before picking it: on Add exercise and Replace, the eye button shows the moving figure and the how-to; pick it right there, and the exercises you already picked stay picked
 - Fixed: messages with Undo no longer cover a screen's bottom buttons
 - Fixed: setting up Kaya with a start date in the past no longer opens an empty "missed" weekly check-in straight after setup
 
