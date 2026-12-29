@@ -165,3 +165,56 @@
   color: var(--text-muted);
   font-size: 13px;
 }
+
+/* v1.2.0: exercise preview sheet (Add exercise, Replace). */
+.preview-sheet {
+  max-height: calc(100dvh - var(--safe-top) - 24px);
+  gap: var(--gap-md);
+}
+.preview-sheet__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gap-sm);
+}
+.preview-sheet__close {
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--field);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.preview-sheet__body {
+  overflow-y: auto;
+  min-height: 0;
+  display: grid;
+  gap: var(--gap-md);
+  overscroll-behavior: contain;
+}
+.pick-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--touch-min);
+  align-items: center;
+  gap: var(--gap-xs);
+}
+.pick-row + .pick-row {
+  border-top: 1px solid var(--border);
+}
+.pick-row__preview {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--field);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
