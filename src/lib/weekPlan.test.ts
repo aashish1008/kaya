@@ -1,6 +1,13 @@
 import { localDate as d } from '../domain/localDate';
 import { seedPrograms, weekPatternOf } from './programs';
-import { planWeek, sundayFor, weekRangeLabel, type Override } from './weekPlan';
+import {
+  canUndoSwap,
+  planWeek,
+  sundayFor,
+  swapOptions,
+  weekRangeLabel,
+  type Override,
+} from './weekPlan';
 
 const pattern = weekPatternOf(seedPrograms(), 'beginner_alt');
 const START = d('2026-12-14');
@@ -94,5 +101,76 @@ describe('plan week statuses', () => {
 
   it('week ranges across months', () => {
     expect(weekRangeLabel(d('2026-12-28'), d('2027-01-03'))).toBe('28/12/2026–03/01/2027');
+  });
+});
+
+describe('swapping two workouts in a week', () => {
+  const swap = (a: string, aDay: string, b: string, bDay: string): Override[] => [
+    { date: d(a), kind: 'swapped', program_day_id: bDay, to_date: d(b) },
+    { date: d(b), kind: 'swapped', program_day_id: aDay, to_date: d(a) },
+  ];
+  const monTue = swap('2026-12-21', 'split_chest_tri', '2026-12-22', 'split_back_bi');
+
+  it('puts each workout on the other day, with normal statuses', () => {
+    const w = week([], monTue);
+    expect(w.days[0]).toMatchObject({
+      dayId: 'split_back_bi',
+      status: 'missed',
+      swappedWith: '2026-12-22',
+    });
+    expect(w.days[1]).toMatchObject({
+      dayId: 'split_chest_tri',
+      status: 'missed',
+      swappedWith: '2026-12-21',
+    });
+    expect(w.days[2]?.swappedWith).toBeNull();
+  });
+
+  it('the swapped workout counts as done on its new day', () => {
+    const w = week(
+      [{ date: d('2026-12-21'), program_day_id: 'split_back_bi', ended_at: 5 }],
+      monTue,
+    );
+    expect(w.days[0]?.status).toBe('done');
+    expect(canUndoSwap(w, w.days[0]!)).toBe(false);
+    expect(canUndoSwap(w, w.days[1]!)).toBe(false);
+    expect(canUndoSwap(week([], monTue), week([], monTue).days[1]!)).toBe(true);
+  });
+
+  it('offers missed and upcoming days, never done, rest or the day itself', () => {
+    // Today Wed 23/12: Mon missed, Tue done.
+    const w = week([{ date: d('2026-12-22'), program_day_id: 'split_back_bi', ended_at: 5 }]);
+    expect(swapOptions(w, w.days[2]!).map((x) => x.date)).toEqual([
+      '2026-12-21',
+      '2026-12-24',
+      '2026-12-25',
+      '2026-12-26',
+    ]);
+    expect(swapOptions(w, w.days[1]!)).toEqual([]); // done
+    expect(swapOptions(w, w.days[6]!)).toEqual([]); // rest
+  });
+
+  it('a swapped, skipped or moved day is not offered and cannot start a swap', () => {
+    const w = week(
+      [],
+      [
+        ...monTue,
+        {
+          date: d('2026-12-24'),
+          kind: 'skipped',
+          program_day_id: 'split_shoulders_abs',
+          to_date: null,
+        },
+        {
+          date: d('2026-12-25'),
+          kind: 'moved',
+          program_day_id: 'split_chest_tri_2',
+          to_date: d('2026-12-27'),
+        },
+      ],
+    );
+    expect(swapOptions(w, w.days[2]!).map((x) => x.date)).toEqual(['2026-12-26']);
+    expect(swapOptions(w, w.days[0]!)).toEqual([]);
+    expect(swapOptions(w, w.days[6]!)).toEqual([]); // Sunday holds the moved session
   });
 });
