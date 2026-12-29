@@ -1,6 +1,5 @@
 import { bodyFatNavyMale } from './bodyfat';
 import {
-  PROGRESS_RANGE_DAYS,
   RECOMP_MAX_LOSS_PCT_WEEK,
   RECOMP_WAIST_DROP_CM,
   REMEASURE_GAP_CM,
@@ -8,7 +7,7 @@ import {
   STRENGTH_TOP_LIFTS,
   WEIGH_IN_OUTLIER_PCT,
 } from './constants';
-import { addDays, type LocalDate } from './localDate';
+import { type LocalDate } from './localDate';
 import { e1rmEpley } from './progression';
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -54,13 +53,6 @@ export function bodyFatSeries(
     const bf = bodyFatNavyMale({ waistCm: r.waist_navel_cm, neckCm: r.neck_cm, heightCm });
     return bf.ok ? [{ date: r.date, pct: bf.value }] : [];
   });
-}
-
-export type ProgressRange = '4w' | '12w' | 'all';
-
-/** First date shown for a range (inclusive), or null for All. */
-export function rangeStart(range: ProgressRange, today: LocalDate): LocalDate | null {
-  return range === 'all' ? null : addDays(today, 1 - PROGRESS_RANGE_DAYS[range]);
 }
 
 /** Best Epley estimate per day (sets over 12 reps give none), oldest first. */

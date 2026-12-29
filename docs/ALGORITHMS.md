@@ -154,7 +154,16 @@ Reasons: default oil 2½ tsp per katori, from the median fat of the 14 vegetable
 //   third look (the user can still save). One reading alone is used as is.
 // Grid: latest value of each site and its change since the first measurement of that site.
 // Body fat series: §8 for every measurement with waist and neck (height from the profile).
-// Ranges: 4 W = last 28 days incl. today, 12 W = 84 days, All = everything.
+// Ranges (v1.2.0, src/domain/progressSeries.ts): 1M / 3M / 6M / 1Y = from (today − N calendar
+//   months, day clamped to the month's length) + 1 day, through today; All = everything;
+//   Custom = the user's from–to (to ≤ today).
+// Grouping: Day (each reading day, mean), Week (Monday–Sunday), Month (calendar month);
+//   weight, waist, body fat → mean of the readings; strength → best e1RM. Default by range:
+//   1M Day, 3M/6M Week, 1Y/All Month, Custom Day ≤ 62 days, Week ≤ 366, else Month.
+// Summary (independent of grouping): change = value on the last reading day in range − value on
+//   the first (weight: the EWMA trend on those days); per week = change ÷ (days apart ÷ 7) when
+//   ≥ 14 days apart, weight only. Body fat: whole %, "estimate"; strength: best estimated 1RM.
+//   Weight goal: the §9 ETA as a range of weeks from today's trend.
 // Strength: best Epley e1RM per day (§10, reps ≤ 12); lifts offered = the 4 compound,
 //   externally loaded lifts with the most logged sessions (ties: the lift logged first).
 // Charts: raw points dotted, EWMA trend line (§4), goal line; at most 365 points (downsample).

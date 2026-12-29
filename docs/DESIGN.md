@@ -38,7 +38,7 @@ Dark-first. One accent (lime). No gradients, no emoji, no left-border cards.
 - Inner cards (e.g. onboarding "Starting estimate"): radius 18, padding 14 × 16. Tokens in `src/theme/tokens.css` (`--button-height-lg`, `--field-height`, `--radius-card-xs`).
 
 ## Components (`src/components/`)
-- `Card`, `StatTile` (label, value, unit, delta), `MacroBar` (name, current, target, colour), `CalorieRing` (svg, 112 pt), `SegmentedControl`, `SetRow` (set #, last time, kg field, reps field, done toggle), `RestTimer`, `HintCard` (accentSoft), `TrendChart` (raw dotted grey + trend line accent + goal dashed blue), `ProgressGoal` (name, ETA, bar, sub-line), `TabBar` (5 tabs: Today, Plan, Food, Progress, Me; lucide icons home, dumbbell, utensils, trending-up, user).
+- `Card`, `StatTile` (label, value, unit, delta), `MacroBar` (name, current, target, colour), `CalorieRing` (svg, 112 pt), `SegmentedControl`, `SetRow` (set #, last time, kg field, reps field, done toggle), `RestTimer`, `HintCard` (accentSoft), `TrendChart` (v1.2.0: soft accent area under the line, raw dotted grey, accent trend line, larger accent markers for weeks/months, goal dashed blue with label, first/last date and low/high value labels in muted 12 pt, the selected point white with an accent ring and a dashed guide; tap/drag or ←/→ to select; a readout line under it), `ProgressGoal` (name, ETA, bar, sub-line), `TabBar` (5 tabs: Today, Plan, Food, Progress, Me; lucide icons home, dumbbell, utensils, trending-up, user).
 
 ## Motion
 - Set-done tick: 150 ms scale. PR: subtle confetti-free highlight (accent border pulse once). Respect Reduce Motion.

@@ -57,7 +57,7 @@ Open app → see today's workout and calories left → train (log sets) → log 
 
 ### 5. Progress (tab)
 - Metric tabs: Weight (trend + raw), Waist, Body fat (Navy estimate, labelled ±3–4 %, likely low), Strength (est. 1RM for main lifts).
-- Ranges: 4 W / 12 W / All.
+- Ranges (v1.2.0): 1M / 3M / 6M / 1Y / All / Custom dates, grouped by Day / Week / Month; a summary in words ("Down 1.2 kg in the last 3 months · about 0.4 kg a week"), tap a point to read it, and **How to read this**.
 - Measurement grid with latest value and change: waist, neck, chest, arm, thigh, hips (optional).
 - Add measurement form (each measured twice → app averages).
 - Progress photos: front/side/back sets, compare two dates side by side; stored locally.

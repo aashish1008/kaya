@@ -161,8 +161,6 @@ export const WEIGH_IN_OUTLIER_PCT = 3;
  * more than 2 cm apart ask for a third look (BUILD_PLAN Phase 6).
  */
 export const REMEASURE_GAP_CM = 2;
-/** Progress ranges in days back from today (4 W = 28 days including today). */
-export const PROGRESS_RANGE_DAYS = { '4w': 28, '12w': 84 } as const;
 /** Strength tab: how many of the most-logged lifts to offer. */
 export const STRENGTH_TOP_LIFTS = 4;
 /** RESEARCH: fat loss of 0.5–1 % a week keeps muscle; faster loss is not "recomposition". */
