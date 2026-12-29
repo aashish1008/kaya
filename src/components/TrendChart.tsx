@@ -1,5 +1,6 @@
-import { useId, type KeyboardEvent, type PointerEvent } from 'react';
+import { type KeyboardEvent, type PointerEvent } from 'react';
 import { daysBetween, formatShortDate, type LocalDate } from '../domain/localDate';
+import { goalOnChart } from '../domain/progressSeries';
 import { downsample } from '../domain/trend';
 import './trendChart.css';
 
@@ -21,6 +22,10 @@ type Props = {
   onSelect?: (index: number) => void;
   /** Text for each point in the screen-reader list. */
   describe?: (index: number) => string;
+  /** Axis date text (default DD/MM); e.g. month names when grouped by month. */
+  xLabel?: (date: LocalDate) => string;
+  /** Id of the readout that describes the selected point. */
+  describedBy?: string;
 };
 
 const W = 320;
@@ -43,8 +48,9 @@ export function TrendChart({
   selected = null,
   onSelect,
   describe,
+  xLabel = (d) => formatShortDate(d).slice(0, 5),
+  describedBy,
 }: Props) {
-  const listId = useId();
   const pts = downsample(line);
   const dots = downsample(raw);
   const marks = points ?? line;
@@ -53,13 +59,15 @@ export function TrendChart({
   const dates = all.map((p) => p.date).sort();
   const first = dates[0] as LocalDate;
   const last = dates[dates.length - 1] as LocalDate;
-  const span = Math.max(1, daysBetween(first, last));
-  const dataMin = Math.min(...all.map((p) => p.value));
-  const dataMax = Math.max(...all.map((p) => p.value));
-  // A goal far from the readings would flatten the line: name it instead of drawing it.
-  const reach = Math.max(dataMax - dataMin, 1);
-  const goalDrawn = goal != null && goal >= dataMin - reach && goal <= dataMax + reach;
-  const goalSide = goal == null || goalDrawn ? '' : goal < dataMin ? ' · below' : ' · above';
+  const days = daysBetween(first, last);
+  const span = Math.max(1, days);
+  // A goal far from the readings would flatten the line: the screen names it instead.
+  const goalDrawn =
+    goal != null &&
+    goalOnChart(
+      goal,
+      all.map((p) => p.value),
+    );
   const values = [...all.map((p) => p.value), ...(goalDrawn && goal != null ? [goal] : [])];
   let min = Math.min(...values);
   let max = Math.max(...values);
@@ -69,7 +77,9 @@ export function TrendChart({
     min -= 0.5;
     max += 0.5;
   }
-  const x = (d: LocalDate) => PAD + (daysBetween(first, d) / span) * (W - 2 * PAD);
+  // One day of data sits in the middle rather than at the left edge.
+  const x = (d: LocalDate) =>
+    days === 0 ? W / 2 : PAD + (daysBetween(first, d) / span) * (W - 2 * PAD);
   const y = (v: number) => H - PAD - ((v - min) / (max - min)) * (H - 2 * PAD);
   const path = pts
     .map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.value).toFixed(1)}`)
@@ -82,16 +92,29 @@ export function TrendChart({
       : null;
   const fmt = (v: number) => v.toFixed(decimals);
   const sel = selected != null ? marks[selected] : undefined;
+  // RELIABILITY: at most 365 markers drawn; the selected one is always drawn.
+  const drawn = new Set(downsample(marks.map((_, i) => i)));
+  if (selected != null) drawn.add(selected);
 
   const select = (i: number) => {
     if (!onSelect || !marks.length) return;
     onSelect(Math.max(0, Math.min(marks.length - 1, i)));
   };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
     const at = selected ?? marks.length - 1;
-    select(at + (e.key === 'ArrowRight' ? 1 : -1));
+    const next =
+      e.key === 'ArrowLeft'
+        ? at - 1
+        : e.key === 'ArrowRight'
+          ? at + 1
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? marks.length - 1
+              : null;
+    if (next == null) return;
+    e.preventDefault();
+    select(next);
   };
   // Tap or drag: the point nearest the finger along the time axis.
   const onPointer = (e: PointerEvent<SVGSVGElement>) => {
@@ -116,7 +139,7 @@ export function TrendChart({
       className="trend-chart-wrap"
       role="group"
       aria-label={label}
-      aria-describedby={listId}
+      aria-describedby={describedBy}
       tabIndex={onSelect ? 0 : undefined}
       onKeyDown={onSelect ? onKey : undefined}
     >
@@ -124,68 +147,76 @@ export function TrendChart({
         <span>{fmt(hi)}</span>
         <span>{fmt(lo)}</span>
       </div>
-      <svg
-        className="trend-chart"
-        viewBox={`0 0 ${W} ${H}`}
-        aria-hidden="true"
-        onPointerDown={onPointer}
-        onPointerMove={onPointer}
-      >
-        {area ? <path className="trend-chart__area" d={area} /> : null}
+      <div className="trend-chart__plot">
+        <svg
+          className="trend-chart"
+          viewBox={`0 0 ${W} ${H}`}
+          aria-hidden="true"
+          onPointerDown={onPointer}
+          onPointerMove={onPointer}
+        >
+          {area ? <path className="trend-chart__area" d={area} /> : null}
+          {goalDrawn && goal != null ? (
+            <line
+              className="trend-chart__goal"
+              x1={PAD}
+              x2={W - PAD}
+              y1={y(goal)}
+              y2={y(goal)}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
+          {sel ? (
+            <line
+              className="trend-chart__guide"
+              x1={x(sel.date)}
+              x2={x(sel.date)}
+              y1={PAD}
+              y2={H - PAD}
+              vectorEffect="non-scaling-stroke"
+            />
+          ) : null}
+          {dots.map((p) => (
+            <circle
+              key={`d${p.date}`}
+              className="trend-chart__dot"
+              cx={x(p.date)}
+              cy={y(p.value)}
+              r="2.5"
+            />
+          ))}
+          {pts.length > 1 ? (
+            <path className="trend-chart__line" d={path} vectorEffect="non-scaling-stroke" />
+          ) : null}
+          {marks.map((p, i) =>
+            drawn.has(i) ? (
+              <circle
+                key={`m${p.date}`}
+                className={`trend-chart__marker${i === selected ? ' trend-chart__marker--on' : ''}`}
+                cx={x(p.date)}
+                cy={y(p.value)}
+                // With daily dots, only the selected marker shows, so the dots stay grey.
+                r={i === selected ? 6 : raw.length ? 0 : points ? 4 : pts.length > 1 ? 0 : 4}
+                onClick={() => select(i)}
+              />
+            ) : null,
+          )}
+        </svg>
         {goalDrawn && goal != null ? (
-          <line
-            className="trend-chart__goal"
-            x1={PAD}
-            x2={W - PAD}
-            y1={y(goal)}
-            y2={y(goal)}
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : null}
-        {sel ? (
-          <line
-            className="trend-chart__guide"
-            x1={x(sel.date)}
-            x2={x(sel.date)}
-            y1={PAD}
-            y2={H - PAD}
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : null}
-        {dots.map((p) => (
-          <circle
-            key={`d${p.date}`}
-            className="trend-chart__dot"
-            cx={x(p.date)}
-            cy={y(p.value)}
-            r="2"
-          />
-        ))}
-        {pts.length > 1 ? (
-          <path className="trend-chart__line" d={path} vectorEffect="non-scaling-stroke" />
-        ) : null}
-        {marks.map((p, i) => (
-          <circle
-            key={`m${p.date}`}
-            className={`trend-chart__marker${i === selected ? ' trend-chart__marker--on' : ''}`}
-            cx={x(p.date)}
-            cy={y(p.value)}
-            r={i === selected ? 6 : points ? 4 : pts.length > 1 ? 0 : 4}
-            onClick={() => select(i)}
-          />
-        ))}
-      </svg>
-      <div className="trend-chart__x" aria-hidden="true">
-        <span>{formatShortDate(first).slice(0, 5)}</span>
-        {goal != null ? (
-          <span className="trend-chart__goal-label">
+          <span
+            className="trend-chart__goal-label"
+            aria-hidden="true"
+            style={{ top: `${((y(goal) / H) * 100).toFixed(1)}%` }}
+          >
             Goal {goal} {unit}
-            {goalSide}
           </span>
         ) : null}
-        <span>{formatShortDate(last).slice(0, 5)}</span>
       </div>
-      <ul id={listId} className="visually-hidden">
+      <div className="trend-chart__x" aria-hidden="true">
+        <span>{xLabel(first)}</span>
+        <span>{xLabel(last)}</span>
+      </div>
+      <ul className="visually-hidden">
         {marks.map((p, i) => (
           <li key={`l${p.date}`}>
             {describe ? describe(i) : `${formatShortDate(p.date)}: ${fmt(p.value)} ${unit}`}

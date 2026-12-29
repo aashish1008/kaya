@@ -6,7 +6,7 @@
     'chart y'
     'x x';
   column-gap: var(--gap-xs);
-  row-gap: 4px;
+  row-gap: var(--gap-xs);
   border-radius: var(--radius-control-sm);
   touch-action: pan-y;
 }
@@ -14,8 +14,11 @@
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-.trend-chart {
+.trend-chart__plot {
   grid-area: chart;
+  position: relative;
+}
+.trend-chart {
   display: block;
   width: 100%;
   height: auto;
@@ -46,7 +49,7 @@
 }
 .trend-chart__dot {
   fill: var(--text-muted);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 .trend-chart__goal {
   stroke: var(--protein);
@@ -78,5 +81,10 @@
   font-variant-numeric: tabular-nums;
 }
 .trend-chart__goal-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(calc(-100% - 2px));
+  font-size: var(--fs-caption);
   color: var(--protein);
+  pointer-events: none;
 }
