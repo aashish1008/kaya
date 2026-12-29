@@ -139,7 +139,7 @@ describe('Training time on Today (v1.2.0)', () => {
     expect(within(card).getByText('Planned for 19:00')).toBeInTheDocument();
     expect(
       within(card).getByText(
-        'Late session: if you use caffeine, have it at least 6–8 h before bed.',
+        'Late session: caffeine is best stopped 6–8 h before bed, so you may want to skip it before this one.',
       ),
     ).toBeInTheDocument();
   });

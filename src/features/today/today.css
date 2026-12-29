@@ -271,6 +271,7 @@
 /* v1.2.0 training time */
 .today-card__time {
   margin: 0;
+  font-size: var(--fs-body);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

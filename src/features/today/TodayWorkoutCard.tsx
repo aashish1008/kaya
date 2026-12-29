@@ -134,7 +134,8 @@ export function TodayWorkoutCard() {
           <p className="today-card__time">Planned for {time}</p>
           {isLateSession(time) ? (
             <p className="today-card__tip">
-              Late session: if you use caffeine, have it at least 6–8 h before bed.
+              Late session: caffeine is best stopped 6–8 h before bed, so you may want to skip it
+              before this one.
             </p>
           ) : null}
         </>

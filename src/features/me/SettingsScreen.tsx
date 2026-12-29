@@ -1,3 +1,4 @@
+import { isTrainingTime } from '../../domain/trainingTime';
 import { TrainingTimeField } from '../../components/TrainingTimeField';
 import { useToday } from '../../lib/useToday';
 import { useState } from 'react';
@@ -197,7 +198,7 @@ export function SettingsScreen() {
         <ListRow
           title="Workout"
           value={
-            profile?.training_time
+            isTrainingTime(profile?.training_time)
               ? `${profile.training_time} on training days`
               : 'Set your training time below'
           }

@@ -18,8 +18,10 @@ export function TrainingTimeField({ value, onChange }: Props) {
     setShown(value);
     setText(value ?? '');
   }
+  const slot = value && isTrainingTime(value) ? slotOf(value) : null;
   return (
     <>
+      {/* Tapping the part of the day already chosen keeps a custom time like 16:30. */}
       <ChoiceChips<TrainingSlot>
         label="When do you usually train?"
         options={[
@@ -27,8 +29,10 @@ export function TrainingTimeField({ value, onChange }: Props) {
           { value: 'afternoon', label: 'Afternoon' },
           { value: 'evening', label: 'Evening' },
         ]}
-        value={(value && isTrainingTime(value) ? slotOf(value) : null) as TrainingSlot}
-        onChange={(s) => onChange(SLOT_TIME[s])}
+        value={slot as TrainingSlot}
+        onChange={(s) => {
+          if (s !== slot) onChange(SLOT_TIME[s]);
+        }}
       />
       <div className="field">
         <label className="field__label" htmlFor={id}>
@@ -36,17 +40,25 @@ export function TrainingTimeField({ value, onChange }: Props) {
         </label>
         <input
           id={id}
-          className="text-field"
+          className="text-field text-field--date"
           type="time"
-          step={300}
           value={text}
+          aria-describedby={isTrainingTime(text) ? `${id}-hint` : undefined}
+          onBlur={() => {
+            // Cleared or half-typed: show the saved time again (nothing was saved).
+            if (!isTrainingTime(text)) setText(value ?? '');
+          }}
           onChange={(e) => {
             setText(e.target.value);
             if (isTrainingTime(e.target.value)) onChange(e.target.value);
           }}
         />
         {/* The picker follows the phone's 12/24-hour setting; Kaya always says it in 24-hour. */}
-        {isTrainingTime(text) ? <span className="field__hint">{text}, 24-hour</span> : null}
+        {isTrainingTime(text) ? (
+          <span id={`${id}-hint`} className="field__hint">
+            Kaya shows this as {text}
+          </span>
+        ) : null}
       </div>
     </>
   );
