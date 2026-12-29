@@ -40,6 +40,7 @@ Open app → see today's workout and calories left → train (log sets) → log 
 - Settings: training days (default Mon–Sat), week pattern (alternating / full body only / split only).
 - Current week number; 7-day list with session names, status (done / today / upcoming / missed). A missed session can be moved to Sunday.
 - Tap a day → session detail (exercises, sets, reps); edit/swap exercises.
+- **Do a different workout** (v1.2.0, Today and session detail): swap today's (or any open day's) workout with another day of the same week, this week only. Done workouts never swap; missed ones can. Both days show "Swapped"; Undo swap while neither is done.
 - **Edit day** (any session in any program): remove, add (suggested first, then by muscle, only exercises the user's equipment allows) and reorder exercises; "Reset to suggested". Removing warns when a muscle drops below its weekly minimum. Changes apply to every occurrence of that session; locked while that session's workout is in progress.
 - Suggested sessions are fitted to the workout length (ALGORITHMS.md §17); the day shows "≈ m of N min".
 - Exercise detail shows a 3D person doing one rep with the real equipment, the worked muscles highlighted (main red, helpers orange) and a legend; drag to turn him. Falls back to the 2D figure without WebGL; Reduce Motion shows start and finish.
