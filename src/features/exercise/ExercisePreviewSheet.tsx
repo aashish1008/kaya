@@ -4,14 +4,14 @@ import { X } from 'lucide-react';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import type { Exercise } from '../../db/schema';
 import { muscleLabel } from '../plan/labels';
-import { ExerciseHowToView } from './ExerciseHowToView';
+import { ExerciseHowToView, ExerciseTags } from './ExerciseHowToView';
 import '../../pwa/pwa.css';
 import '../../components/screen.css';
 import './animation.css';
 
 type Props = {
   exercise: Exercise;
-  /** "Pick this exercise", "Picked · Remove", "Choose this one". */
+  /** "Pick this exercise" or "Remove from picks". */
   actionLabel: string;
   onAction: () => void;
   onClose: () => void;
@@ -66,7 +66,8 @@ export function ExercisePreviewSheet({ exercise: ex, actionLabel, onAction, onCl
           </button>
         </div>
         <div className="preview-sheet__body">
-          <ErrorBoundary area="exercise preview" onClose={onClose}>
+          <ExerciseTags exercise={ex} />
+          <ErrorBoundary area="exercise preview">
             <ExerciseHowToView exercise={ex} />
           </ErrorBoundary>
         </div>

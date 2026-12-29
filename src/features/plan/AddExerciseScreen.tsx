@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Eye, Plus } from 'lucide-react';
+import { Check, Info, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -127,10 +127,11 @@ export function AddExerciseScreen() {
       <button
         type="button"
         className="pick-row__preview"
+        disabled={busy}
         aria-label={`Preview ${ex.name}`}
         onClick={() => setPreview(ex)}
       >
-        <Eye size={20} aria-hidden="true" />
+        <Info size={22} aria-hidden="true" />
       </button>
     </div>
   );
@@ -178,7 +179,7 @@ export function AddExerciseScreen() {
       {preview ? (
         <ExercisePreviewSheet
           exercise={preview}
-          actionLabel={picked.includes(preview.id) ? 'Picked · Remove' : 'Pick this exercise'}
+          actionLabel={picked.includes(preview.id) ? 'Remove from picks' : 'Pick this exercise'}
           onAction={() => {
             toggle(preview.id);
             setPreview(null);

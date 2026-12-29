@@ -6,8 +6,8 @@ import { alive } from '../../db/repos/base';
 import { formatDisplayDate, formatShortDate, type LocalDate } from '../../domain/localDate';
 import { e1rmEpley } from '../../domain/progression';
 import { e1rmHistory, isAssisted, isLoaded } from '../../lib/training';
-import { equipmentLabel, muscleLabel } from './labels';
-import { ExerciseHowToView } from '../exercise/ExerciseHowToView';
+import { muscleLabel } from './labels';
+import { ExerciseHowToView, ExerciseTags } from '../exercise/ExerciseHowToView';
 import '../../components/screen.css';
 import './plan.css';
 
@@ -127,12 +127,7 @@ export function ExerciseDetailScreen() {
         </div>
       }
     >
-      <div className="tags">
-        <span className="tag">{equipmentLabel(ex.equipment)}</span>
-        <span className="tag">{ex.mechanic === 'compound' ? 'Compound' : 'Isolation'}</span>
-        {ex.load === 'assisted' ? <span className="tag">More weight = more help</span> : null}
-        {ex.load === 'time' ? <span className="tag">Hold for time</span> : null}
-      </div>
+      <ExerciseTags exercise={ex} />
 
       <ExerciseHowToView exercise={ex} />
 

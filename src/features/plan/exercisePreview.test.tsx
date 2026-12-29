@@ -72,6 +72,7 @@ describe('Preview an exercise before picking it', () => {
     await u.click(screen.getAllByRole('button', { name: 'Preview Cable fly' })[0]!);
     const dialog = await screen.findByRole('dialog', { name: 'Cable fly' });
     expect(within(dialog).getByText('How to')).toBeInTheDocument();
+    expect(within(dialog).getByText('Cable')).toBeInTheDocument(); // equipment tag
     await u.click(within(dialog).getByRole('button', { name: 'Pick this exercise' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Cable fly' })[0]).toHaveAttribute(
@@ -86,7 +87,7 @@ describe('Preview an exercise before picking it', () => {
     // Reopening a picked exercise offers to remove it; Close changes nothing.
     await u.click(screen.getAllByRole('button', { name: 'Preview Cable fly' })[0]!);
     const again = await screen.findByRole('dialog', { name: 'Cable fly' });
-    expect(within(again).getByRole('button', { name: 'Picked · Remove' })).toBeInTheDocument();
+    expect(within(again).getByRole('button', { name: 'Remove from picks' })).toBeInTheDocument();
     await u.click(within(again).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button', { name: 'Add 2 exercises' })).toBeEnabled();
@@ -99,9 +100,19 @@ describe('Preview an exercise before picking it', () => {
     const name = (preview.getAttribute('aria-label') ?? '').replace(/^Preview /, '');
     await u.click(preview);
     const dialog = await screen.findByRole('dialog', { name });
-    await u.click(within(dialog).getByRole('button', { name: 'Choose this one' }));
+    await u.click(within(dialog).getByRole('button', { name: 'Pick this exercise' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     const radio = screen.getAllByRole('radio').find((r) => r.textContent?.startsWith(name));
     expect(radio).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('an assisted machine says that more weight means more help', async () => {
+    const u = userEvent.setup();
+    renderAt(FB_A);
+    await u.click(await screen.findByRole('button', { name: 'Edit day' }));
+    await u.click(screen.getByRole('button', { name: 'Add exercise' }));
+    await u.click((await screen.findAllByRole('button', { name: 'Preview Assisted dip' }))[0]!);
+    const dialog = await screen.findByRole('dialog', { name: 'Assisted dip' });
+    expect(within(dialog).getByText('More weight = more help')).toBeInTheDocument();
   });
 });

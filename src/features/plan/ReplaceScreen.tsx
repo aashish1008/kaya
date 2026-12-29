@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { SubScreen } from '../../components/SubScreen';
@@ -8,7 +8,7 @@ import { logDiagnostic } from '../../db/repos/meta';
 import { alwaysUse } from '../../db/repos/plan';
 import type { Exercise } from '../../db/schema';
 import { ExercisePreviewSheet } from '../exercise/ExercisePreviewSheet';
-import { equipmentLabel, muscleLabel } from './labels';
+import { equipmentLabel } from './labels';
 import '../../components/screen.css';
 import '../workout/workout.css';
 
@@ -110,7 +110,7 @@ export function ReplaceScreen() {
         {shown.map((e, i) => (
           <div key={e.id} style={{ display: 'contents' }}>
             {i > 0 ? <div className="list-card__divider" aria-hidden="true" /> : null}
-            <div className="pick-row pick-row--flat">
+            <div className="pick-row">
               <button
                 type="button"
                 role="radio"
@@ -121,8 +121,9 @@ export function ReplaceScreen() {
                 <span className="list-row__main">
                   <span className="list-row__title">{e.name}</span>
                   <span className="list-row__sub">
-                    {muscleLabel(e.primary_muscle)} · {equipmentLabel(e.equipment)} ·{' '}
-                    {relation(current, e)}
+                    {[equipmentLabel(e.equipment), relation(current, e)]
+                      .filter((x) => x !== 'Same muscle')
+                      .join(' · ')}
                   </span>
                 </span>
                 <span
@@ -138,7 +139,7 @@ export function ReplaceScreen() {
                 aria-label={`Preview ${e.name}`}
                 onClick={() => setPreview(e)}
               >
-                <Eye size={20} aria-hidden="true" />
+                <Info size={22} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -157,7 +158,7 @@ export function ReplaceScreen() {
       {preview ? (
         <ExercisePreviewSheet
           exercise={preview}
-          actionLabel="Choose this one"
+          actionLabel={picked === preview.id ? 'Picked' : 'Pick this exercise'}
           onAction={() => {
             setPicked(preview.id);
             setPreview(null);

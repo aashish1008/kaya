@@ -206,19 +206,28 @@
 .pick-row + .pick-row {
   border-top: 1px solid var(--border);
 }
-/* Replace draws its own dividers between rows. */
-.pick-row--flat + .pick-row--flat {
-  border-top: 0;
-}
 .pick-row__preview {
   width: var(--touch-min);
   height: var(--touch-min);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--field);
-  color: var(--text);
+  background: none;
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+.pick-row__preview:active {
+  background: var(--field);
+}
+/* Inside the sheet the cards share its colour: drop their box so text lines up with the title. */
+.preview-sheet__body > .ea,
+.preview-sheet__body .list-card {
+  background: none;
+  padding-inline: 0;
+}
+.preview-sheet .ev3__view,
+.preview-sheet .ea__svg {
+  max-height: 35svh;
 }

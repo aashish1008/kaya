@@ -3,6 +3,7 @@ import type { Exercise } from '../../db/schema';
 import type { Muscle } from '../../domain/volume';
 import { ExerciseAnimation } from './ExerciseAnimation';
 import { HowTo } from './HowTo';
+import { equipmentLabel } from '../plan/labels';
 
 // three.js and the 3D man load only when an exercise is shown (and are precached for offline).
 const ExerciseView3D = lazy(() => import('./3d/ExerciseView3D'));
@@ -35,5 +36,17 @@ export function ExerciseHowToView({ exercise: ex }: { exercise: Exercise }) {
         </section>
       ) : null}
     </>
+  );
+}
+
+/** Equipment, compound/isolation, and how the weight works (assisted, timed). */
+export function ExerciseTags({ exercise: ex }: { exercise: Exercise }) {
+  return (
+    <div className="tags">
+      <span className="tag">{equipmentLabel(ex.equipment)}</span>
+      <span className="tag">{ex.mechanic === 'compound' ? 'Compound' : 'Isolation'}</span>
+      {ex.load === 'assisted' ? <span className="tag">More weight = more help</span> : null}
+      {ex.load === 'time' ? <span className="tag">Hold for time</span> : null}
+    </div>
   );
 }
