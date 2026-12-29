@@ -7,6 +7,8 @@ import { formatDisplayDate } from '../../domain/localDate';
 import { Link, useNavigate } from 'react-router';
 import { useDb } from '../../db/DbContext';
 import { findInProgress } from '../../db/repos/training';
+import { getProfile } from '../../db/repos/profile';
+import { isLateSession, isTrainingTime } from '../../domain/trainingTime';
 import { estimateMinutes } from '../plan/labels';
 import { loadWeek } from '../plan/weekData';
 import { startPlannedSession } from '../workout/sessionData';
@@ -22,8 +24,11 @@ export function TodayWorkoutCard() {
   const data = useLiveQuery(async () => {
     const week = await loadWeek(db, null, t);
     const open = await findInProgress(db);
+    const profile = await getProfile(db);
+    const time = isTrainingTime(profile?.training_time) ? profile.training_time : null;
     if (!week)
       return {
+        time,
         open,
         day: null,
         plan: null,
@@ -41,6 +46,7 @@ export function TodayWorkoutCard() {
     const n = day ? sessions.findIndex((d) => d.date === day.date) + 1 : 0;
     const canSwap = day && !open ? swapOptions(week.week, day, t).length > 0 : false;
     return {
+      time,
       open,
       day,
       plan,
@@ -53,7 +59,7 @@ export function TodayWorkoutCard() {
   }, [db, t]);
 
   if (!data) return null;
-  const { open, day, plan, n, total, budget, startsOn, canSwap } = data;
+  const { time, open, day, plan, n, total, budget, startsOn, canSwap } = data;
 
   if (open) {
     return (
@@ -123,6 +129,16 @@ export function TodayWorkoutCard() {
         </span>
       </div>
       <h2 className="today-card__title">{plan.day.name}</h2>
+      {time && status !== 'done' && status !== 'skipped' && status !== 'moved' ? (
+        <>
+          <p className="today-card__time">Planned for {time}</p>
+          {isLateSession(time) ? (
+            <p className="today-card__tip">
+              Late session: if you use caffeine, have it at least 6–8 h before bed.
+            </p>
+          ) : null}
+        </>
+      ) : null}
       <p className="today-card__list">{plan.items.map((i) => i.exercise.name).join(' · ')}</p>
       {status === 'done' ? (
         <p className="today-card__done">Done today. Nice work.</p>
