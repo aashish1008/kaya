@@ -41,7 +41,7 @@ Weekly fractional sets (indirect = 0.5), computed from programs.json — full-bo
 | 6 | Rope pushdown | 2 × 10–15 | 1:15 | double |
 | 7 | Plank | 2 × 20–40 s | 1:00 | time |
 | 8 | Reverse crunch | 2 × 8–15 | 1:00 | double |
-| 9 | Pallof press | 2 × 10–15 | 1:00 | double |
+| 9 | Pallof press | 2 × 10–15 each side | 1:00 | double |
 
 **Session B**
 | # | Exercise | Sets × reps | Rest | Progression |
@@ -54,7 +54,7 @@ Weekly fractional sets (indirect = 0.5), computed from programs.json — full-bo
 | 6 | Overhead cable triceps extension | 2 × 10–15 | 1:15 | double |
 | 7 | Captain's-chair knee raise | 2 × 8–15 | 1:00 | double |
 | 8 | Dead bug | 2 × 8–12 | 1:00 | double |
-| 9 | Side plank | 2 × 20–40 s | 1:00 | time |
+| 9 | Side plank | 2 × 20–40 s each side | 1:00 | time |
 
 Weekly fractional sets ≈ chest 8–9, back 9, biceps ~7.5, triceps ~7.5, quads 6–9, abs 18 on the full-body days (v1.2.0: three ab exercises × 2 sets per session for variety; with the core and light days the full-body week stays at 24).
 Off days: 8k+ steps, 2 × LISS 30–45 min (incline walk / bike).
@@ -89,5 +89,5 @@ Vertical pull: lat pulldown → assisted pull-up → negatives → pull-up/chin-
 Row: seated cable → chest-supported → one-arm DB → BB row.
 Biceps: cable curl → DB curl → EZ/BB curl; long-length: incline DB, Bayesian cable.
 Triceps: pushdown → overhead extension → skull crusher → close-grip bench → weighted dip.
-Abs: dead bug → plank → side plank → long-lever plank; crunch → reverse crunch → cable crunch; knee raise → hanging knee raise → hanging leg raise → toes-to-bar; ab wheel (knees) → ab wheel (full).
+Abs: dead bug → plank → side plank → long-lever plank; crunch → reverse crunch → cable crunch; knee raise → hanging knee raise → hanging leg raise → toes-to-bar; ab wheel (knees) → ab wheel (full); Pallof press (anti-rotation, cable; without cables swap for dead bug or side plank).
 Legs: leg press / goblet squat → Smith squat → back squat → front squat; DB RDL → BB RDL → deadlift.
